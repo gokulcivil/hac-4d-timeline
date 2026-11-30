@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 .env
+.vercel/
 staticfiles/
 db/tracker.sqlite3
 static/viewer/combined_viewer_4d.html
