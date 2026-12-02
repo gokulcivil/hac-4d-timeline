@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Afreximbank 4D Structural Timeline · Synchro 4D Web Control Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#e9ecee; --panel:#f6f7f8; --panel2:#eceef0; --ink:#171c21; --muted:#5d6670; --line:#cdd2d7; --soft:#dde1e5;
+  --scene:#dfe4e8; --grid:#c3cbd2;
+  --form:#f08a1c; --rebar:#2f6bff; --pour:#22b04b; --cure:#a64dff; --sel:#ff2d95; --scaf:#12a5a5;
+  --focus:#171c21; --side-w:420px;
+  --disp:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1216; --panel:#151a1f; --panel2:#1c2228; --ink:#e8ecef; --muted:#8c97a1; --line:#2b333b; --soft:#232a31;
+  --scene:#10151a; --grid:#222b33; --focus:#e8ecef; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1216; --panel:#151a1f; --panel2:#1c2228; --ink:#e8ecef; --muted:#8c97a1; --line:#2b333b; --soft:#232a31;
+  --scene:#10151a; --grid:#222b33; --focus:#e8ecef; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.4 var(--body)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+#app{position:fixed;top:40px;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(240px,1fr) 6px var(--side-w);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head head" "stage resizer side" "dock dock dock"}
+#app.side-hidden{grid-template-columns:minmax(0,1fr) 0px 0px}
+#app.side-hidden #resizer,#app.side-hidden #side{display:none}
+
+header{grid-area:head;display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font:600 12px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand span{font:600 20px/1.1 var(--disp);letter-spacing:.02em}
+.head-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dateblock{margin-left:auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#dateBig{font:600 36px/1 var(--disp);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+#dateSub{font:400 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* 3D Stage */
+#stage{grid-area:stage;position:relative;min-height:0;background:var(--scene);overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#loadingOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--scene) 85%,transparent);font:600 18px var(--disp);letter-spacing:.06em;z-index:10;padding:20px;text-align:center}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px var(--mono);padding:4px 8px;border-radius:3px;white-space:nowrap;transform:translate(12px,12px);z-index:3}
+.hud{position:absolute;left:12px;top:12px;max-height:calc(100% - 24px);display:flex;flex-direction:column;gap:6px;z-index:2}
+.legend{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);padding:8px 10px;border-radius:4px;font-size:12px;backdrop-filter:blur(6px)}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none}
+.legend em{font:400 11px var(--mono);color:var(--muted);margin-left:auto;padding-left:14px;font-style:normal;font-variant-numeric:tabular-nums}
+.views{position:absolute;right:12px;top:12px;display:flex;gap:4px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:75%}
+#reopenSideBtn{display:none;background:var(--form);color:#fff;border-color:var(--form);font-weight:700}
+#app.side-hidden #reopenSideBtn{display:inline-flex}
+
+/* Adjustable Drag Splitter */
+#resizer{grid-area:resizer;background:var(--line);cursor:col-resize;position:relative;z-index:4;transition:background .15s}
+#resizer:hover,#resizer.dragging{background:var(--form)}
+#resizer::after{content:"⋮";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;color:var(--muted);pointer-events:none}
+
+/* Buttons */
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{background:var(--panel2)}
+.btn[aria-pressed="true"],.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.prime{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.accent{background:var(--rebar);color:#fff;border-color:var(--rebar);font-weight:600}
+.btn.ok{background:var(--pour);color:#fff;border-color:var(--pour);font-weight:600}
+.btn.sm{padding:3px 8px;font-size:12px}
+
+/* Right Window (#side) */
+#side{grid-area:side;display:flex;flex-direction:column;background:var(--panel);min-height:0;overflow:hidden}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.side-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.side-pane{display:none;flex:1;overflow:auto;min-height:0}
+.side-pane.active{display:flex;flex-direction:column}
+
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:9px 14px;font:600 13px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono)}
+details[open] summary::after{content:"–"}
+.sec{padding:4px 14px 14px;display:flex;flex-direction:column;gap:9px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>label{color:var(--muted);font-size:12px;min-width:86px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 8px}
+.checks label{display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer}
+select,input[type=date],input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+input[type=range]{accent-color:var(--ink);width:100%}
+
+/* Storey Progress Bars */
+.bar{display:grid;grid-template-columns:56px 1fr 40px;gap:8px;align-items:center;font-size:12px}
+.bar .t{height:9px;background:var(--soft);border-radius:2px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;display:block}
+.bar .done{background:var(--pour)}
+.bar .wip{background:repeating-linear-gradient(135deg,var(--form) 0 3px,transparent 3px 6px)}
+.bar b{font:500 11px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.total{display:flex;align-items:baseline;gap:10px}
+.total strong{font:600 32px/1 var(--disp)}
+.total span{color:var(--muted);font-size:12px}
+
+/* Active List & Selected Element Info */
+#active{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}
+.act{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:start;text-align:left;background:none;border:0;border-bottom:1px solid var(--soft);padding:5px 2px;cursor:pointer}
+.act:hover{background:var(--panel2)}
+.act i{width:10px;height:10px;border-radius:2px;margin-top:4px}
+.act span{font-size:12px;line-height:1.3}
+.act small{font:400 11px var(--mono);color:var(--muted);white-space:nowrap}
+.empty{color:var(--muted);font-size:12px}
+#info{font-size:12px;display:flex;flex-direction:column;gap:8px}
+#info h4{margin:0;font:600 17px/1.1 var(--disp)}
+#info dl{display:grid;grid-template-columns:78px 1fr;gap:2px 8px;margin:0}
+#info dt{color:var(--muted)} #info dd{margin:0;word-break:break-word}
+.db-box{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.db-box h5{margin:0;font:600 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--rebar)}
+.db-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.db-grid label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--muted)}
+
+/* Bottom Dock (#dock) */
+#dock{grid-area:dock;border-top:1px solid var(--line);background:var(--panel);padding:8px 16px 10px;display:flex;flex-direction:column;gap:6px}
+.transport{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.transport .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.transport label{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.chartwrap{position:relative;height:62px}
+#chart{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#scrubwrap{position:relative}
+#scrub{margin:0;display:block}
+#months{position:relative;height:14px;font:400 10px var(--mono);color:var(--muted)}
+#months span{position:absolute;transform:translateX(-50%)}
+.kbd{font:400 11px var(--mono);color:var(--muted)}
+#toast{position:fixed;bottom:16px;right:16px;background:var(--pour);color:#fff;font-weight:600;padding:8px 16px;border-radius:6px;display:none;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+
+{% include "partials/suite_navbar.html" %}
+
+<div id="app">
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <b>Afreximbank HQ · Combined Structure (OR7 + Block A/B/C)</b>
+      <span>4D Structural Timeline &amp; Cuplock Scaffolding Simulation</span>
+    </div>
+    <div class="head-controls">
+      <label style="font-size:12px;color:var(--muted)">Block:
+        <select id="topBlock" onchange="setTopBlock(this.value)">
+          <option value="ALL">All Blocks (12,493 els)</option>
+          <option value="RMA">OR7 / RMA Foundation &amp; Basement</option>
+          <option value="BA">Block A — Bank HQ</option>
+          <option value="BB">Block B</option>
+          <option value="BC">Block C</option>
+        </select>
+      </label>
+      <label style="font-size:12px;color:var(--muted)">Schedule:
+        <select id="schedSource" onchange="setScheduleSource(this.value)">
+          <option value="baseline">Baseline Target Dates</option>
+          <option value="actual">Actual / Forecast (Django DB)</option>
+        </select>
+      </label>
+      <label style="font-size:12px;color:var(--muted)">Data Date:
+        <input type="date" id="dataDateInput" onchange="updateDataDateDB(this.value)">
+      </label>
+    </div>
+    <div class="dateblock">
+      <div id="dateBig">—</div>
+      <div id="dateSub"></div>
+    </div>
+  </header>
+
+  <!-- 3D STAGE -->
+  <section id="stage" aria-label="3D model">
+    <canvas id="gl"></canvas>
+    <div id="loadingOverlay">Unpacking Combined 4D Geometry &amp; Cuplock Scaffolding…</div>
+    <div id="tip" hidden></div>
+    <div class="hud">
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="views" id="views">
+      <button class="btn sm" id="btnHideUnassigned" aria-pressed="false" onclick="toggleHideUnassigned()" title="Hide/Show elements without a WBS assignment">Hide Unassigned WBS</button>
+      <button class="btn sm" id="btnHideGhost" aria-pressed="false" onclick="toggleHideGhost()" title="Hide/Show unbuilt ghost elements (Shortcut: G)">Hide Ghost</button>
+      <button class="btn sm" data-v="iso">Iso</button>
+      <button class="btn sm" data-v="top">Plan</button>
+      <button class="btn sm" data-v="front">Front</button>
+      <button class="btn sm" data-v="side">Side</button>
+      <button class="btn sm" data-v="active">Focus active</button>
+      <button class="btn sm" id="spin" aria-pressed="false">Orbit</button>
+      <button class="btn sm" id="reopenSideBtn" onclick="toggleSideWindow(true)" title="Reopen Right Control Window">◂ Reopen Panel</button>
+    </div>
+  </section>
+
+  <!-- DRAGGABLE VERTICAL SPLITTER -->
+  <div id="resizer" title="Drag to resize 3D Stage & Right Window (Double-click to reset)"></div>
+
+  <!-- RIGHT CONTROL WINDOW (#side) — Clean 4D Control Only (Stage Gantt & WBS tabs removed) -->
+  <aside id="side">
+    <div class="side-top">
+      <div class="side-tabs">
+        <span style="font:600 13px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)">🎬 4D Control Room</span>
+      </div>
+      <div style="display:flex;gap:4px">
+        <button class="btn sm" id="wideSideBtn" onclick="toggleWideSide()" title="Toggle Wide / Compact Right Window">⤢ Wide</button>
+        <button class="btn sm" id="hideSideBtn" onclick="toggleSideWindow(false)" title="Hide Right Window to maximize 3D Stage">Hide ▸</button>
+      </div>
+    </div>
+
+    <div id="pane4d" class="side-pane active">
+      <details open><summary>Progress (FL ➔ B2 ➔ B1 ➔ GF ➔ 1F..URF)</summary><div class="sec">
+        <div class="total"><strong id="pctAll">0%</strong><span id="pctTxt"></span></div>
+        <div id="bars" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div></details>
+
+      <details open><summary>Active now <span id="nAct" style="letter-spacing:0;font-family:var(--mono)"></span></summary><div class="sec">
+        <div id="active"></div>
+        <div class="row" id="isoRow" hidden><span class="empty" id="isoTxt"></span><button class="btn sm" id="isoClear">Show all</button></div>
+      </div></details>
+
+      <details open><summary>Selected Element &amp; Actuals Tracker</summary><div class="sec">
+        <div id="info"><span class="empty">Click an element in the 3D model or an activity to inspect &amp; update actuals.</span></div>
+      </div></details>
+
+      <details><summary>Display</summary><div class="sec">
+        <div class="row"><label for="unbuilt">Not yet built</label>
+          <select id="unbuilt"><option value="ghost">Ghost</option><option value="hide">Hidden</option></select></div>
+        <div class="row"><label for="ghostA">Ghost opacity</label><input id="ghostA" type="range" min="0.03" max="0.5" step="0.01" value="0.12" style="flex:1"></div>
+        <div class="row"><label for="done">Completed as</label>
+          <select id="done"><option value="concrete">Concrete grey</option><option value="type">Element type</option><option value="floor">Floor</option><option value="block">Block</option></select></div>
+        <div class="row"><label for="colmode">Colour by</label>
+          <select id="colmode"><option value="stage">Construction stage</option><option value="pour">Concrete pour date</option></select></div>
+        <div class="row"><label for="bucket">Pour legend</label>
+          <select id="bucket" disabled><option value="7">Every 7 days</option><option value="14">Every 14 days</option><option value="month">Monthly</option></select></div>
+        <div class="row"><label for="pal">Colours</label>
+          <select id="pal" disabled><option value="vivid">Vivid (20 distinct)</option><option value="cb">Colour-blind safe (8)</option><option value="bold">High contrast (6)</option></select></div>
+        <div class="row"><label></label><button class="btn sm" id="svgBtn2">⬇ Download Snapshot</button></div>
+        <div class="row"><label for="bgsel">Background</label>
+          <select id="bgsel"><option value="auto">Match theme</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div class="row"><label for="clipOn">Section cut</label><input id="clipOn" type="checkbox">
+          <input id="clipY" type="range" min="-13" max="29" step="0.2" value="29" style="flex:1" disabled></div>
+        <div class="row"><label></label><span class="kbd" id="clipTxt"></span></div>
+      </div></details>
+
+      <details><summary>Filter model</summary><div class="sec">
+        <div class="row"><b style="font-size:12px;color:var(--muted)">Blocks</b></div>
+        <div class="checks" id="fBlocks"></div>
+        <div class="row"><b style="font-size:12px;color:var(--muted)">Floors (FL➔URF)</b><button class="btn sm" id="fAll">All</button><button class="btn sm" id="fNone">None</button></div>
+        <div class="checks" id="fFloors"></div>
+        <div class="row"><b style="font-size:12px;color:var(--muted)">Elements &amp; Scaffolding</b></div>
+        <div class="checks" id="fTypes"></div>
+      </div></details>
+
+      <details><summary>Keys</summary><div class="sec kbd" style="line-height:1.8">
+        Space play/pause · ← → day · Shift+← → week · Home/End start/end · , . previous/next event · G ghost · C section cut · 1–4 views · Esc clear selection
+      </div></details>
+    </div>
+  </aside>
+
+  <!-- BOTTOM TRANSPORT & S-CURVE DOCK -->
+  <footer id="dock">
+    <div class="transport">
+      <button class="btn" id="toStart" title="Start">⏮</button>
+      <button class="btn" id="wkBack" title="Back one week">−7d</button>
+      <button class="btn" id="dBack" title="Back one day">−1d</button>
+      <button class="btn prime" id="play" style="min-width:76px">Play</button>
+      <button class="btn" id="dFwd" title="Forward one day">+1d</button>
+      <button class="btn" id="wkFwd" title="Forward one week">+7d</button>
+      <button class="btn" id="toEnd" title="End">⏭</button>
+      <button class="btn" id="evBack" title="Previous activity start/finish">◂ event</button>
+      <button class="btn" id="evFwd" title="Next activity start/finish">event ▸</button>
+      <div class="sp">
+        <span style="display:inline-flex;gap:0" role="group">
+          <button class="btn" id="mStage" aria-pressed="true" style="border-radius:4px 0 0 4px">Stage colours</button>
+          <button class="btn" id="mPour" aria-pressed="false" style="border-radius:0 4px 4px 0;margin-left:-1px">Pour dates</button>
+        </span>
+        <select id="pal2" disabled><option value="vivid">Vivid colours</option><option value="cb">Colour-blind safe</option><option value="bold">High contrast</option></select>
+        <select id="bucket2" disabled><option value="7">7 days</option><option value="14">14 days</option><option value="month">Monthly</option></select>
+        <button class="btn" id="svgBtn" title="Download current view">⬇ PNG</button>
+        <button class="btn" id="svgBoth" title="Download Stage + Pour Date views">⬇ Both</button>
+        <label for="speed">Speed <select id="speed">
+          <option value="1">1 day/s</option><option value="3.5">½ week/s</option><option value="7" selected>1 week/s</option><option value="14">2 weeks/s</option><option value="30">1 month/s</option>
+        </select></label>
+        <label><input id="loop" type="checkbox"> Loop</label>
+        <label for="datePick">Go to <input id="datePick" type="date"></label>
+      </div>
+    </div>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 1000 64" preserveAspectRatio="none"></svg></div>
+    <div id="scrubwrap"><input id="scrub" type="range" min="0" max="100" step="0.05" value="0"></div>
+    <div id="months"></div>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<script src="/static/viewer/combined_4d_payload.js"></script>
+<script>
+(async function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAY = 86400000;
+const STAGES = [
+  {n:"Formwork / VR / Scaf", v:"--form"},
+  {n:"Reinforcement / Embed", v:"--rebar"},
+  {n:"Concrete Pouring", v:"--pour"},
+  {n:"Curing / De-shuttering", v:"--cure"}
+];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex2rgb = h => { h = h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; };
+const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+
+// Robust cross-browser gunzip with DecompressionStream + pako fallback so no browser hangs on loadingOverlay
+async function gunzip(b64str){
+  const buf = b64(b64str);
+  if(typeof DecompressionStream !== 'undefined'){
+    try{
+      return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    }catch(err){}
+  }
+  if(window.pako && window.pako.ungzip){
+    return window.pako.ungzip(new Uint8Array(buf)).buffer;
+  }
+  throw new Error("Browser does not support GZIP DecompressionStream");
+}
+
+function showToast(msg){
+  const t = $('toast'); if(!t) return;
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(showToast._t); showToast._t = setTimeout(() => t.style.display = 'none', 2600);
+}
+
+try {
+/* ---------- 1. Adjustable Drag Splitter & Hide/Reopen Right Window ---------- */
+let sideWidth = parseInt(localStorage.getItem('hac_4d_side_w') || '420', 10);
+function applySideWidth(w){
+  sideWidth = Math.max(270, Math.min(Math.round(innerWidth * 0.72), w));
+  document.documentElement.style.setProperty('--side-w', sideWidth + 'px');
+  try{ localStorage.setItem('hac_4d_side_w', String(sideWidth)); }catch(e){}
+  window.dispatchEvent(new Event('resize'));
+}
+applySideWidth(sideWidth);
+
+const resizer = $('resizer');
+let isResizing = false;
+resizer.addEventListener('pointerdown', e => {
+  isResizing = true; resizer.classList.add('dragging'); resizer.setPointerCapture(e.pointerId); e.preventDefault();
+});
+resizer.addEventListener('pointermove', e => {
+  if(!isResizing) return;
+  applySideWidth(innerWidth - e.clientX);
+});
+resizer.addEventListener('pointerup', () => { isResizing = false; resizer.classList.remove('dragging'); });
+resizer.addEventListener('dblclick', () => applySideWidth(420));
+
+window.toggleSideWindow = function(show){
+  $('app').classList.toggle('side-hidden', !show);
+  window.dispatchEvent(new Event('resize'));
+};
+window.toggleWideSide = function(){
+  const target = sideWidth < 620 ? Math.round(innerWidth * 0.56) : 420;
+  applySideWidth(target);
+  $('wideSideBtn').textContent = target > 500 ? '⤡ Compact' : '⤢ Wide';
+};
+
+/* ---------- 2. Unpack Combined Geometry & WBS Data ---------- */
+const D = window.__COMBINED_4D_DATA__;
+if(!D) throw new Error("4D Payload (/static/viewer/combined_4d_payload.js) failed to load.");
+
+try{
+  const savedLocal = JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{}');
+  if(savedLocal.data_date) D.data_date = savedLocal.data_date;
+  if(savedLocal.acts){
+    D.acts.forEach(a => {
+      const ov = savedLocal.acts[a.id];
+      if(ov){
+        if(ov.act_s !== undefined) a.act_s = ov.act_s;
+        if(ov.act_f !== undefined) a.act_f = ov.act_f;
+        if(ov.pct !== undefined) a.pct = ov.pct;
+        if(ov.rem !== undefined) a.rem = ov.rem;
+      }
+    });
+  }
+}catch(e){}
+$('dataDateInput').value = D.data_date || '2025-11-24';
+
+const [pb, ib, nb, mb, eb] = await Promise.all(['positions','indices','instances','manifest','elements'].map(k => gunzip(D[k])));
+const posRaw = new Uint16Array(pb), idxRaw = new Uint16Array(ib), instRaw = new Float32Array(nb);
+const dec = new TextDecoder();
+const man = JSON.parse(dec.decode(mb)), allEls = JSON.parse(dec.decode(eb));
+const visEls = allEls.filter(e => e.geom !== false && !e.vp);
+const NEL = visEls.length;
+const NG = D.groups.length;
+const wbsIndexByCode = {};
+D.groups.forEach((g, i) => { wbsIndexByCode[g.code] = i; });
+
+const toMs = s => s ? Date.parse(s + "T00:00:00Z") : null;
+let schedMode = 'baseline';
+
+function buildActiveSchedule(){
+  const acts = D.acts.map(a => {
+    const useActual = schedMode === 'actual';
+    const sStr = (useActual && a.act_s) ? a.act_s : a.bl_s;
+    const fStr = (useActual && a.act_f) ? a.act_f : a.bl_f;
+    const sMs = toMs(sStr);
+    const fMs = (toMs(fStr) || sMs || 0) + DAY;
+    return {...a, s: sMs, f: fMs};
+  }).filter(a => a.s && a.f);
+  return acts;
+}
+
+let acts = buildActiveSchedule();
+let leafActs = acts.filter(a => !a.is_sum);
+let T0 = Math.min(...leafActs.map(a => a.s)), T1 = Math.max(...leafActs.map(a => a.f));
+let SPAN = Math.max(1, (T1 - T0) / DAY);
+let grp = [];
+let events = [];
+
+function rebuildGroups(){
+  acts = buildActiveSchedule();
+  leafActs = acts.filter(a => !a.is_sum);
+  T0 = Math.min(...leafActs.map(a => a.s));
+  T1 = Math.max(...leafActs.map(a => a.f));
+  SPAN = Math.max(1, (T1 - T0) / DAY);
+  grp = D.groups.map((g, i) => {
+    const as = leafActs.filter(a => a.g === i);
+    const allAs = acts.filter(a => a.g === i);
+    const s = as.length ? Math.min(...as.map(a => a.s)) : (toMs(g.bl_s) || T0);
+    const f = as.length ? Math.max(...as.map(a => a.f)) : ((toMs(g.bl_f) || T1) + DAY);
+    return {...g, i, storey: g.floor, acts: as, allActs: allAs, s, f};
+  });
+  events = [...new Set(leafActs.flatMap(a => [a.s, a.f]))].sort((a,b) => a - b);
+}
+rebuildGroups();
+
+function elTypeOf(cls, fg){
+  if(fg === 'FL' || fg === 'SOG') return 2;
+  if(cls === 'IfcColumn' || cls === 'IfcWall' || cls === 'IfcWallStandardCase') return 0;
+  if(cls === 'IfcStair' || cls === 'IfcStairFlight') return 3;
+  return 1;
+}
+const ELT_NAMES = ['Columns & Cores', 'Slab & Beams', 'Foundation / Raft', 'Stairs'];
+const BLOCKS = ['RMA', 'BA', 'BB', 'BC'];
+const BLOCK_LABELS = {RMA:'OR7 / RMA', BA:'Block A', BB:'Block B', BC:'Block C'};
+
+function mapBlkCode(e, gIdx){
+  if(gIdx >= 0 && D.groups[gIdx].blk) return D.groups[gIdx].blk;
+  if(e.blk === 'Block A') return 'BA';
+  if(e.blk === 'Block B') return 'BB';
+  if(e.blk === 'Block C') return 'BC';
+  return 'RMA';
+}
+
+let totalTris = 0;
+for(const e of visEls) totalTris += man.meshes[e.mesh].ni / 3;
+const posArr = new Float32Array(totalTris * 9);
+const eidArr = new Float32Array(totalTris * 3);
+const triToEl = new Int32Array(totalTris);
+const eMin = new Float32Array(NEL * 3).fill(1e9), eMax = new Float32Array(NEL * 3).fill(-1e9);
+
+const E = {
+  cls: new Array(NEL),
+  typeIdx: new Uint8Array(NEL),
+  st: new Int16Array(NEL),
+  blk: new Array(NEL),
+  g: new Int16Array(NEL),
+  name: new Array(NEL),
+  guid: new Array(NEL),
+  zid: new Array(NEL),
+  wbs: new Array(NEL)
+};
+
+const gCount = new Array(NG).fill(0);
+const gBox = D.groups.map(() => ({min:[1e9,1e9,1e9], max:[-1e9,-1e9,-1e9]}));
+
+let triOffset = 0;
+for(let eIdx = 0; eIdx < NEL; eIdx++){
+  const e = visEls[eIdx];
+  const wcode = D.wbs_existing[e.guid] || (e.pguid && D.wbs_existing[e.pguid]) || "";
+  const gIdx = wcode in wbsIndexByCode ? wbsIndexByCode[wcode] : -1;
+  const fg = (gIdx >= 0 ? D.groups[gIdx].floor : e.fg) || 'FL';
+  const stIdx = Math.max(0, D.storeys.indexOf(fg));
+
+  E.cls[eIdx] = e.cls || 'IfcBuildingElementProxy';
+  E.typeIdx[eIdx] = elTypeOf(e.cls, fg);
+  E.st[eIdx] = stIdx;
+  E.g[eIdx] = gIdx;
+  E.blk[eIdx] = mapBlkCode(e, gIdx);
+  E.name[eIdx] = e.name || e.type || e.id || '';
+  E.guid[eIdx] = e.guid || '';
+  E.zid[eIdx] = e.zid || '';
+  E.wbs[eIdx] = wcode;
+  if(gIdx >= 0) gCount[gIdx]++;
+
+  const m = man.meshes[e.mesh], M = instRaw.subarray(e.i * 12, e.i * 12 + 12);
+  const lv = new Float32Array(m.nv * 3);
+  for(let k = 0; k < m.nv; k++){
+    const o = (m.v + k) * 3;
+    const x = m.min[0] + (posRaw[o] / 65535) * m.size[0];
+    const y = m.min[1] + (posRaw[o + 1] / 65535) * m.size[1];
+    const z = m.min[2] + (posRaw[o + 2] / 65535) * m.size[2];
+    lv[k * 3]     = M[0] * x + M[1] * y + M[2] * z + M[3];
+    lv[k * 3 + 1] = M[8] * x + M[9] * y + M[10] * z + M[11];
+    lv[k * 3 + 2] = -(M[4] * x + M[5] * y + M[6] * z + M[7]);
+  }
+  const nt = m.ni / 3;
+  for(let t = 0; t < nt; t++){
+    for(let c = 0; c < 3; c++){
+      const vi = idxRaw[m.i + t * 3 + c] * 3;
+      const vOut = (triOffset + t) * 3 + c;
+      const vx = lv[vi], vy = lv[vi + 1], vz = lv[vi + 2];
+      posArr[vOut * 3] = vx; posArr[vOut * 3 + 1] = vy; posArr[vOut * 3 + 2] = vz;
+      eidArr[vOut] = eIdx;
+      if(vx < eMin[eIdx*3]) eMin[eIdx*3] = vx; if(vx > eMax[eIdx*3]) eMax[eIdx*3] = vx;
+      if(vy < eMin[eIdx*3+1]) eMin[eIdx*3+1] = vy; if(vy > eMax[eIdx*3+1]) eMax[eIdx*3+1] = vy;
+      if(vz < eMin[eIdx*3+2]) eMin[eIdx*3+2] = vz; if(vz > eMax[eIdx*3+2]) eMax[eIdx*3+2] = vz;
+    }
+    triToEl[triOffset + t] = eIdx;
+  }
+  triOffset += nt;
+  if(gIdx >= 0){
+    for(let k = 0; k < 3; k++){
+      gBox[gIdx].min[k] = Math.min(gBox[gIdx].min[k], eMin[eIdx*3+k]);
+      gBox[gIdx].max[k] = Math.max(gBox[gIdx].max[k], eMax[eIdx*3+k]);
+    }
+  }
+}
+
+/* ---------- 3. Group State Machine gState(G, t) ---------- */
+function gState(G, t){
+  if(t < G.s) return {s: 0, k: -1, sc: false, act: null};
+  if(t >= G.f) return {s: 2, k: -1, sc: false, act: null};
+  let best = null;
+  for(const a of G.acts){
+    if(a.s <= t && t < a.f && (!best || a.rank > best.rank)) best = a;
+  }
+  if(!best){
+    for(const a of G.acts){
+      if(a.f <= t && (!best || a.f > best.f)) best = a;
+    }
+  }
+  return {
+    s: 1,
+    k: best ? best.st : 0,
+    sc: !!best && best.scode === 'SCAF' && G.el === 'Slab',
+    act: best
+  };
+}
+
+/* ---------- 4. Three.js 2-Pass 2D DataTexture Shader ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 3500);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true; controls.maxPolarAngle = Math.PI * 0.499;
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+geo.setAttribute('eid', new THREE.BufferAttribute(eidArr, 1));
+geo.computeBoundingSphere();
+
+const TW = 4096, TH = 4;
+const stateBuf = new Uint8Array(TW * TH * 4);
+const stateTex = new THREE.DataTexture(stateBuf, TW, TH, THREE.RGBAFormat, THREE.UnsignedByteType);
+stateTex.minFilter = stateTex.magFilter = THREE.NearestFilter; stateTex.generateMipmaps = false;
+
+const U = {
+  uState: {value: stateTex}, uTexW: {value: TW}, uTexH: {value: TH},
+  uPass: {value: 0}, uClipOn: {value: 0}, uClipY: {value: 29},
+  uGhostA: {value: 0.12}, uGhostCol: {value: new THREE.Color(0x9aa5ae)},
+  uSel: {value: -1}, uHov: {value: -1},
+  uSun: {value: new THREE.Vector3(0.45, 0.8, 0.4).normalize()}
+};
+
+const vs = `attribute float eid;
+uniform sampler2D uState;
+uniform float uTexW, uTexH, uSel, uHov;
+varying vec4 vS; varying vec3 vW; varying float vSel, vHov;
+void main(){
+  float row = floor(eid / uTexW);
+  float col = eid - row * uTexW;
+  vS = texture2D(uState, vec2((col + 0.5) / uTexW, (row + 0.5) / uTexH));
+  vW = position;
+  vSel = abs(eid - uSel) < 0.5 ? 1.0 : 0.0;
+  vHov = abs(eid - uHov) < 0.5 ? 1.0 : 0.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const fs = `uniform float uPass, uClipOn, uClipY, uGhostA;
+uniform vec3 uGhostCol, uSun;
+varying vec4 vS; varying vec3 vW; varying float vSel, vHov;
+void main(){
+  if(uClipOn > 0.5 && vW.y > uClipY) discard;
+  float a = vS.a;
+  bool solid = a > 0.9, ghost = a > 0.3 && a < 0.7;
+  if(uPass < 0.5){ if(!solid) discard; } else { if(!ghost) discard; }
+  vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+  if(dot(n, cameraPosition - vW) < 0.0) n = -n;
+  float sh = 0.42 + 0.50 * max(dot(n, uSun), 0.0) + 0.14 * max(dot(n, -normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0) + 0.10 * n.y;
+  vec3 c = (uPass < 0.5 ? vS.rgb : uGhostCol) * sh;
+  if(uPass > 0.5){ gl_FragColor = vec4(c, uGhostA * (vSel > 0.5 ? 4.0 : 1.0)); return; }
+  c = mix(c, vec3(1.0), vHov * 0.35);
+  c = mix(c, vec3(1.0, 0.18, 0.58) * (0.7 + 0.5 * sh), vSel * 0.85);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+const mat = new THREE.ShaderMaterial({uniforms: U, vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide, extensions: {derivatives: true}});
+const matG = new THREE.ShaderMaterial({uniforms: U, vertexShader: vs, fragmentShader: fs.replace('uPass < 0.5 ? vS.rgb : uGhostCol', 'uGhostCol'), side: THREE.DoubleSide, transparent: true, depthWrite: false, extensions: {derivatives: true}});
+const meshS = new THREE.Mesh(geo, mat), meshG = new THREE.Mesh(geo, matG);
+meshG.renderOrder = 2;
+meshS.onBeforeRender = () => { U.uPass.value = 0; };
+meshG.onBeforeRender = () => { U.uPass.value = 1; };
+meshS.frustumCulled = meshG.frustumCulled = false;
+scene.add(meshS, meshG);
+
+/* ---------- 5. Instanced Cuplock Slab Scaffolding (B1, GF, 1F..URF Slabs, 75 Groups) ---------- */
+const SC = D.scaf || {g:[], n:[], step:[], base:[], top:[], x:"", z:"", f:""};
+const N_SCAF_G = Math.max(80, SC.g.length + 1);
+const scafU = {
+  uT: {value: 0},
+  uGS: {value: Array.from({length: N_SCAF_G}, () => new THREE.Vector4(1e9, 1e9, 1e9, 1e9))},
+  uGV: {value: new Float32Array(N_SCAF_G)},
+  uScafCol: {value: new THREE.Color(0x12a5a5)},
+  uClipOn: U.uClipOn, uClipY: U.uClipY, uSun: U.uSun
+};
+
+let scafTime = [];
+function rebuildScafTimes(){
+  scafTime = SC.g.map(gIdx => {
+    const G = grp[gIdx];
+    if(!G) return null;
+    const sc = G.acts.filter(a => a.scode === 'SCAF');
+    const ds = G.acts.filter(a => a.scode === 'DS');
+    if(!sc.length) return null;
+    const bs = Math.min(...sc.map(a => a.s)), be = Math.max(...sc.map(a => a.f));
+    const rs = ds.length ? Math.min(...ds.map(a => a.s)) : G.f - DAY;
+    const re = ds.length ? Math.max(...ds.map(a => a.f)) : G.f;
+    return [(bs - T0) / DAY, (be - T0) / DAY, (rs - T0) / DAY, (re - T0) / DAY];
+  });
+}
+rebuildScafTimes();
+
+let scafMesh = null, scafInst = null;
+(function(){
+  if(!SC.g.length) return;
+  const qx = new Uint16Array(b64(SC.x)), qz = new Uint16Array(b64(SC.z)), fl = new Uint8Array(b64(SC.f));
+  const P = [], Z = [], GI = [], K = [];
+  let o = 0;
+  const dx = D.max[0] - D.min[0], dz = D.max[2] - D.min[2];
+  SC.g.forEach((gIdx, gi) => {
+    const n = SC.n[gi], base = SC.base[gi], top = SC.top[gi], h = top - base, st = SC.step[gi] || 1.8;
+    let xmin = 1e9, xmax = -1e9;
+    for(let i = 0; i < n; i++){
+      const x = D.min[0] + qx[o + i] / 65535 * dx;
+      if(x < xmin) xmin = x; if(x > xmax) xmax = x;
+    }
+    const lv = []; for(let y = base + 0.35; y < top - 0.25; y += 1.5) lv.push(y);
+    const add = (px, py, pz, sx, sy, sz, k) => {
+      P.push(px, py, pz); Z.push(sx, sy, sz); GI.push(gi); K.push(Math.min(0.999, k));
+    };
+    for(let i = 0; i < n; i++){
+      const x = D.min[0] + qx[o + i] / 65535 * dx, z = D.min[2] + qz[o + i] / 65535 * dz, f = fl[o + i];
+      const k = (x - xmin) / Math.max(1, xmax - xmin) * 0.9;
+      add(x, base + h / 2, z, 0.06, h, 0.06, k);
+      add(x, base + 0.03, z, 0.16, 0.05, 0.16, k);
+      add(x, top - 0.04, z, 0.20, 0.08, 0.20, k + 0.05);
+      lv.forEach((y, li) => {
+        const kk = k + 0.015 * (li + 1);
+        if(f & 1) add(x + st / 2, y, z, st - 0.06, 0.045, 0.045, kk);
+        if(f & 2) add(x, y, z + st / 2, 0.045, 0.045, st - 0.06, kk);
+      });
+    }
+    o += n;
+  });
+  scafInst = {P, Z, GI, K};
+  const box = new THREE.BoxBufferGeometry(1, 1, 1), bg = new THREE.InstancedBufferGeometry();
+  bg.index = box.index; bg.setAttribute('position', box.getAttribute('position'));
+  bg.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(P), 3));
+  bg.setAttribute('iScale', new THREE.InstancedBufferAttribute(new Float32Array(Z), 3));
+  bg.setAttribute('iGi', new THREE.InstancedBufferAttribute(new Float32Array(GI), 1));
+  bg.setAttribute('iKey', new THREE.InstancedBufferAttribute(new Float32Array(K), 1));
+  bg.instanceCount = GI.length;
+
+  const svs = `attribute vec3 iPos, iScale; attribute float iGi, iKey;
+uniform vec4 uGS[${N_SCAF_G}]; uniform float uGV[${N_SCAF_G}]; uniform float uT; varying vec3 vW;
+void main(){
+  int gi = int(iGi + 0.5); vec4 s = uGS[gi];
+  float pb = clamp((uT - s.x) / max(s.y - s.x, 0.01), 0.0, 1.0) * 1.0001;
+  float pr = clamp((uT - s.z) / max(s.w - s.z, 0.01), 0.0, 1.0) * 1.0001;
+  bool vis = uGV[gi] > 0.5 && iKey < pb && iKey >= pr;
+  vec3 p = position * iScale + iPos; vW = p;
+  gl_Position = vis ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+  const sfs = `uniform float uClipOn, uClipY; uniform vec3 uScafCol, uSun; varying vec3 vW;
+void main(){
+  if(uClipOn > 0.5 && vW.y > uClipY) discard;
+  vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if(dot(n, cameraPosition - vW) < 0.0) n = -n;
+  float sh = 0.45 + 0.5 * max(dot(n, uSun), 0.0) + 0.12 * n.y;
+  gl_FragColor = vec4(uScafCol * sh, 1.0);
+}`;
+  scafMesh = new THREE.Mesh(bg, new THREE.ShaderMaterial({uniforms: scafU, vertexShader: svs, fragmentShader: sfs, extensions: {derivatives: true}}));
+  scafMesh.frustumCulled = false;
+  scene.add(scafMesh);
+})();
+
+/* ---------- 6. View State, Filters, Legend & Pour Buckets ---------- */
+const CEN = [0,1,2].map(k => (D.min[k] + D.max[k]) / 2);
+const S = {
+  t: 0, playing: false,
+  filt: {
+    blocks: new Set(BLOCKS),
+    floors: new Set(D.storeys.map((_, i) => i)),
+    types: new Set([0, 1, 2, 3]),
+    exist: true, scaf: true
+  },
+  unbuilt: 'ghost', done: 'concrete', mode: 'stage', bucket: 7, palette: 'vivid',
+  iso: -1, sel: -1, clip: false, clipY: 29
+};
+let dirty = true, lastStats = null, postsUp = 0;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+function updateScaf(){
+  const t = S.t; postsUp = 0;
+  for(let gi = 0; gi < SC.g.length; gi++){
+    const gIdx = SC.g[gi], T = scafTime[gi];
+    if(!T){ scafU.uGS.value[gi].set(1e9,1e9,1e9,1e9); scafU.uGV.value[gi] = 0; continue; }
+    scafU.uGS.value[gi].set(T[0], T[1], T[2], T[3]);
+    const G = grp[gIdx];
+    const on = S.filt.scaf && S.filt.blocks.has(G.blk) && S.filt.floors.has(D.storeys.indexOf(G.storey)) && (S.iso < 0 || S.iso === gIdx);
+    scafU.uGV.value[gi] = on ? 1 : 0;
+    if(on){
+      postsUp += Math.round(SC.n[gi] * Math.max(0, clamp01((t - T[0]) / Math.max(0.01, T[1] - T[0])) - clamp01((t - T[2]) / Math.max(0.01, T[3] - T[2]))));
+    }
+  }
+  scafU.uT.value = t; dirty = true;
+}
+
+let gridLines = null;
+function buildGrid(){
+  if(gridLines){ scene.remove(gridLines); gridLines.geometry.dispose(); gridLines.material.dispose(); }
+  const pts = [], s = 500, step = 25, y = D.min[1] - 0.15;
+  for(let i = -s/2; i <= s/2; i += step){
+    pts.push(CEN[0]+i, y, CEN[2]-s/2, CEN[0]+i, y, CEN[2]+s/2, CEN[0]-s/2, y, CEN[2]+i, CEN[0]+s/2, y, CEN[2]+i);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  gridLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: new THREE.Color(css('--grid'))}));
+  scene.add(gridLines);
+}
+
+const CONC_L = [196,201,206], CONC_D = [150,158,166];
+const TYPE_COL = [[132,150,171], [198,202,206], [164,145,125], [181,152,120]];
+const FLOOR_COL = ["#7b6fd6","#2fa8b5","#d6c35a","#c9915a","#5fb381","#5aa9e6","#d1b36a","#b07ac8","#7fd0c0","#d86f9a","#d96b5f","#9aa5b1"].map(hex2rgb);
+const BLOCK_COL = {RMA:[111,191,134], BA:[176,122,200], BB:[216,111,154], BC:[224,162,74]};
+
+function doneColour(e){
+  const dark = U.uGhostCol.value.r < 0.5;
+  if(S.done === 'type') return TYPE_COL[E.typeIdx[e]] || CONC_L;
+  if(S.done === 'floor') return FLOOR_COL[E.st[e] % FLOOR_COL.length];
+  if(S.done === 'block') return BLOCK_COL[E.blk[e]] || CONC_L;
+  return dark ? CONC_D : CONC_L;
+}
+
+const PALS = {
+  vivid: {c:['e6194b','3cb44b','4363d8','f58231','911eb4','46f0f0','f032e6','bcf60c','008080','9a6324','ffe119','000075','800000','808000','00bfff','ff69b4','7b68ee','ff4500','2e8b57','00ced1'].map(hex2rgb)},
+  cb: {c:['E69F00','56B4E9','009E73','F0E442','0072B2','D55E00','CC79A7','222222'].map(hex2rgb)},
+  bold: {c:['ff0000','0057ff','00b140','ffd400','b300ff','00d5d5'].map(hex2rgb)}
+};
+let stageRGB = [], pourS = [], pourB = [], bucketRGB = [], bucketLab = [], bucketGroups = [];
+
+const fmtD = ms => new Date(ms).toLocaleDateString('en-GB', {weekday:'short', day:'2-digit', month:'short', year:'numeric', timeZone:'UTC'});
+const fmtS = ms => new Date(ms).toLocaleDateString('en-GB', {day:'2-digit', month:'short', timeZone:'UTC'});
+
+function computePour(){
+  pourS = grp.map((G, g) => {
+    const p = G.acts.filter(a => a.scode === 'POUR');
+    return p.length && gCount[g] ? Math.min(...p.map(a => a.s)) : null;
+  });
+  const key = ms => {
+    if(S.bucket === 'month'){ const d = new Date(ms); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }
+    return Math.floor((ms - T0) / (DAY * S.bucket));
+  };
+  const keys = [...new Set(pourS.filter(x => x != null).map(key))].sort((a,b) => a - b);
+  bucketLab = keys.map(k => {
+    if(S.bucket === 'month') return new Date(Date.UTC(Math.floor(k/12), k%12, 1)).toLocaleDateString('en-GB', {month:'short', year:'numeric', timeZone:'UTC'});
+    const a = T0 + k * S.bucket * DAY;
+    return fmtS(a) + ' – ' + fmtS(a + (S.bucket - 1) * DAY);
+  });
+  bucketRGB = keys.map((_, i) => { const p = PALS[S.palette].c; return p[i % p.length]; });
+  pourB = pourS.map(x => x == null ? -1 : keys.indexOf(key(x)));
+  bucketGroups = keys.map((_, i) => grp.filter((_, g) => pourB[g] === i).map(G => G.i));
+}
+
+function legendRows(){
+  const rgb = a => `rgb(${a.join(',')})`, rows = [];
+  if(S.mode === 'pour'){
+    bucketLab.slice(0, 18).forEach((l, i) => rows.push({c: rgb(bucketRGB[i]), l, id: 'lgB'+i}));
+    rows.push({c:'ghost', l:'Not yet poured', id:'lgNone'}, {c:rgb(doneColour(0)), l:'Completed / no pour', id:'lgDone'});
+  } else {
+    STAGES.forEach((s, i) => rows.push({c: css(s.v), l: s.n, id: 'lg'+i}));
+    rows.push({c: css('--scaf'), l: 'Cuplock scaffold (B1/GF/1F..URF)', id: 'lgScaf'}, {c: rgb(doneColour(0)), l: 'Completed', id: 'lgDone'}, {c: 'ghost', l: 'Not started', id: 'lgNone'});
+  }
+  return rows;
+}
+function legendTitle(){ return S.mode === 'pour' ? 'Concrete pour date · ' + (S.bucket === 'month' ? 'monthly' : 'every ' + S.bucket + ' days') : 'Construction stage'; }
+function paintLegend(){
+  stageRGB = STAGES.map(s => hex2rgb(css(s.v)));
+  $('legend').innerHTML = `<div style="font-weight:600;margin-bottom:2px">${legendTitle()}</div>` +
+    legendRows().map(r => `<div><i style="${r.c==='ghost'?'background:transparent;border:1px dashed var(--muted)':'background:'+r.c}"></i>${r.l}<em id="${r.id}">0</em></div>`).join('');
+  if(lastStats) paintStats(lastStats);
+}
+
+function visible(e){
+  if(S.iso >= 0 && E.g[e] !== S.iso) return false;
+  if(E.g[e] < 0 && !S.filt.exist) return false;
+  return S.filt.blocks.has(E.blk[e]) && S.filt.floors.has(E.st[e]) && S.filt.types.has(E.typeIdx[e]);
+}
+
+function stats(t){
+  const gs = grp.map(G => gState(G, t));
+  const c = [0,0,0,0]; let none = 0, done = 0, wip = 0, totalSched = 0;
+  const byStorey = D.storeys.map(() => ({d:0, w:0, tot:0}));
+  gs.forEach((s, i) => {
+    const G = grp[i];
+    if(!S.filt.blocks.has(G.blk)) return;
+    const n = gCount[i], si = D.storeys.indexOf(G.storey);
+    if(si < 0 || !S.filt.floors.has(si)) return;
+    totalSched += n;
+    byStorey[si].tot += n;
+    if(s.s === 2){ done += n; byStorey[si].d += n; }
+    else if(s.s === 1){ if(!s.sc) c[s.k] += n; wip += n; byStorey[si].w += n; }
+    else none += n;
+  });
+  return {gs, c, none, done, wip, totalSched: Math.max(1, totalSched), byStorey};
+}
+
+function updateState(){
+  const st = stats(T0 + S.t * DAY); lastStats = st;
+  for(let e = 0; e < NEL; e++){
+    const g = E.g[e]; let r, gr, b, a;
+    if(!visible(e)){ a = 0; r = gr = b = 0; }
+    else if(g < 0){ [r, gr, b] = doneColour(e); a = 255; }
+    else if(S.mode === 'pour'){
+      const s = st.gs[g], pb = pourB[g];
+      if(pb >= 0 && T0 + S.t * DAY >= pourS[g]){ [r, gr, b] = bucketRGB[pb]; a = 255; }
+      else if(pb < 0 && s.s === 2){ [r, gr, b] = doneColour(e); a = 255; }
+      else { r = gr = b = 0; a = S.unbuilt === 'ghost' ? 128 : 0; }
+    } else {
+      const s = st.gs[g];
+      if(s.s === 2){ [r, gr, b] = doneColour(e); a = 255; }
+      else if(s.s === 1 && !s.sc){ [r, gr, b] = stageRGB[s.k]; a = 255; }
+      else { r = gr = b = 0; a = S.unbuilt === 'ghost' ? 128 : 0; }
+    }
+    const o = e * 4; stateBuf[o] = r; stateBuf[o+1] = gr; stateBuf[o+2] = b; stateBuf[o+3] = a;
+  }
+  stateTex.needsUpdate = true; dirty = true;
+  updateScaf(); paintStats(st);
+}
+
+function paintStats(st){
+  const set = (id, v) => { const n = $(id); if(n) n.textContent = v; };
+  st.c.forEach((v, i) => set('lg'+i, v.toLocaleString()));
+  set('lgDone', st.done.toLocaleString());
+  set('lgScaf', postsUp.toLocaleString() + ' posts');
+  set('lgNone', st.none.toLocaleString());
+  const pct = Math.round(st.done / st.totalSched * 100);
+  $('pctAll').textContent = pct + '%';
+  $('pctTxt').textContent = `${st.done.toLocaleString()} of ${st.totalSched.toLocaleString()} scheduled elements complete · ${st.wip.toLocaleString()} in progress`;
+  $('bars').innerHTML = D.storeys.map((s, i) => {
+    const b = st.byStorey[i]; if(!b.tot) return '';
+    return `<div class="bar"><span><b>${s}</b></span><div class="t"><i class="done" style="width:${b.d/b.tot*100}%"></i><i class="wip" style="left:${b.d/b.tot*100}%;width:${b.w/b.tot*100}%"></i></div><b>${Math.round(b.d/b.tot*100)}%</b></div>`;
+  }).join('');
+
+  const t = T0 + S.t * DAY;
+  const on = leafActs.filter(a => a.s <= t && t < a.f && S.filt.blocks.has(a.blk)).sort((a,b) => a.f - b.f);
+  $('nAct').textContent = `(${on.length})`;
+  $('active').innerHTML = on.length ? on.slice(0, 60).map(a =>
+    `<button class="act" data-g="${a.g}"><i style="background:var(${a.scode==='SCAF'?'--scaf':STAGES[a.st].v})"></i><span><b>[${a.blk}·${a.floor}]</b> ${esc(a.name)}</span><small>${fmtS(a.s)}–${fmtS(a.f)}</small></button>`
+  ).join('') : '<span class="empty">No activities running on this date.</span>';
+}
+
+/* ---------- 7. Time & S-Curve Dock ---------- */
+let cursor = null;
+function buildChart(){
+  const W = 1000, H = 64, N = 140, pd = [], ps = [];
+  for(let i = 0; i <= N; i++){
+    const d = (i / N) * SPAN;
+    const st = stats(T0 + d * DAY);
+    pd.push(st.done / st.totalSched);
+    ps.push((st.done + st.wip) / st.totalSched);
+  }
+  const X = i => (i / N) * W, Y = v => H - 2 - v * (H - 6);
+  const area = a => `M0,${H} ` + a.map((v, i) => `L${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ') + ` L${W},${H} Z`;
+  const line = a => a.map((v, i) => `${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  let g = '';
+  for(const p of [0.25, 0.5, 0.75]) g += `<line x1="0" x2="${W}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 4"/>`;
+  $('chart').innerHTML = g + `<path d="${area(ps)}" fill="var(--form)" opacity=".18"/><path d="${area(pd)}" fill="var(--pour)" opacity=".2"/><path d="${line(pd)}" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line id="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--sel)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  cursor = $('cur');
+
+  let html = ''; const d0 = new Date(T0);
+  let m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1));
+  while(m.getTime() < T1){
+    html += `<span style="left:${(m.getTime()-T0)/(T1-T0)*100}%">${m.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${m.getUTCMonth()===0?' '+m.getUTCFullYear():''}</span>`;
+    m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1));
+  }
+  $('months').innerHTML = html;
+}
+function moveCursor(){ if(cursor){ const x = (S.t / SPAN) * 1000; cursor.setAttribute('x1', x); cursor.setAttribute('x2', x); } }
+
+function setT(d, fromScrub){
+  S.t = Math.max(0, Math.min(SPAN, d));
+  const ms = T0 + S.t * DAY;
+  $('dateBig').textContent = fmtD(ms);
+  $('dateSub').textContent = `day ${Math.floor(S.t)+1} of ${Math.ceil(SPAN)} · week ${Math.floor(S.t/7)+1}`;
+  if(!fromScrub) $('scrub').value = S.t;
+  const iso = new Date(ms).toISOString().slice(0, 10);
+  if($('datePick').value !== iso) $('datePick').value = iso;
+  moveCursor(); updateState();
+  if(S.sel >= 0) showInfo(S.sel);
+}
+
+$('scrub').max = SPAN;
+$('datePick').min = new Date(T0).toISOString().slice(0, 10);
+$('datePick').max = new Date(T1).toISOString().slice(0, 10);
+$('scrub').addEventListener('input', e => setT(+e.target.value, true));
+$('datePick').addEventListener('change', e => { if(e.target.value) setT((Date.parse(e.target.value + 'T00:00:00Z') - T0) / DAY); });
+$('chart').addEventListener('pointerdown', e => { const r = $('chart').getBoundingClientRect(); pause(); setT(((e.clientX - r.left) / r.width) * SPAN); });
+
+const step = d => { pause(); setT(S.t + d); };
+$('toStart').onclick = () => { pause(); setT(0); };
+$('toEnd').onclick = () => { pause(); setT(SPAN); };
+$('dBack').onclick = () => step(-1); $('dFwd').onclick = () => step(1);
+$('wkBack').onclick = () => step(-7); $('wkFwd').onclick = () => step(7);
+$('evFwd').onclick = () => { pause(); const t = T0 + S.t * DAY + 1000; const n = events.find(x => x > t); setT(n ? (n - T0) / DAY : SPAN); };
+$('evBack').onclick = () => { pause(); const t = T0 + S.t * DAY - 1000; const p = [...events].reverse().find(x => x < t); setT(p ? (p - T0) / DAY : 0); };
+
+function play(){ if(S.t >= SPAN) setT(0); S.playing = true; $('play').textContent = 'Pause'; last = performance.now(); }
+function pause(){ S.playing = false; $('play').textContent = 'Play'; }
+$('play').onclick = () => S.playing ? pause() : play();
+
+/* ---------- 8. Camera & Views ---------- */
+let tw = null, last = 0;
+const V3 = THREE.Vector3;
+function fitTo(min, max, dir){
+  const cam = camera.clone(), c = new V3((min[0]+max[0])/2, (min[1]+max[1])/2, (min[2]+max[2])/2);
+  const pts = []; for(const x of [min[0],max[0]]) for(const y of [min[1],max[1]]) for(const z of [min[2],max[2]]) pts.push(new V3(x,y,z));
+  const d = dir.clone().normalize(); let lo = 5, hi = 2200;
+  for(let i = 0; i < 28; i++){
+    const m = (lo + hi) / 2; cam.position.copy(c).addScaledVector(d, m);
+    cam.up.set(0, 1, 0); if(Math.abs(d.y) > 0.99) cam.up.set(0, 0, -1);
+    cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    let ok = true;
+    for(const p of pts){ const n = p.clone().project(cam); if(Math.abs(n.x) > 0.88 || Math.abs(n.y) > 0.82 || n.z > 1){ ok = false; break; } }
+    if(ok) hi = m; else lo = m;
+  }
+  return {pos: c.clone().addScaledVector(d, hi), target: c};
+}
+function flyTo(p){ tw = {t0: performance.now(), from: {pos: camera.position.clone(), tgt: controls.target.clone()}, to: p}; }
+function stepTween(now){
+  const k = Math.min(1, (now - tw.t0) / 650), e = k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2;
+  camera.position.lerpVectors(tw.from.pos, tw.to.pos, e); controls.target.lerpVectors(tw.from.tgt, tw.to.target, e);
+  if(Math.abs(tw.to.pos.clone().sub(tw.to.target).normalize().y) > 0.99) camera.up.set(0,0,-1); else camera.up.set(0,1,0);
+  camera.lookAt(controls.target); dirty = true; if(k >= 1) tw = null;
+}
+const DIRS = {iso: new V3(0.8, 0.65, 1), top: new V3(0, 1, 0.0001), front: new V3(0, 0.12, 1), side: new V3(1, 0.12, 0)};
+function view(name){
+  if(name === 'active'){
+    const t = T0 + S.t * DAY; let mn = [1e9,1e9,1e9], mx = [-1e9,-1e9,-1e9], n = 0;
+    grp.forEach((G, i) => {
+      if(S.filt.blocks.has(G.blk) && gBox[i].min[0] < 1e8 && gState(G, t).s === 1){
+        n++; for(let k=0;k<3;k++){ mn[k] = Math.min(mn[k], gBox[i].min[k]); mx[k] = Math.max(mx[k], gBox[i].max[k]); }
+      }
+    });
+    if(!n){ flash('Nothing is in progress on this date.'); return; }
+    flyTo(fitTo(mn, mx, camera.position.clone().sub(controls.target).normalize())); return;
+  }
+  flyTo(fitTo(D.min, D.max, DIRS[name]));
+}
+$('views').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(b) view(b.dataset.v); });
+$('spin').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); controls.autoRotate = on; controls.autoRotateSpeed = 1.2; };
+controls.addEventListener('start', () => { tw = null; });
+controls.addEventListener('change', () => { dirty = true; });
+function flash(msg){ const t = $('tip'); t.hidden = false; t.textContent = msg; t.style.left = '50%'; t.style.top = '60px'; clearTimeout(flash.h); flash.h = setTimeout(() => t.hidden = true, 2200); }
+
+function resize(){
+  const r = $('stage').getBoundingClientRect(); if(!r.width || !r.height) return;
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = true;
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ---------- 9. 3D Picking & Live Django DB Element/Activity Actuals Editor ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev){
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObject(meshS);
+  for(const h of hits){
+    const e = triToEl[h.faceIndex];
+    if(stateBuf[e * 4 + 3] < 200) continue;
+    if(S.clip && h.point.y > S.clipY) continue;
+    return e;
+  }
+  return -1;
+}
+
+let down = null, hovT = 0;
+canvas.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY}; });
+canvas.addEventListener('pointerup', e => { if(down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) select(pick(e)); down = null; });
+canvas.addEventListener('pointermove', e => {
+  if(down || e.buttons) return; const n = performance.now(); if(n - hovT < 60) return; hovT = n;
+  const h = pick(e); if(U.uHov.value !== h){ U.uHov.value = h; dirty = true; }
+  const t = $('tip');
+  if(h >= 0){
+    t.hidden = false;
+    t.textContent = `[${E.blk[h]}·${D.storeys[E.st[h]]}] ${E.cls[h].replace('Ifc','')} · ${E.wbs[h] || 'Unmapped'}`;
+    const r = $('stage').getBoundingClientRect(); t.style.left = (e.clientX - r.left) + 'px'; t.style.top = (e.clientY - r.top) + 'px';
+  } else t.hidden = true;
+});
+canvas.addEventListener('pointerleave', () => { $('tip').hidden = true; if(U.uHov.value >= 0){ U.uHov.value = -1; dirty = true; } });
+
+function select(e){
+  S.sel = e; U.uSel.value = e; dirty = true;
+  if(e < 0) $('info').innerHTML = '<span class="empty">Click an element in the 3D model or an activity to inspect &amp; update actuals.</span>';
+  else showInfo(e);
+}
+
+function showInfo(e){
+  const g = E.g[e], t = T0 + S.t * DAY;
+  let status = 'Existing / unmapped', listHtml = '', activeAct = null;
+  if(g >= 0){
+    const G = grp[g], s = gState(G, t);
+    activeAct = s.act || G.acts[0] || null;
+    status = s.s === 0 ? 'Not started' : s.s === 2 ? 'Complete' : 'In progress · ' + STAGES[s.k].n;
+    listHtml = G.acts.map(a => {
+      const on = a.s <= t && t < a.f;
+      return `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 4px;border-radius:3px;cursor:pointer;${on?'background:var(--panel2);font-weight:600':'color:var(--muted)'}" onclick="loadActIntoEditor('${a.id}')">
+        <span>${on?'▸ ':''}[${a.scode}] ${esc(a.name)}</span>
+        <small class="kbd">${fmtS(a.s)}–${fmtS(a.f)} (${a.pct||0}%)</small>
+      </div>`;
+    }).join('');
+  }
+  const G = g >= 0 ? grp[g] : null;
+  $('info').innerHTML = `
+    <h4>${E.cls[e].replace('Ifc','')} · ${esc(E.name[e].split(':').slice(-1)[0])}</h4>
+    <dl>
+      <dt>GlobalId</dt><dd class="kbd">${esc(E.guid[e])}</dd>
+      <dt>Block / Floor</dt><dd><b>${BLOCK_LABELS[E.blk[e]] || E.blk[e]}</b> · Storey <b>${D.storeys[E.st[e]]}</b> ${E.zid[e]?'· Zone '+esc(E.zid[e]):''}</dd>
+      <dt>WBS Package</dt><dd class="kbd">${G ? `<b>${esc(G.code)}</b> (${esc(G.name)} · ${G.ifc_cnt} true IFC els)` : 'Not mapped'}</dd>
+      <dt>4D Status</dt><dd><b>${status}</b></dd>
+      ${g >= 0 && pourS[g] != null ? `<dt>Pour Start</dt><dd>${fmtD(pourS[g])}</dd>` : ''}
+    </dl>
+    ${g >= 0 ? `
+      <div class="row">
+        <button class="btn sm" id="isoG">Isolate WBS</button>
+        <button class="btn sm" id="goS">Go to start</button>
+        <button class="btn sm" id="goF">Go to finish</button>
+        <a class="btn sm accent" href="/?act=${encodeURIComponent(activeAct ? activeAct.id : '')}" style="text-decoration:none">📋 Open in P6 Tracker</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:4px">${listHtml}</div>
+      <div class="db-box">
+        <h5>💾 Update Actuals in Django DB (${activeAct ? activeAct.id : G.code})</h5>
+        <input type="hidden" id="edActId" value="${activeAct ? activeAct.id : ''}">
+        <div class="db-grid">
+          <label>Actual Start<input type="date" id="edActS" value="${activeAct && activeAct.act_s ? activeAct.act_s : (activeAct ? activeAct.bl_s : '')}"></label>
+          <label>Actual Finish<input type="date" id="edActF" value="${activeAct && activeAct.act_f ? activeAct.act_f : ''}"></label>
+          <label>Physical %<input type="number" id="edPct" min="0" max="100" step="5" value="${activeAct ? (activeAct.pct || 0) : 0}"></label>
+          <label>Remaining Dur (d)<input type="number" id="edRem" min="0" step="0.5" value="${activeAct && activeAct.rem != null ? activeAct.rem : (activeAct ? activeAct.dur : 0)}"></label>
+        </div>
+        <button class="btn ok sm" onclick="saveSelectedElementActuals()" style="justify-content:center;padding:5px">Save Actuals to Django DB</button>
+      </div>
+    ` : ''}
+  `;
+  if(g >= 0){
+    $('isoG').onclick = () => isolate(g);
+    $('goS').onclick = () => { pause(); setT((grp[g].s - T0) / DAY + 0.01); };
+    $('goF').onclick = () => { pause(); setT((grp[g].f - T0) / DAY - 0.01); };
+  }
+}
+
+window.loadActIntoEditor = function(actId){
+  const a = D.acts.find(x => x.id === actId);
+  if(!a) return;
+  if($('edActId')) $('edActId').value = a.id;
+  if($('edActS')) $('edActS').value = a.act_s || a.bl_s || '';
+  if($('edActF')) $('edActF').value = a.act_f || '';
+  if($('edPct')) $('edPct').value = a.pct || 0;
+  if($('edRem')) $('edRem').value = a.rem != null ? a.rem : a.dur;
+  showToast(`Loaded stage ${a.id} (${a.slabel}) into editor`);
+};
+
+window.saveSelectedElementActuals = async function(){
+  const aid = $('edActId') ? $('edActId').value : '';
+  if(!aid) return;
+  const payload = {
+    activity_ids: [aid],
+    actual_start: $('edActS').value || null,
+    actual_finish: $('edActF').value || null,
+    pct_physical: parseFloat($('edPct').value || '0'),
+    remaining_d: parseFloat($('edRem').value || '0'),
+    data_date: $('dataDateInput').value || undefined
+  };
+  await postActualsToDjango(payload, [aid]);
+};
+
+async function postActualsToDjango(payload, updatedAids){
+  let savedLocal = {acts: {}, data_date: D.data_date};
+  try{ savedLocal = Object.assign(savedLocal, JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{}')); }catch(e){}
+  updatedAids.forEach(aid => {
+    const a = D.acts.find(x => x.id === aid);
+    if(a){
+      if(payload.actual_start) a.act_s = payload.actual_start;
+      if(payload.actual_finish) a.act_f = payload.actual_finish;
+      if(payload.pct_physical != null && !isNaN(payload.pct_physical)) a.pct = payload.pct_physical;
+      if(payload.remaining_d != null && !isNaN(payload.remaining_d)) a.rem = payload.remaining_d;
+      savedLocal.acts[aid] = {act_s: a.act_s, act_f: a.act_f, pct: a.pct, rem: a.rem};
+    }
+  });
+  if(payload.data_date) savedLocal.data_date = payload.data_date;
+  try{ localStorage.setItem('hac_4d_actuals_v1', JSON.stringify(savedLocal)); }catch(e){}
+
+  let dbMsg = '';
+  try{
+    const r = await fetch('/api/progress/bulk', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const res = await r.json();
+    if(res.ok) dbMsg = ` (${res.updated_elements} element-stages, ${res.updated_activities} activities)`;
+  }catch(e){}
+  rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
+  showToast(`Saved actuals to Django DB${dbMsg}`);
+}
+
+window.updateDataDateDB = async function(val){
+  if(!val) return;
+  D.data_date = val;
+  try{
+    const savedLocal = JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{"acts":{}}');
+    savedLocal.data_date = val;
+    localStorage.setItem('hac_4d_actuals_v1', JSON.stringify(savedLocal));
+  }catch(e){}
+  try{ await fetch('/api/progress/bulk', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data_date: val})}); }catch(e){}
+  showToast(`Data Date updated to ${val}`);
+};
+
+function isolate(g){
+  S.iso = g;
+  $('isoRow').hidden = g < 0;
+  if(g >= 0){
+    const G = grp[g];
+    $('isoTxt').textContent = `Isolated [${G.blk}·${G.floor}] ${G.code} — ${G.name}`;
+    if(gBox[g].min[0] < 1e8) flyTo(fitTo(gBox[g].min, gBox[g].max, camera.position.clone().sub(controls.target)));
+  }
+  updateState();
+}
+$('isoClear').onclick = () => isolate(-1);
+$('active').addEventListener('click', e => {
+  const b = e.target.closest('.act'); if(!b) return;
+  const gIdx = +b.dataset.g; isolate(gIdx);
+  const firstEl = E.g.indexOf(gIdx); if(firstEl >= 0) select(firstEl);
+});
+
+/* ---------- 10. Filters, Display & Theme ---------- */
+$('fBlocks').innerHTML = BLOCKS.map(b => `<label><input type="checkbox" data-f="block" value="${b}" checked> ${BLOCK_LABELS[b]}</label>`).join('');
+$('fFloors').innerHTML = D.storeys.map((s, i) => `<label><input type="checkbox" data-f="floor" value="${i}" checked> ${s}</label>`).join('');
+$('fTypes').innerHTML = ELT_NAMES.map((s, i) => `<label><input type="checkbox" data-f="type" value="${i}" checked> ${s}</label>`).join('') +
+  `<label><input type="checkbox" data-f="exist" checked> Unmapped / Existing</label><label><input type="checkbox" data-f="scaf" checked> Cuplock scaffold (B1/GF/1F..URF)</label>`;
+
+function syncVisibilityButtons(){
+  const hideUnassigned = !S.filt.exist;
+  const bUn = $('btnHideUnassigned');
+  if(bUn){
+    bUn.setAttribute('aria-pressed', hideUnassigned ? 'true' : 'false');
+    bUn.classList.toggle('on', hideUnassigned);
+    bUn.textContent = hideUnassigned ? 'Unassigned WBS: Hidden' : 'Hide Unassigned WBS';
+  }
+  const cbExist = document.querySelector('[data-f="exist"]');
+  if(cbExist) cbExist.checked = S.filt.exist;
+
+  const hideGhost = S.unbuilt === 'hide';
+  const bGh = $('btnHideGhost');
+  if(bGh){
+    bGh.setAttribute('aria-pressed', hideGhost ? 'true' : 'false');
+    bGh.classList.toggle('on', hideGhost);
+    bGh.textContent = hideGhost ? 'Ghost: Hidden' : 'Hide Ghost';
+  }
+  if($('unbuilt')) $('unbuilt').value = S.unbuilt;
+  if($('ghostA')) $('ghostA').disabled = hideGhost;
+}
+
+window.toggleHideUnassigned = function(){
+  S.filt.exist = !S.filt.exist;
+  syncVisibilityButtons();
+  updateState();
+  showToast(S.filt.exist ? 'Unassigned WBS elements shown' : 'Unassigned WBS elements hidden');
+};
+
+window.toggleHideGhost = function(){
+  S.unbuilt = S.unbuilt === 'ghost' ? 'hide' : 'ghost';
+  syncVisibilityButtons();
+  updateState();
+  showToast(S.unbuilt === 'hide' ? 'Ghost elements hidden' : 'Ghost elements shown');
+};
+
+$('side').addEventListener('change', e => {
+  const f = e.target.dataset.f; if(!f) return;
+  const on = e.target.checked;
+  if(f === 'exist'){ S.filt.exist = on; syncVisibilityButtons(); }
+  else if(f === 'scaf') S.filt.scaf = on;
+  else if(f === 'block'){ on ? S.filt.blocks.add(e.target.value) : S.filt.blocks.delete(e.target.value); }
+  else { const v = +e.target.value, set = f === 'floor' ? S.filt.floors : S.filt.types; on ? set.add(v) : set.delete(v); }
+  buildChart(); updateState();
+});
+
+window.setTopBlock = function(blk){
+  S.filt.blocks = new Set(blk === 'ALL' ? BLOCKS : [blk]);
+  document.querySelectorAll('[data-f=block]').forEach(cb => { cb.checked = S.filt.blocks.has(cb.value); });
+  buildChart(); updateState();
+};
+
+window.setScheduleSource = function(mode){
+  schedMode = mode;
+  rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
+  showToast(`Switched 4D Timeline to ${mode === 'actual' ? 'Actual / Forecast Dates (Django DB)' : 'Baseline Target Dates'}`);
+};
+
+const allFloors = on => {
+  document.querySelectorAll('[data-f=floor]').forEach(c => { c.checked = on; });
+  S.filt.floors = new Set(on ? D.storeys.map((_, i) => i) : []);
+  buildChart(); updateState();
+};
+$('fAll').onclick = () => allFloors(true); $('fNone').onclick = () => allFloors(false);
+$('unbuilt').onchange = e => { S.unbuilt = e.target.value; syncVisibilityButtons(); updateState(); };
+$('ghostA').oninput = e => { U.uGhostA.value = +e.target.value; dirty = true; };
+$('done').onchange = e => { S.done = e.target.value; paintLegend(); updateState(); };
+
+let bgMode = 'auto';
+function applyTheme(){
+  const dark = bgMode === 'dark' || (bgMode === 'auto' && (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches)));
+  if(bgMode !== 'auto') document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  scene.background = new THREE.Color(dark ? '#10151a' : '#dfe4e8');
+  U.uGhostCol.value.set(dark ? 0x7c8893 : 0x8d99a3);
+  if(gridLines) gridLines.material.color.set(dark ? '#222b33' : '#c3cbd2');
+  scafU.uScafCol.value.set(css('--scaf'));
+  paintLegend(); updateState(); dirty = true;
+}
+$('bgsel').onchange = e => { bgMode = e.target.value; applyTheme(); };
+
+function clipTxt(){ $('clipTxt').textContent = S.clip ? `Showing below ${S.clipY.toFixed(1)} m elevation` : 'Off'; }
+$('clipOn').onchange = e => { S.clip = e.target.checked; $('clipY').disabled = !S.clip; clipTxt(); dirty = true; };
+$('clipY').oninput = e => { S.clipY = +e.target.value; clipTxt(); dirty = true; };
+clipTxt();
+
+function setMode(m){
+  S.mode = m; $('colmode').value = m;
+  $('bucket').disabled = $('bucket2').disabled = $('pal').disabled = $('pal2').disabled = m !== 'pour';
+  $('mStage').setAttribute('aria-pressed', m === 'stage'); $('mPour').setAttribute('aria-pressed', m === 'pour');
+  paintLegend(); updateState();
+}
+function setBucket(v){ S.bucket = v === 'month' ? 'month' : +v; $('bucket').value = $('bucket2').value = v; computePour(); paintLegend(); updateState(); }
+function setPal(v){ S.palette = v; $('pal').value = $('pal2').value = v; computePour(); paintLegend(); updateState(); }
+$('colmode').onchange = e => setMode(e.target.value); $('mStage').onclick = () => setMode('stage'); $('mPour').onclick = () => setMode('pour');
+$('pal').onchange = e => setPal(e.target.value); $('pal2').onchange = e => setPal(e.target.value);
+$('bucket').onchange = e => setBucket(e.target.value); $('bucket2').onchange = e => setBucket(e.target.value);
+
+/* ---------- 11. Snapshot Export & Keyboard Shortcuts ---------- */
+async function exportSVG(force){
+  const prevMode = S.mode; if(force && force !== prevMode){ S.mode = force; paintLegend(); updateState(); }
+  renderer.render(scene, camera);
+  const a = document.createElement('a');
+  const iso = new Date(T0 + S.t * DAY).toISOString().slice(0, 10);
+  a.href = canvas.toDataURL('image/png');
+  a.download = `4D_Combined_${iso}_${S.mode}.png`;
+  a.click();
+  if(S.mode !== prevMode){ S.mode = prevMode; paintLegend(); updateState(); }
+  flash(`Snapshot saved for ${iso}`);
+}
+$('svgBtn').onclick = () => exportSVG(); $('svgBtn2').onclick = () => exportSVG();
+$('svgBoth').onclick = async () => { await exportSVG('stage'); await exportSVG('pour'); };
+
+addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if(tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox')) return;
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key; let used = true;
+  if(k === ' '){ if(tag === 'BUTTON') return; S.playing ? pause() : play(); }
+  else if(k === 'ArrowLeft' && tag !== 'INPUT') step(e.shiftKey ? -7 : -1);
+  else if(k === 'ArrowRight' && tag !== 'INPUT') step(e.shiftKey ? 7 : 1);
+  else if(k === 'Home'){ pause(); setT(0); } else if(k === 'End'){ pause(); setT(SPAN); }
+  else if(k === ',') $('evBack').click(); else if(k === '.') $('evFwd').click();
+  else if(k === 'g' || k === 'G'){ toggleHideGhost(); }
+  else if(k === 'c' || k === 'C'){ $('clipOn').checked = !$('clipOn').checked; $('clipOn').onchange({target: $('clipOn')}); }
+  else if(k >= '1' && k <= '4') view(['iso','top','front','side'][+k - 1]);
+  else if(k === 'Escape'){ select(-1); isolate(-1); }
+  else used = false;
+  if(used && k === ' ') e.preventDefault();
+});
+
+function tick(now){
+  requestAnimationFrame(tick);
+  if(S.playing){
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    let n = S.t + dt * (+$('speed').value);
+    if(n >= SPAN){ if($('loop').checked) n = 0; else { n = SPAN; pause(); } }
+    setT(n);
+  }
+  if(tw) stepTween(now);
+  controls.update();
+  if(dirty){
+    U.uClipOn.value = S.clip ? 1 : 0; U.uClipY.value = S.clipY;
+    renderer.render(scene, camera);
+    dirty = false;
+  }
+}
+
+/* ---------- 12. Boot & Deep-Link Handling (?wbs=... & ?date=...) ---------- */
+computePour(); buildGrid(); paintLegend(); applyTheme(); buildChart(); resize();
+{ const f = fitTo(D.min, D.max, DIRS.iso); camera.position.copy(f.pos); controls.target.copy(f.target); camera.lookAt(f.target); }
+setT(Math.min(SPAN * 0.35, 180));
+
+const qParams = new URLSearchParams(window.location.search);
+const qDate = qParams.get('date');
+if(qDate && toMs(qDate)){
+  setT((toMs(qDate) - T0) / DAY + 0.5);
+}
+const qWbs = qParams.get('wbs');
+if(qWbs && qWbs in wbsIndexByCode){
+  const gIdx = wbsIndexByCode[qWbs];
+  isolate(gIdx);
+  const firstEl = E.g.indexOf(gIdx);
+  if(firstEl >= 0) select(firstEl);
+}
+
+requestAnimationFrame(tick);
+window.__4d = {setT, view, S, select, isolate, stats, SPAN};
+} catch (err) {
+  console.error("4D Timeline Boot Error:", err);
+  const ov = $('loadingOverlay');
+  if(ov){
+    ov.innerHTML = `<div><b>4D Engine Warning:</b> ${esc(err.message)}<br><small>Click anywhere to dismiss</small></div>`;
+    ov.onclick = () => { ov.style.display = 'none'; };
+  }
+} finally {
+  const ov = $('loadingOverlay');
+  if(ov && !ov.innerHTML.includes('Warning')) ov.style.display = 'none';
+}
+})();
+</script>
+</body>
+</html>

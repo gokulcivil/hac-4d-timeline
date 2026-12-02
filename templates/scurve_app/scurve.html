@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S-Curve &amp; Earned Value Analytics · Afreximbank HQ (PAFBN0327-R.03)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --line: #334155;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  #scurve-wrap {
+    position: fixed;
+    top: 40px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .scurve-card {
+    max-width: 580px;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 32px 36px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .scurve-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+  }
+  .scurve-card h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .scurve-card p {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .scurve-badge {
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    color: #93c5fd;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .scurve-links {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .scurve-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .scurve-btn:hover { background: #1d4ed8; }
+  .scurve-btn.sec {
+    background: #334155;
+    color: #e2e8f0;
+  }
+  .scurve-btn.sec:hover { background: #475569; }
+</style>
+</head>
+<body>
+  {% include "partials/suite_navbar.html" %}
+  <main id="scurve-wrap">
+    <div class="scurve-card">
+      <div class="scurve-icon">📈</div>
+      <div class="scurve-badge">Placeholder Module · Reserved for Future Implementation</div>
+      <h1>S-Curve &amp; Earned Value Analytics</h1>
+      <p>
+        This dedicated <code>scurve_app</code> module is reserved for future planned vs. actual S-Curves,
+        concrete volume (m³) histograms, manpower curves, and EVM (SPI / CPI) tracking across
+        <strong>PAFBN0327-R.03</strong>.
+      </p>
+      <div class="scurve-links">
+        <a href="/" class="scurve-btn">📋 Back to P6 Tracker</a>
+        <a href="/viewer/" class="scurve-btn sec">🧊 Open 3D Viewer</a>
+        <a href="/4d-timeline/" class="scurve-btn sec">🎬 Open 4D Timeline</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

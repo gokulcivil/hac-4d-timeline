@@ -9,7 +9,8 @@
       "src": "timeline_project/wsgi.py",
       "use": "@vercel/python",
       "config": {
-        "maxLambdaSize": "50mb"
+        "maxLambdaSize": "50mb",
+        "excludeFiles": "{static/**,scripts/**}"
       }
     }
   ],

@@ -11,8 +11,470 @@ def dictfetchall(cursor):
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
+def p6_tracker_page(request):
+    return render(request, "tracker/p6_tracker.html", {
+        "active_app": "tracker",
+    })
+
+
 def dashboard(request):
-    return render(request, "tracker/dashboard.html")
+    return render(request, "timeline_4d/timeline.html", {
+        "active_app": "timeline_4d",
+    })
+
+
+def api_p6_bootstrap(request):
+    """
+    Returns compact Primavera P6 bootstrap payload: 258 WBS nodes and 1,764 structural activities.
+    Relationships (4,387) and Resources (3,326) are fetched per-activity via /api/p6/activity-details
+    so initial load stays < 1.2 MB (well below Vercel's 4.5 MB serverless response limit).
+    """
+    block_filter = request.GET.get("block_villa", "").strip()
+    where_wbs, params_wbs = ["1=1"], []
+    if block_filter and block_filter != "ALL":
+        where_wbs.append("w.block_villa = %s")
+        params_wbs.append(block_filter)
+
+    with connection.cursor() as cur:
+        cur.execute(f"""
+            SELECT w.*
+            FROM wbs_nodes w
+            WHERE {' AND '.join(where_wbs)}
+            ORDER BY w.floor_order, w.bl_start, w.wbs_code
+        """, params_wbs)
+        wbs_nodes = dictfetchall(cur)
+
+        cur.execute(f"""
+            SELECT a.*,
+                   COALESCE(w.wbs_name, a.wbs_code) as wbs_name,
+                   COALESCE(w.ifc_elements_count, 0) as ifc_elements_count
+            FROM schedule_activities a
+            LEFT JOIN wbs_nodes w ON w.wbs_code = a.wbs_code
+            WHERE {' AND '.join(where_wbs).replace('w.', 'a.')}
+            ORDER BY a.floor_order, a.wbs_code, a.bl_start, a.activity_id
+        """, params_wbs)
+        activities = dictfetchall(cur)
+
+        cur.execute("SELECT value FROM settings WHERE key='data_date'")
+        dd_row = cur.fetchone()
+        data_date = dd_row[0] if dd_row else "2025-11-24"
+
+        cur.execute("SELECT DISTINCT floor, floor_order FROM wbs_nodes WHERE floor != '' ORDER BY floor_order")
+        floors = [r[0] for r in cur.fetchall()]
+
+    return JsonResponse({
+        "ok": True,
+        "data_date": data_date,
+        "floors": floors,
+        "wbs_nodes": wbs_nodes,
+        "activities": activities,
+    })
+
+
+def api_p6_activity_details(request):
+    """Returns Predecessors, Successors, and Resource assignments for a selected activity_id."""
+    aid = request.GET.get("activity_id", "").strip()
+    if not aid:
+        return JsonResponse({"ok": False, "error": "activity_id required"}, status=400)
+
+    with connection.cursor() as cur:
+        cur.execute("""
+            SELECT id, pred_activity_id, pred_activity_name, succ_activity_id, succ_activity_name,
+                   rel_type, lag_days, is_critical, is_driving,
+                   pred_start, pred_finish, succ_start, succ_finish
+            FROM activity_relationships
+            WHERE succ_activity_id = %s
+            ORDER BY id
+        """, [aid])
+        predecessors = dictfetchall(cur)
+
+        cur.execute("""
+            SELECT id, pred_activity_id, pred_activity_name, succ_activity_id, succ_activity_name,
+                   rel_type, lag_days, is_critical, is_driving,
+                   pred_start, pred_finish, succ_start, succ_finish
+            FROM activity_relationships
+            WHERE pred_activity_id = %s
+            ORDER BY id
+        """, [aid])
+        successors = dictfetchall(cur)
+
+        cur.execute("""
+            SELECT id, activity_id, rsrc_short_name, rsrc_name, rsrc_id_name, rsrc_type,
+                   unit_abbrev, price_per_unit, rate_type, rate_source, is_primary,
+                   budgeted_units, actual_units, remaining_units, remaining_per_time,
+                   role_name, cost_account
+            FROM activity_resources
+            WHERE activity_id = %s
+            ORDER BY id
+        """, [aid])
+        resources = dictfetchall(cur)
+
+    return JsonResponse({
+        "ok": True,
+        "activity_id": aid,
+        "predecessors": predecessors,
+        "successors": successors,
+        "resources": resources,
+    })
+
+
+@csrf_exempt
+def api_p6_activity_update(request):
+    """
+    Inline update for an activity from P6 General / Status tabs OR from the 3D Viewer bridge:
+    updates dates, durations, physical %, constraints, labor units, calendar, manager, etc.,
+    and syncs actual start/finish/%/remaining duration to all linked BIM element-stages.
+    """
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "error": "POST required"}, status=405)
+
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    aid = (body.get("activity_id") or "").strip()
+    wbs_code = (body.get("wbs_code") or "").strip()
+    if not aid and not wbs_code:
+        return JsonResponse({"ok": False, "error": "activity_id or wbs_code required"}, status=400)
+
+    now = datetime.now().isoformat(timespec="seconds")
+    by = body.get("updated_by") or "p6_tracker"
+
+    with connection.cursor() as cur:
+        target_aids = [aid] if aid else []
+        if not target_aids and wbs_code:
+            cur.execute("SELECT activity_id FROM schedule_activities WHERE wbs_code = %s", [wbs_code])
+            target_aids = [r[0] for r in cur.fetchall()]
+
+        if not target_aids:
+            return JsonResponse({"ok": False, "error": "No matching activity found"}, status=404)
+
+        updated_acts = []
+        total_el_updated = 0
+
+        for target_aid in target_aids:
+            cur.execute("SELECT * FROM schedule_activities WHERE activity_id = %s", [target_aid])
+            rows = dictfetchall(cur)
+            if not rows:
+                continue
+            cur_act = rows[0]
+
+            orig_dur = float(body.get("original_duration") if body.get("original_duration") not in [None, ""] else cur_act["original_duration"] or 0)
+            pct = float(body.get("pct_physical") if body.get("pct_physical") not in [None, ""] else cur_act["pct_physical"] or 0)
+            pct = max(0.0, min(100.0, pct))
+            sched_pct = float(body.get("schedule_pct") if body.get("schedule_pct") not in [None, ""] else pct)
+
+            if body.get("remaining_d") not in [None, ""]:
+                rem_d = max(0.0, float(body["remaining_d"]))
+            elif "pct_physical" in body:
+                rem_d = round(max(0.0, orig_dur * (1.0 - pct / 100.0)), 1)
+            else:
+                rem_d = float(cur_act["remaining_d"] if cur_act["remaining_d"] is not None else orig_dur)
+
+            act_s = body.get("actual_start") if "actual_start" in body else cur_act["actual_start"]
+            act_f = body.get("actual_finish") if "actual_finish" in body else cur_act["actual_finish"]
+            if act_s == "":
+                act_s = None
+            if act_f == "":
+                act_f = None
+
+            status_code = "TK_Complete" if (pct >= 100 or act_f) else ("TK_Active" if (pct > 0 or act_s) else "TK_NotStart")
+            b_lbr = float(body.get("budgeted_labor_units") if body.get("budgeted_labor_units") not in [None, ""] else cur_act.get("budgeted_labor_units") or 0)
+            a_lbr = float(body.get("actual_labor_units") if body.get("actual_labor_units") not in [None, ""] else cur_act.get("actual_labor_units") or 0)
+            r_lbr = float(body.get("remaining_labor_units") if body.get("remaining_labor_units") not in [None, ""] else max(0.0, b_lbr - a_lbr))
+            ac_lbr = round(a_lbr + r_lbr, 2)
+
+            cur.execute("""
+                UPDATE schedule_activities
+                SET activity_name = %s,
+                    original_duration = %s,
+                    bl_start = %s,
+                    bl_finish = %s,
+                    actual_start = %s,
+                    actual_finish = %s,
+                    pct_physical = %s,
+                    schedule_pct = %s,
+                    remaining_d = %s,
+                    total_float = %s,
+                    free_float = %s,
+                    activity_type = %s,
+                    duration_type = %s,
+                    complete_pct_type = %s,
+                    calendar_name = %s,
+                    responsible_manager = %s,
+                    primary_resource = %s,
+                    status_code = %s,
+                    cstr_type = %s,
+                    cstr_date = %s,
+                    cstr_type2 = %s,
+                    cstr_date2 = %s,
+                    expect_end_date = %s,
+                    suspend_date = %s,
+                    resume_date = %s,
+                    budgeted_labor_units = %s,
+                    actual_labor_units = %s,
+                    remaining_labor_units = %s,
+                    at_complete_labor_units = %s,
+                    updated_at = %s,
+                    updated_by = %s
+                WHERE activity_id = %s
+            """, [
+                body.get("activity_name", cur_act["activity_name"]),
+                orig_dur,
+                body.get("bl_start", cur_act["bl_start"]),
+                body.get("bl_finish", cur_act["bl_finish"]),
+                act_s,
+                act_f,
+                round(pct, 1),
+                round(sched_pct, 1),
+                round(rem_d, 1),
+                float(body.get("total_float") if body.get("total_float") not in [None, ""] else cur_act.get("total_float") or 0),
+                float(body.get("free_float") if body.get("free_float") not in [None, ""] else cur_act.get("free_float") or 0),
+                body.get("activity_type", cur_act.get("activity_type") or "Task Dependent"),
+                body.get("duration_type", cur_act.get("duration_type") or "Fixed Duration & Units"),
+                body.get("complete_pct_type", cur_act.get("complete_pct_type") or "Physical"),
+                body.get("calendar_name", cur_act.get("calendar_name") or "Afrexim - 6 Days 01"),
+                body.get("responsible_manager", cur_act.get("responsible_manager") or "T-Afrexim Bank"),
+                body.get("primary_resource", cur_act.get("primary_resource") or ""),
+                status_code,
+                body.get("cstr_type", cur_act.get("cstr_type") or "< None >"),
+                body.get("cstr_date", cur_act.get("cstr_date")) or None,
+                body.get("cstr_type2", cur_act.get("cstr_type2") or "< None >"),
+                body.get("cstr_date2", cur_act.get("cstr_date2")) or None,
+                body.get("expect_end_date", cur_act.get("expect_end_date")) or None,
+                body.get("suspend_date", cur_act.get("suspend_date")) or None,
+                body.get("resume_date", cur_act.get("resume_date")) or None,
+                round(b_lbr, 2),
+                round(a_lbr, 2),
+                round(r_lbr, 2),
+                ac_lbr,
+                now,
+                by,
+                target_aid,
+            ])
+
+            # Sync to linked BIM element-stages in `progress`
+            cur.execute("SELECT id, globalid, qty FROM elements WHERE activity_id = %s", [target_aid])
+            el_rows = cur.fetchall()
+            for eid, guid, qty in el_rows:
+                cur.execute("""
+                    INSERT INTO progress (
+                        element_id, globalid, activity_id, actual_start, actual_finish,
+                        pct_physical, remaining_d, qty_actual, updated_at, updated_by
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT(element_id) DO UPDATE SET
+                        actual_start = excluded.actual_start,
+                        actual_finish = excluded.actual_finish,
+                        pct_physical = excluded.pct_physical,
+                        remaining_d = excluded.remaining_d,
+                        qty_actual = excluded.qty_actual,
+                        updated_at = excluded.updated_at,
+                        updated_by = excluded.updated_by
+                """, [
+                    eid, guid, target_aid, act_s, act_f,
+                    round(pct, 1), round(rem_d, 1),
+                    round(float(qty or 1.0) * (pct / 100.0), 2),
+                    now, by
+                ])
+                total_el_updated += 1
+
+            cur.execute("SELECT * FROM schedule_activities WHERE activity_id = %s", [target_aid])
+            updated_acts.append(dictfetchall(cur)[0])
+
+    return JsonResponse({
+        "ok": True,
+        "updated_activities": updated_acts,
+        "updated_elements": total_el_updated,
+    })
+
+
+@csrf_exempt
+def api_p6_relationship(request):
+    """Assign, update, or remove a Predecessor/Successor relationship in `activity_relationships`."""
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    action = body.get("action", "add")
+
+    with connection.cursor() as cur:
+        if request.method == "DELETE" or action == "delete":
+            rel_id = body.get("id")
+            cur.execute("DELETE FROM activity_relationships WHERE id = %s", [rel_id])
+            return JsonResponse({"ok": True, "deleted_id": rel_id})
+
+        if action == "update":
+            rel_id = body.get("id")
+            rel_type = body.get("rel_type", "FS")
+            lag_days = float(body.get("lag_days") or 0)
+            is_driving = 1 if body.get("is_driving", True) else 0
+            cur.execute("""
+                UPDATE activity_relationships
+                SET rel_type = %s, lag_days = %s, is_driving = %s
+                WHERE id = %s
+            """, [rel_type, lag_days, is_driving, rel_id])
+            cur.execute("SELECT * FROM activity_relationships WHERE id = %s", [rel_id])
+            return JsonResponse({"ok": True, "relationship": dictfetchall(cur)[0]})
+
+        # Add new relationship
+        pred_id = (body.get("pred_activity_id") or "").strip()
+        succ_id = (body.get("succ_activity_id") or "").strip()
+        rel_type = (body.get("rel_type") or "FS").strip()
+        lag_days = float(body.get("lag_days") or 0)
+
+        if not pred_id or not succ_id:
+            return JsonResponse({"ok": False, "error": "pred_activity_id and succ_activity_id required"}, status=400)
+
+        cur.execute("SELECT activity_name, bl_start, bl_finish, is_critical FROM schedule_activities WHERE activity_id = %s", [pred_id])
+        p_row = cur.fetchone()
+        cur.execute("SELECT activity_name, bl_start, bl_finish, is_critical FROM schedule_activities WHERE activity_id = %s", [succ_id])
+        s_row = cur.fetchone()
+
+        p_name = p_row[0] if p_row else (body.get("pred_activity_name") or pred_id)
+        p_s = p_row[1] if p_row else ""
+        p_f = p_row[2] if p_row else ""
+        p_crit = int(p_row[3] or 0) if p_row else 0
+
+        s_name = s_row[0] if s_row else (body.get("succ_activity_name") or succ_id)
+        s_s = s_row[1] if s_row else ""
+        s_f = s_row[2] if s_row else ""
+
+        cur.execute("""
+            INSERT INTO activity_relationships (
+                pred_activity_id, pred_activity_name, succ_activity_id, succ_activity_name,
+                rel_type, lag_days, is_critical, is_driving,
+                pred_start, pred_finish, succ_start, succ_finish
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """, [pred_id, p_name, succ_id, s_name, rel_type, lag_days, p_crit, 1, p_s, p_f, s_s, s_f])
+        new_id = cur.lastrowid
+        cur.execute("SELECT * FROM activity_relationships WHERE id = %s", [new_id])
+        return JsonResponse({"ok": True, "relationship": dictfetchall(cur)[0]})
+
+
+@csrf_exempt
+def api_p6_resource(request):
+    """Add, update actual/budgeted units, or remove a resource assignment in `activity_resources`."""
+    body = json.loads(request.body.decode("utf-8") or "{}")
+    action = body.get("action", "add")
+
+    with connection.cursor() as cur:
+        if request.method == "DELETE" or action == "delete":
+            rid = body.get("id")
+            cur.execute("DELETE FROM activity_resources WHERE id = %s", [rid])
+            return JsonResponse({"ok": True, "deleted_id": rid})
+
+        if action == "update":
+            rid = body.get("id")
+            b_u = float(body.get("budgeted_units") or 0)
+            a_u = float(body.get("actual_units") or 0)
+            rem_u = float(body.get("remaining_units") if body.get("remaining_units") not in [None, ""] else max(0.0, b_u - a_u))
+            is_prim = 1 if body.get("is_primary") else 0
+            role = body.get("role_name") or ""
+            cost_acct = body.get("cost_account") or ""
+            cur.execute("""
+                UPDATE activity_resources
+                SET budgeted_units = %s,
+                    actual_units = %s,
+                    remaining_units = %s,
+                    is_primary = %s,
+                    role_name = %s,
+                    cost_account = %s
+                WHERE id = %s
+            """, [round(b_u, 2), round(a_u, 2), round(rem_u, 2), is_prim, role, cost_acct, rid])
+            cur.execute("SELECT * FROM activity_resources WHERE id = %s", [rid])
+            return JsonResponse({"ok": True, "resource": dictfetchall(cur)[0]})
+
+        # Add new resource assignment
+        aid = (body.get("activity_id") or "").strip()
+        id_name = (body.get("rsrc_id_name") or "").strip()
+        rtype = (body.get("rsrc_type") or "RT_Labor").strip()
+        b_u = float(body.get("budgeted_units") or 0)
+        a_u = float(body.get("actual_units") or 0)
+        rem_u = max(0.0, b_u - a_u)
+        price = body.get("price_per_unit") or "0*"
+        role = body.get("role_name") or ""
+        cost_acct = body.get("cost_account") or ""
+
+        cur.execute("""
+            INSERT INTO activity_resources (
+                activity_id, rsrc_short_name, rsrc_name, rsrc_id_name, rsrc_type,
+                unit_abbrev, price_per_unit, rate_type, rate_source, is_primary,
+                budgeted_units, actual_units, remaining_units, remaining_per_time,
+                role_name, cost_account
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, 'Price / Unit', 'Resource', %s, %s, %s, %s, %s, %s, %s)
+        """, [
+            aid, id_name.split(".")[0], id_name, id_name, rtype,
+            "", price, 1 if rtype == "RT_Labor" else 0,
+            round(b_u, 2), round(a_u, 2), round(rem_u, 2), f"{round(rem_u, 1)}/d",
+            role, cost_acct
+        ])
+        new_id = cur.lastrowid
+        cur.execute("SELECT * FROM activity_resources WHERE id = %s", [new_id])
+        return JsonResponse({"ok": True, "resource": dictfetchall(cur)[0]})
+
+
+@csrf_exempt
+def api_p6_import_xer(request):
+    """
+    Uploads an updated Primavera P6 .xer file and syncs updated actuals, remaining duration,
+    physical % complete, and float for all matching structural activities in the database.
+    """
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "error": "POST required"}, status=405)
+
+    xer_text = ""
+    if request.FILES.get("file"):
+        xer_text = request.FILES["file"].read().decode("latin1", errors="replace")
+    else:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        xer_text = body.get("xer_content") or ""
+
+    if not xer_text:
+        return JsonResponse({"ok": False, "error": "No XER content uploaded"}, status=400)
+
+    now = datetime.now().isoformat(timespec="seconds")
+    updated_count = 0
+
+    with connection.cursor() as cur:
+        cur.execute("SELECT activity_id, day_hr_cnt FROM schedule_activities")
+        known_acts = {r[0]: (float(r[1] or 10.0)) for r in cur.fetchall()}
+
+        cur_table = None
+        fields = []
+        for line in xer_text.splitlines():
+            if line.startswith("%T\t"):
+                cur_table = line.strip().split("\t")[1]
+            elif line.startswith("%F\t") and cur_table == "TASK":
+                fields = line.strip().split("\t")[1:]
+            elif line.startswith("%R\t") and cur_table == "TASK" and fields:
+                vals = line.rstrip("\r\n").split("\t")[1:]
+                row = dict(zip(fields, vals))
+                tcode = (row.get("task_code") or "").strip()
+                if tcode not in known_acts:
+                    continue
+                day_hr = known_acts[tcode]
+                pct = float(row.get("phys_complete_pct") or 0.0)
+                rem_d = round(float(row.get("remain_drtn_hr_cnt") or 0.0) / day_hr, 1)
+                tf_d = round(float(row.get("total_float_hr_cnt") or 0.0) / day_hr, 1)
+                ff_d = round(float(row.get("free_float_hr_cnt") or 0.0) / day_hr, 1)
+                act_s = (row.get("act_start_date") or "")[:10] or None
+                act_f = (row.get("act_end_date") or "")[:10] or None
+                status_code = row.get("status_code") or ("TK_Complete" if pct >= 100 else ("TK_Active" if pct > 0 else "TK_NotStart"))
+
+                cur.execute("""
+                    UPDATE schedule_activities
+                    SET pct_physical = %s,
+                        schedule_pct = %s,
+                        remaining_d = %s,
+                        total_float = %s,
+                        free_float = %s,
+                        actual_start = COALESCE(%s, actual_start),
+                        actual_finish = COALESCE(%s, actual_finish),
+                        status_code = %s,
+                        updated_at = %s,
+                        updated_by = 'xer_import'
+                    WHERE activity_id = %s
+                """, [pct, pct, rem_d, tf_d, ff_d, act_s, act_f, status_code, now, tcode])
+                updated_count += 1
+
+    return JsonResponse({
+        "ok": True,
+        "updated_activities": updated_count,
+    })
 
 
 def api_schedule_hierarchy(request):
@@ -36,7 +498,6 @@ def api_schedule_hierarchy(request):
         """, params_wbs)
         wbs_nodes = dictfetchall(cur)
 
-        # Fast rollup of element counts and progress per activity_id
         cur.execute(f"""
             SELECT a.*,
                    COALESCE(w.ifc_elements_count, 0) as matched_elements,
@@ -58,7 +519,7 @@ def api_schedule_hierarchy(request):
 
         cur.execute("SELECT value FROM settings WHERE key='data_date'")
         dd_row = cur.fetchone()
-        data_date = dd_row[0] if dd_row else "2026-06-25"
+        data_date = dd_row[0] if dd_row else "2025-11-24"
 
         cur.execute("SELECT DISTINCT block_villa FROM wbs_nodes WHERE block_villa != '' ORDER BY block_villa")
         blocks = [r[0] for r in cur.fetchall()]
@@ -202,13 +663,6 @@ def api_wbs_guids(request):
 
 
 def api_4d_frame(request):
-    """
-    Ultra-fast 4D frame computation for all 12,493 mapped elements:
-    Computes `wbsColors` ({wbs_code: '#hex'}) from the 1,764 `schedule_activities` rows
-    PLUS `stageColors` ({globalid: '#hex'}) for any element-level actual overrides in `progress`.
-    Because SSC_Combined_lean_viewer.html natively maps every element to its WBS code (`L.wbsOf(e)`),
-    sending `wbsColors` + custom `stageColors` colors all 12,493 elements in < 5ms!
-    """
     target_date = request.GET.get("date", "2026-09-15").strip()
     mode = request.GET.get("mode", "baseline").strip()
     block_filter = request.GET.get("block_villa", "").strip()
@@ -231,7 +685,6 @@ def api_4d_frame(request):
         """, params)
         act_rows = cur.fetchall()
 
-        # Check any custom element-level progress overrides
         cur.execute("""
             SELECT p.globalid, p.actual_start, p.actual_finish, COALESCE(p.pct_physical, 0), e.stage_color
             FROM progress p
@@ -383,7 +836,6 @@ def api_progress_bulk(request):
 
         affected_aids = set(activity_ids)
         if element_ids:
-            # Batch lookup distinct activity_ids in chunks of 500 to avoid SQLite parameter limit
             for i in range(0, len(element_ids), 500):
                 chunk = element_ids[i:i+500]
                 placeholders = ",".join(["%s"] * len(chunk))
@@ -410,17 +862,20 @@ def api_progress_bulk(request):
             rem_d = float(body["remaining_d"]) if body.get("remaining_d") not in [None, ""] else (
                 float(agg[3]) if (agg and agg[3] is not None) else round(max(0.0, orig_dur * (1.0 - avg_pct / 100.0)), 1)
             )
+            status_code = "TK_Complete" if (avg_pct >= 100 or act_f) else ("TK_Active" if (avg_pct > 0 or act_s) else "TK_NotStart")
 
             cur.execute("""
                 UPDATE schedule_activities
                 SET actual_start = COALESCE(%s, actual_start),
                     actual_finish = COALESCE(%s, actual_finish),
                     pct_physical = %s,
+                    schedule_pct = %s,
                     remaining_d = %s,
+                    status_code = %s,
                     updated_at = %s,
                     updated_by = %s
                 WHERE activity_id = %s
-            """, [act_s, act_f, round(avg_pct, 1), round(rem_d, 1), now, by, aid])
+            """, [act_s, act_f, round(avg_pct, 1), round(avg_pct, 1), round(rem_d, 1), status_code, now, by, aid])
             updated_activities += 1
 
         if data_date:

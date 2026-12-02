@@ -1,0 +1,110 @@
+<style>
+  #suite-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 9999;
+    font: 12.5px/1.2 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    color: #e2e8f0;
+    user-select: none;
+  }
+  #suite-navbar .suite-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f8fafc;
+  }
+  #suite-navbar .suite-brand .suite-badge {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  #suite-navbar .suite-brand small {
+    color: #94a3b8;
+    font-weight: 400;
+    font-size: 11.5px;
+  }
+  #suite-navbar .suite-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #suite-navbar .suite-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 6px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12px;
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+  }
+  #suite-navbar .suite-link:hover {
+    background: #1e293b;
+    color: #fff;
+  }
+  #suite-navbar .suite-link.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 1px 6px rgba(37, 99, 235, 0.45);
+  }
+  #suite-navbar .suite-link .num {
+    background: rgba(255,255,255,0.16);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  #suite-navbar .suite-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  body.embed-mode #suite-navbar {
+    display: none !important;
+  }
+</style>
+<nav id="suite-navbar" aria-label="BIM & Schedule Suite Navigation">
+  <div class="suite-brand">
+    <span class="suite-badge">AATC · R.03</span>
+    <span>Afreximbank HQ Structural BIM &amp; Schedule Suite</span>
+    <small>12,493 IFC Elements · 258 WBS · 1,764 P6 Activities</small>
+  </div>
+  <div class="suite-links">
+    <a href="/viewer/" class="suite-link {% if active_app == 'viewer' %}active{% endif %}">
+      <span class="num">1</span> 🧊 Viewer
+    </a>
+    <a href="/" class="suite-link {% if active_app == 'tracker' %}active{% endif %}">
+      <span class="num">2</span> 📋 Tracker (P6)
+    </a>
+    <a href="/4d-timeline/" class="suite-link {% if active_app == 'timeline_4d' %}active{% endif %}">
+      <span class="num">3</span> 🎬 4D Timeline
+    </a>
+    <a href="/s-curve/" class="suite-link {% if active_app == 'scurve' %}active{% endif %}">
+      <span class="num">4</span> 📈 S-Curve
+    </a>
+  </div>
+  <div class="suite-meta">
+    <span>Project: <b style="color:#e2e8f0">PAFBN0327-R.03</b></span>
+  </div>
+</nav>

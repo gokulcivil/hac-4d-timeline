@@ -56,11 +56,32 @@ class ScheduleActivity(models.Model):
     bl_finish = models.CharField(max_length=20, null=True, blank=True)
     original_duration = models.FloatField(default=0)
     total_float = models.FloatField(default=0)
+    free_float = models.FloatField(default=0)
     is_critical = models.BooleanField(default=False)
     actual_start = models.CharField(max_length=20, null=True, blank=True)
     actual_finish = models.CharField(max_length=20, null=True, blank=True)
     pct_physical = models.FloatField(default=0.0)
+    schedule_pct = models.FloatField(default=0.0)
     remaining_d = models.FloatField(null=True, blank=True)
+    activity_type = models.CharField(max_length=60, default="Task Dependent")
+    duration_type = models.CharField(max_length=60, default="Fixed Duration & Units")
+    complete_pct_type = models.CharField(max_length=40, default="Physical")
+    calendar_name = models.CharField(max_length=120, default="Afrexim - 6 Days 01")
+    day_hr_cnt = models.FloatField(default=10.0)
+    responsible_manager = models.CharField(max_length=120, default="T-Afrexim Bank")
+    primary_resource = models.CharField(max_length=150, null=True, blank=True)
+    status_code = models.CharField(max_length=40, default="TK_NotStart")
+    cstr_type = models.CharField(max_length=50, default="< None >")
+    cstr_date = models.CharField(max_length=20, null=True, blank=True)
+    cstr_type2 = models.CharField(max_length=50, default="< None >")
+    cstr_date2 = models.CharField(max_length=20, null=True, blank=True)
+    expect_end_date = models.CharField(max_length=20, null=True, blank=True)
+    suspend_date = models.CharField(max_length=20, null=True, blank=True)
+    resume_date = models.CharField(max_length=20, null=True, blank=True)
+    budgeted_labor_units = models.FloatField(default=0.0)
+    actual_labor_units = models.FloatField(default=0.0)
+    remaining_labor_units = models.FloatField(default=0.0)
+    at_complete_labor_units = models.FloatField(default=0.0)
     updated_at = models.CharField(max_length=40, null=True, blank=True)
     updated_by = models.CharField(max_length=80, null=True, blank=True)
 
@@ -70,6 +91,46 @@ class ScheduleActivity(models.Model):
 
     def __str__(self):
         return f"{self.activity_id} - {self.activity_name}"
+
+
+class ActivityRelationship(models.Model):
+    pred_activity_id = models.CharField(max_length=120, db_index=True)
+    pred_activity_name = models.CharField(max_length=255, null=True, blank=True)
+    succ_activity_id = models.CharField(max_length=120, db_index=True)
+    succ_activity_name = models.CharField(max_length=255, null=True, blank=True)
+    rel_type = models.CharField(max_length=10, default="FS")
+    lag_days = models.FloatField(default=0.0)
+    is_critical = models.BooleanField(default=False)
+    is_driving = models.BooleanField(default=True)
+    pred_start = models.CharField(max_length=20, null=True, blank=True)
+    pred_finish = models.CharField(max_length=20, null=True, blank=True)
+    succ_start = models.CharField(max_length=20, null=True, blank=True)
+    succ_finish = models.CharField(max_length=20, null=True, blank=True)
+
+    class Meta:
+        db_table = "activity_relationships"
+
+
+class ActivityResource(models.Model):
+    activity_id = models.CharField(max_length=120, db_index=True)
+    rsrc_short_name = models.CharField(max_length=100, null=True, blank=True)
+    rsrc_name = models.CharField(max_length=200, null=True, blank=True)
+    rsrc_id_name = models.CharField(max_length=255)
+    rsrc_type = models.CharField(max_length=30, default="RT_Labor")
+    unit_abbrev = models.CharField(max_length=30, null=True, blank=True)
+    price_per_unit = models.CharField(max_length=50, default="0*")
+    rate_type = models.CharField(max_length=50, default="Price / Unit")
+    rate_source = models.CharField(max_length=50, default="Resource")
+    is_primary = models.BooleanField(default=False)
+    budgeted_units = models.FloatField(default=0.0)
+    actual_units = models.FloatField(default=0.0)
+    remaining_units = models.FloatField(default=0.0)
+    remaining_per_time = models.CharField(max_length=50, default="0/d")
+    role_name = models.CharField(max_length=100, null=True, blank=True)
+    cost_account = models.CharField(max_length=100, null=True, blank=True)
+
+    class Meta:
+        db_table = "activity_resources"
 
 
 class ElementStage(models.Model):

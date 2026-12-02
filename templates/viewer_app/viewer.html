@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D BIM Structural Viewer · Afreximbank HQ (PAFBN0327-R.03)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14181f; }
+  #viewer-frame-wrap {
+    position: fixed;
+    top: {% if embed_mode %}0px{% else %}40px{% endif %};
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  #viewer-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>
+</head>
+<body class="{% if embed_mode %}embed-mode{% endif %}">
+  {% if not embed_mode %}{% include "partials/suite_navbar.html" %}{% endif %}
+  <div id="viewer-frame-wrap">
+    <iframe id="viewer-iframe" title="Combined Structural 3D Lean Viewer" src="/static/viewer/lean_viewer_view.html{% if query_string %}?{{ query_string }}{% endif %}"></iframe>
+  </div>
+  <script>
+    (function(){
+      var ifr = document.getElementById('viewer-iframe');
+      window.addEventListener('message', function(ev){
+        if(ev.source === ifr.contentWindow){
+          if(window.parent && window.parent !== window){
+            window.parent.postMessage(ev.data, '*');
+          }
+        } else if(ev.source === window.parent){
+          if(ifr && ifr.contentWindow){
+            ifr.contentWindow.postMessage(ev.data, '*');
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
