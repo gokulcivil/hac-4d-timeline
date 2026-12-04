@@ -570,6 +570,7 @@ def api_p6_full_xer(request):
     """
     q = (request.GET.get("search") or "").strip()
     status = (request.GET.get("status") or "ALL").strip().upper()
+    slot_param = (request.GET.get("slot") or "active").strip().lower()
     sort_col = (request.GET.get("sort_col") or "xer_seq_order").strip()
     sort_dir = "DESC" if (request.GET.get("sort_dir") or "asc").lower() == "desc" else "ASC"
     req_mode = (request.GET.get("mode") or "").strip().lower()
@@ -614,9 +615,20 @@ def api_p6_full_xer(request):
 
     base_sql = f"FROM xer_tasks_full WHERE {' AND '.join(where)}"
     with connection.cursor() as cur:
+        _ensure_snapshot_tables(cur)
         cur.execute("SELECT value FROM settings WHERE key='data_date'")
         dd_row = cur.fetchone()
         data_date = dd_row[0] if dd_row else "2025-11-24"
+
+        snap_map = {}
+        if slot_param in ("1", "2", "3", "slot_1", "slot_2", "slot_3"):
+            s_num = int(slot_param.replace("slot_", ""))
+            cur.execute("SELECT data_date FROM schedule_snapshots WHERE slot = %s", [s_num])
+            sr = cur.fetchone()
+            if sr and sr[0]:
+                data_date = sr[0]
+            cur.execute("SELECT activity_id, actual_start, actual_finish, pct_physical, remaining_d, actual_qty, status_code FROM snapshot_activities WHERE slot = %s", [s_num])
+            snap_map = {r[0]: r for r in cur.fetchall()}
 
         # ALWAYS compute full-project rollups across ALL 32,373 activities!
         all_rollups, project_summary, wbs_meta = _compute_full_xer_rollups(cur, data_date)
@@ -668,6 +680,14 @@ def api_p6_full_xer(request):
             used_wids = set()
             for r in raw_rows:
                 (tc, tn, wid, wc, seq, od, rd, bs, bf, as_, af_, pct, tf, crit, stc, bc, pq, aq, unit, bim) = r
+                if slot_param == "baseline":
+                    as_, af_, pct, rd, aq, stc = None, None, 0.0, (od or 0.0), 0.0, "TK_NotStart"
+                elif tc in snap_map:
+                    ov = snap_map[tc]
+                    as_, af_, pct = ov[1], ov[2], (ov[3] or 0.0)
+                    rd = ov[4] if ov[4] is not None else rd
+                    aq = ov[5] or 0.0
+                    stc = ov[6] or "TK_NotStart"
                 used_wids.add(wid)
                 spct = fast_sched_pct(bs, bf)
                 acost = round(float(bc or 0.0) * float(pct or 0.0) / 100.0, 2)

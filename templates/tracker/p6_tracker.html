@@ -1608,6 +1608,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   window.onScheduleSlotChange = async function(val){
     selectedSlot = val || 'active';
     await initTracker();
+    if(scopeMode === 'full_xer') await loadFullXerPage();
     showToast(`Loaded schedule view: ${$('p6SlotSel').selectedOptions[0]?.textContent || selectedSlot}`);
   };
 
@@ -1854,7 +1855,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     const sd = sortDir || 'asc';
     $('fullXerSummary').textContent = listMode === 'full' ? 'Loading ALL P6 XER activities…' : 'Loading P6 XER page…';
     try{
-      const url = `/api/p6/full-xer?mode=${encodeURIComponent(listMode)}&search=${encodeURIComponent(q)}&status=${encodeURIComponent(st)}&sort_col=${encodeURIComponent(sc)}&sort_dir=${encodeURIComponent(sd)}&limit=${FULL_XER_LIMIT}&offset=${FULL_XER_OFFSET}`;
+      const url = `/api/p6/full-xer?mode=${encodeURIComponent(listMode)}&slot=${encodeURIComponent(selectedSlot || 'active')}&search=${encodeURIComponent(q)}&status=${encodeURIComponent(st)}&sort_col=${encodeURIComponent(sc)}&sort_dir=${encodeURIComponent(sd)}&limit=${FULL_XER_LIMIT}&offset=${FULL_XER_OFFSET}`;
       const r = await fetch(url);
       const data = await r.json();
 
@@ -3760,8 +3761,8 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     dataDateStr = val;
     $('sbDataDate').textContent = fmtP6Date(val);
     await fetch('/api/progress/bulk', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data_date:val})});
-    renderGanttHeader();
-    renderGanttBody();
+    await initTracker();
+    if(scopeMode === 'full_xer') await loadFullXerPage();
     showToast(`Data Date updated to ${fmtP6Date(val)}`);
   };
 
