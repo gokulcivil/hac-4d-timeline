@@ -1863,8 +1863,13 @@ def api_p6_import_xer(request):
         src_filename = getattr(fobj, "name", "") or "updated.xer"
         xer_text = fobj.read().decode("latin1", errors="replace")
     else:
+        import base64, gzip as _gzip
         body = json.loads(request.body.decode("utf-8") or "{}")
-        xer_text = body.get("xer_content") or ""
+        if body.get("xer_gzip_b64"):
+            raw_gz = base64.b64decode(body["xer_gzip_b64"])
+            xer_text = _gzip.decompress(raw_gz).decode("latin1", errors="replace")
+        else:
+            xer_text = body.get("xer_content") or ""
         slot_raw = str(body.get("slot") or "1")
         custom_label = (body.get("label") or "").strip()
         src_filename = body.get("filename") or "updated.xer"
@@ -1924,6 +1929,8 @@ def api_p6_import_xer(request):
 
         cur.execute("DELETE FROM snapshot_activities WHERE slot = %s", [slot])
         snap_batch = []
+        sched_upd_batch = []
+        full_upd_batch = []
 
         for row in parsed_tasks:
             tcode = (row.get("task_code") or "").strip()
@@ -1957,65 +1964,89 @@ def api_p6_import_xer(request):
                 elif pct > 0 or act_s or status_code == "TK_Active":
                     in_progress_count += 1
 
-                cur.execute("""
-                    UPDATE schedule_activities
-                    SET pct_physical = %s,
-                        schedule_pct = %s,
-                        remaining_d = %s,
-                        actual_qty = %s,
-                        remaining_qty = %s,
-                        actual_cost = %s,
-                        total_float = %s,
-                        free_float = %s,
-                        actual_start = %s,
-                        actual_finish = %s,
-                        forecast_start = %s,
-                        forecast_finish = %s,
-                        status_code = %s,
-                        updated_at = %s,
-                        updated_by = %s
-                    WHERE activity_id = %s
-                """, [
+                sched_upd_batch.append((
                     pct, sched_pct, rem_d, a_qty, rem_qty, a_cost, tf_d, ff_d,
                     act_s, act_f, fc_s, fc_f, status_code, now, f"xer_slot_{slot}", tcode
-                ])
+                ))
                 snap_batch.append((
                     slot, tcode, wcode, act_s, act_f, fc_s, fc_f,
                     pct, sched_pct, rem_d, a_qty, a_cost, tf_d, ff_d, status_code
                 ))
                 updated_count += 1
 
-            # Also refresh full XER mirror table (including rem_dur & actual_qty)
-            cur.execute("""
+            rem_full = round(float(row.get("remain_drtn_hr_cnt") or 0.0) / 10.0, 1)
+            full_upd_batch.append((pct, act_s, act_f, rem_full, pct, status_code, tcode))
+
+        if sched_upd_batch:
+            cur.executemany("""
+                UPDATE schedule_activities
+                SET pct_physical = %s,
+                    schedule_pct = %s,
+                    remaining_d = %s,
+                    actual_qty = %s,
+                    remaining_qty = %s,
+                    actual_cost = %s,
+                    total_float = %s,
+                    free_float = %s,
+                    actual_start = %s,
+                    actual_finish = %s,
+                    forecast_start = %s,
+                    forecast_finish = %s,
+                    status_code = %s,
+                    updated_at = %s,
+                    updated_by = %s
+                WHERE activity_id = %s
+            """, sched_upd_batch)
+
+        if full_upd_batch:
+            cur.executemany("""
                 UPDATE xer_tasks_full
                 SET pct_phys = %s,
                     act_start = %s,
                     act_finish = %s,
-                    rem_dur = ROUND(COALESCE(%s, rem_dur), 1),
+                    rem_dur = %s,
                     actual_qty = ROUND(COALESCE(planned_qty, 0) * %s / 100.0, 2),
                     status_code = %s
                 WHERE task_code = %s
-            """, [
-                pct, act_s, act_f,
-                float(row.get("remain_drtn_hr_cnt") or 0.0) / 10.0,
-                pct, status_code, tcode
-            ])
+            """, full_upd_batch)
 
         if snap_batch:
             cur.executemany("""
-                INSERT OR REPLACE INTO snapshot_activities (
+                INSERT INTO snapshot_activities (
                     slot, activity_id, wbs_code, actual_start, actual_finish,
                     forecast_start, forecast_finish, pct_physical, schedule_pct,
                     remaining_d, actual_qty, actual_cost, total_float, free_float, status_code
                 ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT(slot, activity_id) DO UPDATE SET
+                    wbs_code = excluded.wbs_code,
+                    actual_start = excluded.actual_start,
+                    actual_finish = excluded.actual_finish,
+                    forecast_start = excluded.forecast_start,
+                    forecast_finish = excluded.forecast_finish,
+                    pct_physical = excluded.pct_physical,
+                    schedule_pct = excluded.schedule_pct,
+                    remaining_d = excluded.remaining_d,
+                    actual_qty = excluded.actual_qty,
+                    actual_cost = excluded.actual_cost,
+                    total_float = excluded.total_float,
+                    free_float = excluded.free_float,
+                    status_code = excluded.status_code
             """, snap_batch)
 
         label = custom_label or (f"Update {slot} · {xer_proj_name} ({xer_data_date})" if xer_proj_name else f"Updated Schedule {slot} ({xer_data_date})")
         cur.execute("""
-            INSERT OR REPLACE INTO schedule_snapshots (
+            INSERT INTO schedule_snapshots (
                 slot, name, data_date, source_filename, updated_at,
                 activities_count, completed_count, in_progress_count
             ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT(slot) DO UPDATE SET
+                name = excluded.name,
+                data_date = excluded.data_date,
+                source_filename = excluded.source_filename,
+                updated_at = excluded.updated_at,
+                activities_count = excluded.activities_count,
+                completed_count = excluded.completed_count,
+                in_progress_count = excluded.in_progress_count
         """, [slot, label, xer_data_date, src_filename, now, updated_count, completed_count, in_progress_count])
 
         cur.execute("""

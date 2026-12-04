@@ -675,8 +675,10 @@ function rebuildGroups(){
 
   const allStarts = [...blLeaf.map(a => a.s), ...leafActsAct.map(a => a.s)].filter(Boolean);
   const allFinishes = [...blLeaf.map(a => a.f), ...leafActsAct.map(a => a.f)].filter(Boolean);
+  const blFinishes = blLeaf.map(a => a.f).filter(Boolean);
+  const projectFinish = blFinishes.length ? Math.max(...blFinishes) : Math.max(...allFinishes);
   T0 = Math.min(...allStarts);
-  T1 = Math.max(...allFinishes);
+  T1 = projectFinish + 365 * DAY;
   SPAN = Math.max(1, (T1 - T0) / DAY);
 
   grp = buildGroupsFor(blActs, blLeaf);

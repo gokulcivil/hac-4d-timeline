@@ -3926,18 +3926,71 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 
   window.openXerModal = function(){ $('xerModalBackdrop').style.display = 'flex'; };
   window.closeXerModal = function(){ $('xerModalBackdrop').style.display = 'none'; };
+  async function buildCompactXerPayload(file, slot, label){
+    const raw = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ''));
+      fr.onerror = () => reject(fr.error || new Error('File read failed'));
+      fr.readAsText(file, 'ISO-8859-1');
+    });
+    const keepProj = new Set(['last_recalc_date', 'plan_start_date', 'proj_short_name']);
+    const keepTask = new Set(['task_code', 'status_code', 'phys_complete_pct', 'act_start_date', 'act_end_date', 'early_start_date', 'early_end_date', 'target_start_date', 'target_end_date', 'remain_drtn_hr_cnt', 'total_float_hr_cnt', 'free_float_hr_cnt']);
+    const out = [];
+    let cur = null, idx = [];
+    const lines = raw.split(/\r?\n/);
+    for(let li = 0; li < lines.length; li++){
+      const line = lines[li];
+      if(line.startsWith('%T\t')){
+        cur = line.slice(3).trim();
+        idx = [];
+      } else if(line.startsWith('%F\t') && (cur === 'PROJECT' || cur === 'TASK')){
+        const allF = line.slice(3).trim().split('\t');
+        const keep = cur === 'PROJECT' ? keepProj : keepTask;
+        idx = [];
+        const keptF = [];
+        for(let i = 0; i < allF.length; i++){
+          if(keep.has(allF[i])){ idx.push(i); keptF.push(allF[i]); }
+        }
+        out.push('%T\t' + cur);
+        out.push('%F\t' + keptF.join('\t'));
+      } else if(line.startsWith('%R\t') && idx.length){
+        const vals = line.slice(3).split('\t');
+        out.push('%R\t' + idx.map(i => (i < vals.length ? vals[i] : '')).join('\t'));
+      }
+    }
+    const filtered = out.join('\n');
+    const payload = { slot: String(slot), label: label || '', filename: file.name || 'updated.xer' };
+    if(typeof CompressionStream !== 'undefined'){
+      const gzStream = new Blob([filtered]).stream().pipeThrough(new CompressionStream('gzip'));
+      const buf = new Uint8Array(await new Response(gzStream).arrayBuffer());
+      let bin = '';
+      for(let i = 0; i < buf.length; i += 0x8000){
+        bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      }
+      payload.xer_gzip_b64 = btoa(bin);
+    } else {
+      payload.xer_content = filtered;
+    }
+    return payload;
+  }
+
   window.uploadXerFile = async function(){
     const fi = $('xerFileInput');
     if(!fi.files || !fi.files[0]){ showToast('Select a .xer file first'); return; }
     const slot = $('xerSlotSel')?.value || '1';
     const label = ($('xerLabelInput')?.value || '').trim();
-    const fd = new FormData();
-    fd.append('file', fi.files[0]);
-    fd.append('slot', slot);
-    if(label) fd.append('label', label);
     showToast(`Importing XER into Updated Schedule ${slot} (reading Data Date)…`);
     try{
-      const r = await fetch('/api/p6/import-xer', {method: 'POST', body: fd});
+      const payload = await buildCompactXerPayload(fi.files[0], slot, label);
+      const r = await fetch('/api/p6/import-xer', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if(!r.ok){
+        const txt = await r.text();
+        throw new Error(`HTTP ${r.status}: ${txt.slice(0, 120)}`);
+      }
       const res = await r.json();
       if(res.ok){
         closeXerModal();
@@ -3951,7 +4004,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
         showToast('XER import error: ' + (res.error || 'Invalid file'));
       }
     }catch(e){
-      showToast('XER import failed');
+      showToast('XER import failed: ' + (e && e.message ? e.message : 'Unknown error'));
     }
   };
 
