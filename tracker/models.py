@@ -16,6 +16,8 @@ class WBSNode(models.Model):
     wbs_code = models.CharField(max_length=120, unique=True, db_index=True)
     wbs_level = models.CharField(max_length=20)
     wbs_name = models.CharField(max_length=255)
+    wbs_path = models.TextField(null=True, blank=True)
+    xer_seq_order = models.IntegerField(default=999999, db_index=True)
     phase = models.CharField(max_length=100, null=True, blank=True)
     trade = models.CharField(max_length=100, null=True, blank=True)
     plot = models.CharField(max_length=100, null=True, blank=True)
@@ -31,10 +33,13 @@ class WBSNode(models.Model):
     total_float = models.FloatField(default=0)
     is_critical = models.BooleanField(default=False)
     ifc_elements_count = models.IntegerField(default=0)
+    ifc_conc_m3 = models.FloatField(default=0.0)
+    xer_conc_m3 = models.FloatField(default=0.0)
+    budgeted_cost = models.FloatField(default=0.0)
 
     class Meta:
         db_table = "wbs_nodes"
-        ordering = ["floor_order", "bl_start", "wbs_code"]
+        ordering = ["xer_seq_order", "floor_order", "bl_start", "wbs_code"]
 
     def __str__(self):
         return f"{self.wbs_code} ({self.wbs_name})"
@@ -43,6 +48,8 @@ class WBSNode(models.Model):
 class ScheduleActivity(models.Model):
     activity_id = models.CharField(max_length=120, unique=True, db_index=True)
     wbs_code = models.CharField(max_length=120, db_index=True)
+    wbs_path = models.TextField(null=True, blank=True)
+    xer_seq_order = models.IntegerField(default=999999, db_index=True)
     activity_name = models.CharField(max_length=255)
     stage_code = models.CharField(max_length=30, db_index=True)
     stage_label = models.CharField(max_length=100)
@@ -63,6 +70,12 @@ class ScheduleActivity(models.Model):
     pct_physical = models.FloatField(default=0.0)
     schedule_pct = models.FloatField(default=0.0)
     remaining_d = models.FloatField(null=True, blank=True)
+    planned_qty = models.FloatField(default=0.0)
+    actual_qty = models.FloatField(default=0.0)
+    remaining_qty = models.FloatField(default=0.0)
+    qty_unit = models.CharField(max_length=30, default="m3")
+    budgeted_cost = models.FloatField(default=0.0)
+    actual_cost = models.FloatField(default=0.0)
     activity_type = models.CharField(max_length=60, default="Task Dependent")
     duration_type = models.CharField(max_length=60, default="Fixed Duration & Units")
     complete_pct_type = models.CharField(max_length=40, default="Physical")

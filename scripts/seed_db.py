@@ -5,8 +5,13 @@ seed_db.py - Build the Unified Django 4D Timeline, Viewer & Primavera P6 Tracker
   1. `D:\HAC\Programmes\34.timeline\xer\Baseline R3 Structural Activities.xlsx`
      (Sheets: `R3` for schedule hierarchy and `Elements` for WBS-matched BIM elements).
   2. `D:\HAC\Programmes\34.timeline\xer\PAFBN0327 Baseline R3.xer`
-     (Enriches all 1,764 structural activities with Primavera P6 General, Status,
-      4,387 Predecessor/Successor Relationships, 3,326 Resource Assignments, Calendars, and OBS).
+     - Extracts exact P6 XER WBS hierarchy (`xer_seq_order` & full `wbs_path`).
+     - Enriches all 1,764 structural activities with Primavera P6 General, Status,
+       4,387 Predecessor/Successor Relationships, 3,326 Resource Assignments,
+       Budgeted/Actual Quantity (`planned_qty`, `actual_qty`, `qty_unit`),
+       Concrete Volume (`ifc_conc_m3` & `xer_conc_m3`), and Activity Cost (`budgeted_cost` L.E.).
+     - Also populates compact `xer_wbs_full` (16,832 nodes) & `xer_tasks_full` (32,373 activities)
+       for Full P6 XER browsing inside the Tracker app.
 
 Does NOT touch any files outside `django_4d_tracker/`.
 """
@@ -57,10 +62,9 @@ STAGE_RULES = [
     (r"embedded item", "EMBED", "Embedded Item", "#ec4899"),
     (r"insulation", "INSUL", "Insulation", "#14b8a6"),
     (r"pouring", "POUR", "Concrete Pouring", "#ef4444"),
-    (r"curing", "Curing", "Curing", "#10b981"),
+    (r"curing", "CURE", "Curing", "#10b981"),
     (r"de-?shutter", "DS", "De-Shuttering", "#64748b"),
 ]
-STAGE_RULES[7] = (r"curing", "CURE", "Curing", "#10b981")
 
 def classify_stage(name):
     n = str(name or "").lower()
@@ -132,6 +136,8 @@ CREATE TABLE wbs_nodes (
   wbs_code           TEXT NOT NULL UNIQUE,
   wbs_level          TEXT,
   wbs_name           TEXT,
+  wbs_path           TEXT,
+  xer_seq_order      INTEGER DEFAULT 999999,
   phase              TEXT,
   trade              TEXT,
   plot               TEXT,
@@ -146,16 +152,22 @@ CREATE TABLE wbs_nodes (
   duration_d         REAL,
   total_float        REAL,
   is_critical        INTEGER,
-  ifc_elements_count INTEGER
+  ifc_elements_count INTEGER,
+  ifc_conc_m3        REAL DEFAULT 0,
+  xer_conc_m3        REAL DEFAULT 0,
+  budgeted_cost      REAL DEFAULT 0
 );
 CREATE INDEX idx_wbs_floor ON wbs_nodes(floor_order, floor);
 CREATE INDEX idx_wbs_block ON wbs_nodes(block_villa);
+CREATE INDEX idx_wbs_seq ON wbs_nodes(xer_seq_order);
 
 DROP TABLE IF EXISTS schedule_activities;
 CREATE TABLE schedule_activities (
   id                     INTEGER PRIMARY KEY AUTOINCREMENT,
   activity_id            TEXT NOT NULL UNIQUE,
   wbs_code               TEXT,
+  wbs_path               TEXT,
+  xer_seq_order          INTEGER DEFAULT 999999,
   activity_name          TEXT,
   stage_code             TEXT,
   stage_label            TEXT,
@@ -173,9 +185,17 @@ CREATE TABLE schedule_activities (
   is_critical            INTEGER,
   actual_start           TEXT,
   actual_finish          TEXT,
+  forecast_start         TEXT,
+  forecast_finish        TEXT,
   pct_physical           REAL DEFAULT 0,
   schedule_pct           REAL DEFAULT 0,
   remaining_d            REAL,
+  planned_qty            REAL DEFAULT 0,
+  actual_qty             REAL DEFAULT 0,
+  remaining_qty          REAL DEFAULT 0,
+  qty_unit               TEXT DEFAULT 'm3',
+  budgeted_cost          REAL DEFAULT 0,
+  actual_cost            REAL DEFAULT 0,
   activity_type          TEXT DEFAULT 'Task Dependent',
   duration_type          TEXT DEFAULT 'Fixed Duration & Units',
   complete_pct_type      TEXT DEFAULT 'Physical',
@@ -201,6 +221,7 @@ CREATE TABLE schedule_activities (
 CREATE INDEX idx_act_wbs ON schedule_activities(wbs_code);
 CREATE INDEX idx_act_floor ON schedule_activities(floor_order, floor);
 CREATE INDEX idx_act_stage ON schedule_activities(stage_code);
+CREATE INDEX idx_act_seq ON schedule_activities(xer_seq_order);
 
 DROP TABLE IF EXISTS activity_relationships;
 CREATE TABLE activity_relationships (
@@ -242,6 +263,82 @@ CREATE TABLE activity_resources (
   cost_account       TEXT DEFAULT ''
 );
 CREATE INDEX idx_rsrc_act ON activity_resources(activity_id);
+
+DROP TABLE IF EXISTS xer_wbs_full;
+CREATE TABLE xer_wbs_full (
+  wbs_id         TEXT PRIMARY KEY,
+  parent_wbs_id  TEXT,
+  seq_num        INTEGER DEFAULT 0,
+  xer_seq_order  INTEGER DEFAULT 0,
+  wbs_short_name TEXT,
+  wbs_code       TEXT,
+  wbs_name       TEXT,
+  wbs_path       TEXT,
+  depth          INTEGER DEFAULT 0
+);
+CREATE INDEX idx_xer_wbs_seq ON xer_wbs_full(xer_seq_order);
+CREATE INDEX idx_xer_wbs_code ON xer_wbs_full(wbs_code);
+
+DROP TABLE IF EXISTS xer_tasks_full;
+CREATE TABLE xer_tasks_full (
+  task_id        TEXT PRIMARY KEY,
+  task_code      TEXT NOT NULL,
+  task_name      TEXT,
+  wbs_id         TEXT,
+  wbs_code       TEXT,
+  wbs_name       TEXT,
+  wbs_path       TEXT,
+  xer_seq_order  INTEGER DEFAULT 0,
+  orig_dur       REAL DEFAULT 0,
+  rem_dur        REAL DEFAULT 0,
+  bl_start       TEXT,
+  bl_finish      TEXT,
+  act_start      TEXT,
+  act_finish     TEXT,
+  pct_phys       REAL DEFAULT 0,
+  total_float    REAL DEFAULT 0,
+  is_crit        INTEGER DEFAULT 0,
+  status_code    TEXT DEFAULT 'TK_NotStart',
+  budgeted_cost  REAL DEFAULT 0,
+  planned_qty    REAL DEFAULT 0,
+  actual_qty     REAL DEFAULT 0,
+  qty_unit       TEXT DEFAULT '',
+  in_bim_scope   INTEGER DEFAULT 0
+);
+CREATE INDEX idx_xer_tasks_seq ON xer_tasks_full(xer_seq_order, bl_start, task_code);
+CREATE INDEX idx_xer_tasks_code ON xer_tasks_full(task_code);
+CREATE INDEX idx_xer_tasks_wbs ON xer_tasks_full(wbs_code);
+
+CREATE TABLE IF NOT EXISTS schedule_snapshots (
+  slot              INTEGER PRIMARY KEY,
+  name              TEXT NOT NULL,
+  data_date         TEXT,
+  source_filename   TEXT DEFAULT '',
+  updated_at        TEXT,
+  activities_count  INTEGER DEFAULT 0,
+  completed_count   INTEGER DEFAULT 0,
+  in_progress_count INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS snapshot_activities (
+  slot            INTEGER NOT NULL,
+  activity_id     TEXT NOT NULL,
+  wbs_code        TEXT,
+  actual_start    TEXT,
+  actual_finish   TEXT,
+  forecast_start  TEXT,
+  forecast_finish TEXT,
+  pct_physical    REAL DEFAULT 0,
+  schedule_pct    REAL DEFAULT 0,
+  remaining_d     REAL DEFAULT 0,
+  actual_qty      REAL DEFAULT 0,
+  actual_cost     REAL DEFAULT 0,
+  total_float     REAL DEFAULT 0,
+  free_float      REAL DEFAULT 0,
+  status_code     TEXT DEFAULT 'TK_NotStart',
+  PRIMARY KEY (slot, activity_id)
+);
+CREATE INDEX IF NOT EXISTS idx_snap_acts_slot ON snapshot_activities(slot);
 
 DROP TABLE IF EXISTS elements;
 CREATE TABLE elements (
@@ -289,17 +386,20 @@ CREATE INDEX idx_elements_guid ON elements(globalid);
 
 def parse_xer_data(target_act_codes):
     """
-    Parses PAFBN0327 Baseline R3.xer to extract full P6 General, Status,
-    Predecessor/Successor relationships, and Resource assignments for our activities.
+    Parses PAFBN0327 Baseline R3.xer to extract:
+      - Authentic P6 PROJWBS DFS sequence order (`xer_seq_order`) and full `wbs_path`
+      - Full 32,373 XER activities (`xer_tasks_full`) & 16,832 WBS nodes (`xer_wbs_full`)
+      - Enriched P6 metadata, Concrete m3, Cost (L.E.), Relationships, and Resources
+        for our 1,764 structural BIM-linked activities.
     """
     if not os.path.exists(XER_PATH):
         print(f"WARNING: XER file not found at {XER_PATH}. Using Excel baseline only.")
-        return {}, [], []
+        return {}, [], [], [], [], {}, {}, {}
 
     print(f"Parsing Primavera P6 XER: {XER_PATH}")
     calendars = {}
     obs_map = {}
-    wbs_obs = {}
+    wbs_raw = {}
     umeas = {}
     rsrcs = {}
     all_tasks_by_id = {}
@@ -330,7 +430,15 @@ def parse_xer_data(target_act_codes):
                 elif cur_table == "OBS":
                     obs_map[row.get("obs_id")] = row.get("obs_name") or "T-Afrexim Bank"
                 elif cur_table == "PROJWBS":
-                    wbs_obs[row.get("wbs_id")] = row.get("obs_id")
+                    wid = row.get("wbs_id")
+                    wbs_raw[wid] = {
+                        "wbs_id": wid,
+                        "parent_wbs_id": row.get("parent_wbs_id") or "",
+                        "seq_num": safe_int(row.get("seq_num"), 0),
+                        "short": (row.get("wbs_short_name") or "").strip(),
+                        "name": (row.get("wbs_name") or "").strip(),
+                        "obs_id": row.get("obs_id"),
+                    }
                 elif cur_table == "UMEASURE":
                     umeas[row.get("unit_id")] = row.get("unit_abbrev") or ""
                 elif cur_table == "RSRC":
@@ -346,18 +454,31 @@ def parse_xer_data(target_act_codes):
                     tname = (row.get("task_name") or "").strip()
                     clndr = calendars.get(row.get("clndr_id"), {"name": "Afrexim - 6 Days 01", "day_hr": 10.0})
                     day_hr = clndr["day_hr"]
+                    orig_d = round(safe_float(row.get("target_drtn_hr_cnt"), 0.0) / day_hr, 1)
+                    rem_d = round(safe_float(row.get("remain_drtn_hr_cnt"), orig_d * day_hr) / day_hr, 1)
                     tf_d = round(safe_float(row.get("total_float_hr_cnt"), 0.0) / day_hr, 1)
                     ff_d = round(safe_float(row.get("free_float_hr_cnt"), 0.0) / day_hr, 1)
                     s_dt = (row.get("target_start_date") or row.get("early_start_date") or "")[:10]
                     f_dt = (row.get("target_end_date") or row.get("early_end_date") or "")[:10]
+                    as_dt = (row.get("act_start_date") or "")[:10] or None
+                    af_dt = (row.get("act_end_date") or "")[:10] or None
+                    pct = round(safe_float(row.get("phys_complete_pct"), 0.0), 1)
 
                     t_summary = {
                         "task_id": tid,
                         "code": tcode,
                         "name": tname,
+                        "wbs_id": row.get("wbs_id") or "",
+                        "orig_d": orig_d,
+                        "rem_d": rem_d,
                         "start": s_dt,
                         "finish": f_dt,
+                        "act_start": as_dt,
+                        "act_finish": af_dt,
+                        "pct": pct,
+                        "tf_d": tf_d,
                         "day_hr": day_hr,
+                        "status_code": row.get("status_code") or "TK_NotStart",
                         "is_crit": 1 if (tf_d <= 0 or row.get("driving_path_flag") == "Y") else 0,
                         "driving": 1 if row.get("driving_path_flag") == "Y" else 0,
                     }
@@ -365,7 +486,8 @@ def parse_xer_data(target_act_codes):
 
                     if tcode in target_act_codes:
                         target_tasks_by_id[tid] = tcode
-                        obs_id = wbs_obs.get(row.get("wbs_id"))
+                        w_node = wbs_raw.get(row.get("wbs_id"), {})
+                        obs_id = w_node.get("obs_id")
                         resp_mgr = obs_map.get(obs_id, "T-Afrexim Bank")
                         prim_rsrc = rsrcs.get(row.get("rsrc_id"), {}).get("name") or ""
                         b_lbr = safe_float(row.get("target_work_qty"), 0.0)
@@ -373,6 +495,7 @@ def parse_xer_data(target_act_codes):
                         r_lbr = safe_float(row.get("remain_work_qty"), b_lbr)
 
                         task_meta_by_code[tcode] = {
+                            "wbs_id": row.get("wbs_id") or "",
                             "activity_type": TASK_TYPE_LABELS.get(row.get("task_type"), "Task Dependent"),
                             "duration_type": DURATION_TYPE_LABELS.get(row.get("duration_type"), "Fixed Duration & Units"),
                             "complete_pct_type": PCT_TYPE_LABELS.get(row.get("complete_pct_type"), "Physical"),
@@ -401,7 +524,159 @@ def parse_xer_data(target_act_codes):
                 elif cur_table == "TASKRSRC":
                     raw_taskrsrcs.append(row)
 
-    # Build Relationship rows where either predecessor or successor is in our 1,764 activities
+    # 1. Build authentic P6 PROJWBS hierarchy DFS order, WBS full code, and human-readable WBS Path
+    children_by_parent = {}
+    roots = []
+    for wid, w in wbs_raw.items():
+        pid = w["parent_wbs_id"]
+        if pid and pid in wbs_raw:
+            children_by_parent.setdefault(pid, []).append(wid)
+        else:
+            roots.append(wid)
+    for pid in children_by_parent:
+        children_by_parent[pid].sort(key=lambda x: (wbs_raw[x]["seq_num"], wbs_raw[x]["short"]))
+    roots.sort(key=lambda x: (wbs_raw[x]["seq_num"], wbs_raw[x]["short"]))
+
+    xer_wbs_rows = []
+    wbs_info_by_id = {}
+    wbs_info_by_code = {}
+    dfs_order = 0
+
+    def walk_wbs(wid, code_parts, name_parts, depth):
+        nonlocal dfs_order
+        dfs_order += 1
+        w = wbs_raw[wid]
+        short = w["short"]
+        name = w["name"]
+        c_parts = code_parts + ([short] if short else [])
+        n_parts = name_parts + ([name] if name else [])
+        full_code = ".".join(c_parts)
+        # Strip leading project root prefix (e.g. PAFBN0327-R.03.) so it also matches Excel WBS codes like C.TR.TRS...
+        rel_code = ".".join(c_parts[1:]) if len(c_parts) > 1 else full_code
+        wpath = " > ".join(n_parts)
+
+        info = {
+            "wbs_id": wid,
+            "seq_order": dfs_order,
+            "full_code": full_code,
+            "rel_code": rel_code,
+            "name": name,
+            "path": wpath,
+            "depth": depth,
+        }
+        wbs_info_by_id[wid] = info
+        if rel_code:
+            wbs_info_by_code[rel_code] = info
+        if full_code:
+            wbs_info_by_code[full_code] = info
+
+        xer_wbs_rows.append((
+            wid, w["parent_wbs_id"], w["seq_num"], dfs_order,
+            short, full_code, name, wpath, depth
+        ))
+        for cid in children_by_parent.get(wid, []):
+            walk_wbs(cid, c_parts, n_parts, depth + 1)
+
+    for r_id in roots:
+        walk_wbs(r_id, [], [], 0)
+
+    # 2. Aggregate Resources (Cost L.E., Concrete m3, Primary Material Quantity) across ALL tasks & target tasks
+    cost_by_tid = {}
+    conc_m3_by_tid = {}
+    prim_mat_by_tid = {}  # tid -> (qty, actual_qty, unit)
+    rsrc_rows = []
+
+    for tr in raw_taskrsrcs:
+        tid = tr.get("task_id")
+        r_info = rsrcs.get(tr.get("rsrc_id"), {"short": "", "name": "", "type": "RT_Labor", "unit_id": None})
+        r_short = r_info["short"]
+        r_name = r_info["name"]
+        id_name = f"{r_short}.{r_name}" if (r_short and r_name) else (r_short or r_name or "Resource")
+        u_abbr = (umeas.get(r_info["unit_id"], "") or "").strip()
+        b_qty = round(safe_float(tr.get("target_qty"), 0.0), 2)
+        a_qty = round(safe_float(tr.get("act_reg_qty"), 0.0) + safe_float(tr.get("act_ot_qty"), 0.0), 2)
+        t_cost = safe_float(tr.get("target_cost"), 0.0)
+
+        low_name = id_name.lower()
+        # Cost detection: HAC-CLE Cost - L.E. or explicit target_cost
+        if "cost" in low_name or r_short.upper() == "HAC-CLE":
+            cost_by_tid[tid] = cost_by_tid.get(tid, 0.0) + (t_cost if t_cost > 0 else b_qty)
+        elif t_cost > 0:
+            cost_by_tid[tid] = cost_by_tid.get(tid, 0.0) + t_cost
+
+        # Concrete volume detection (exclude Backfilling)
+        if "conc(m3)" in low_name or (u_abbr.upper() == "M3" and "backfill" not in low_name and "excav" not in low_name):
+            conc_m3_by_tid[tid] = conc_m3_by_tid.get(tid, 0.0) + b_qty
+
+        # Primary physical quantity for activity (prefer M3 > Ton > M2 > LM > Number)
+        if u_abbr:
+            u_norm = "m3" if u_abbr.upper() == "M3" else ("m2" if u_abbr.upper() == "M2" else u_abbr)
+            prio_map = {"m3": 5, "Ton": 4, "m2": 3, "LM": 2, "Number": 1, "LS": 1}
+            cur_best = prim_mat_by_tid.get(tid)
+            new_p = prio_map.get(u_norm, 1)
+            if cur_best is None or new_p > cur_best[3]:
+                prim_mat_by_tid[tid] = (b_qty, a_qty, u_norm, new_p)
+
+        if tid in target_tasks_by_id:
+            tcode = target_tasks_by_id[tid]
+            t_info = all_tasks_by_id.get(tid, {})
+            day_hr = t_info.get("day_hr") or 10.0
+            cpq = safe_float(tr.get("cost_per_qty"), 0.0)
+            if cpq > 0:
+                price_str = f"{int(cpq) if cpq == int(cpq) else round(cpq, 2)}"
+            else:
+                price_str = f"0/{u_abbr.lower()}*" if u_abbr else "0*"
+
+            rem_qty = round(safe_float(tr.get("remain_qty"), b_qty), 2)
+            rem_per_hr = safe_float(tr.get("remain_qty_per_hr"), 0.0)
+            rem_per_d = round(rem_per_hr * day_hr, 1)
+            rem_per_str = f"{int(rem_per_d) if rem_per_d == int(rem_per_d) else rem_per_d}/d"
+            is_prim = 1 if (r_info["type"] == "RT_Labor") else 0
+
+            if is_prim and tcode in task_meta_by_code and not task_meta_by_code[tcode]["primary_resource"]:
+                task_meta_by_code[tcode]["primary_resource"] = id_name
+
+            rsrc_rows.append((
+                tcode, r_short, r_name, id_name, r_info["type"],
+                u_abbr, price_str, "Price / Unit", "Resource", is_prim,
+                b_qty, a_qty, rem_qty, rem_per_str, "", "",
+            ))
+
+    # Attach computed sequence, path, cost, concrete m3 & primary qty to task_meta_by_code
+    xer_conc_by_wbs = {}
+    xer_cost_by_wbs = {}
+    xer_task_rows = []
+    for tid, t in all_tasks_by_id.items():
+        winfo = wbs_info_by_id.get(t["wbs_id"], {"seq_order": 999999, "full_code": "", "rel_code": "", "name": "", "path": ""})
+        b_cost = round(cost_by_tid.get(tid, 0.0), 2)
+        c_m3 = round(conc_m3_by_tid.get(tid, 0.0), 2)
+        pm = prim_mat_by_tid.get(tid)
+        p_qty = pm[0] if pm else 0.0
+        a_qty = pm[1] if pm else 0.0
+        q_unit = pm[2] if pm else ""
+
+        in_bim = 1 if t["code"] in target_act_codes else 0
+        xer_task_rows.append((
+            tid, t["code"], t["name"], t["wbs_id"], winfo["full_code"], winfo["name"], winfo["path"],
+            winfo["seq_order"], t["orig_d"], t["rem_d"], t["start"], t["finish"],
+            t["act_start"], t["act_finish"], t["pct"], t["tf_d"], t["is_crit"],
+            t["status_code"], b_cost, p_qty, a_qty, q_unit, in_bim
+        ))
+
+        if t["code"] in task_meta_by_code:
+            tm = task_meta_by_code[t["code"]]
+            tm["xer_seq_order"] = winfo["seq_order"]
+            tm["wbs_path"] = winfo["path"]
+            tm["budgeted_cost"] = b_cost
+            tm["xer_conc_m3"] = c_m3
+            tm["planned_qty"] = p_qty
+            tm["actual_qty"] = a_qty
+            tm["qty_unit"] = q_unit or ("m3" if c_m3 > 0 else "")
+            if winfo["rel_code"]:
+                xer_conc_by_wbs[winfo["rel_code"]] = xer_conc_by_wbs.get(winfo["rel_code"], 0.0) + c_m3
+                xer_cost_by_wbs[winfo["rel_code"]] = xer_cost_by_wbs.get(winfo["rel_code"], 0.0) + b_cost
+
+    # 3. Build Relationship rows for our 1,764 structural activities
     rel_rows = []
     for pr in raw_preds:
         succ_tid = pr.get("task_id")
@@ -416,71 +691,17 @@ def parse_xer_data(target_act_codes):
         lag_d = round(safe_float(pr.get("lag_hr_cnt"), 0.0) / day_hr, 1)
         rtype = (pr.get("pred_type") or "PR_FS").replace("PR_", "")
         rel_rows.append((
-            pred_t["code"],
-            pred_t["name"],
-            succ_t["code"],
-            succ_t["name"],
-            rtype,
-            lag_d,
-            pred_t["is_crit"],
+            pred_t["code"], pred_t["name"], succ_t["code"], succ_t["name"],
+            rtype, lag_d, pred_t["is_crit"],
             1 if (pred_t["driving"] or succ_t["driving"]) else 0,
-            pred_t["start"],
-            pred_t["finish"],
-            succ_t["start"],
-            succ_t["finish"],
+            pred_t["start"], pred_t["finish"], succ_t["start"], succ_t["finish"],
         ))
 
-    # Build Resource rows for our 1,764 activities
-    rsrc_rows = []
-    for tr in raw_taskrsrcs:
-        tid = tr.get("task_id")
-        if tid not in target_tasks_by_id:
-            continue
-        tcode = target_tasks_by_id[tid]
-        t_info = all_tasks_by_id.get(tid, {})
-        day_hr = t_info.get("day_hr") or 10.0
-        r_info = rsrcs.get(tr.get("rsrc_id"), {"short": "", "name": "", "type": "RT_Labor", "unit_id": None})
-        r_short = r_info["short"]
-        r_name = r_info["name"]
-        id_name = f"{r_short}.{r_name}" if (r_short and r_name) else (r_short or r_name or "Resource")
-        u_abbr = umeas.get(r_info["unit_id"], "")
-        cpq = safe_float(tr.get("cost_per_qty"), 0.0)
-        if cpq > 0:
-            price_str = f"{int(cpq) if cpq == int(cpq) else round(cpq, 2)}"
-        else:
-            price_str = f"0/{u_abbr.lower()}*" if u_abbr else "0*"
-
-        b_qty = round(safe_float(tr.get("target_qty"), 0.0), 2)
-        a_qty = round(safe_float(tr.get("act_reg_qty"), 0.0) + safe_float(tr.get("act_ot_qty"), 0.0), 2)
-        rem_qty = round(safe_float(tr.get("remain_qty"), b_qty), 2)
-        rem_per_hr = safe_float(tr.get("remain_qty_per_hr"), 0.0)
-        rem_per_d = round(rem_per_hr * day_hr, 1)
-        rem_per_str = f"{int(rem_per_d) if rem_per_d == int(rem_per_d) else rem_per_d}/d"
-        is_prim = 1 if (r_info["type"] == "RT_Labor") else 0
-
-        if is_prim and tcode in task_meta_by_code and not task_meta_by_code[tcode]["primary_resource"]:
-            task_meta_by_code[tcode]["primary_resource"] = id_name
-
-        rsrc_rows.append((
-            tcode,
-            r_short,
-            r_name,
-            id_name,
-            r_info["type"],
-            u_abbr,
-            price_str,
-            "Price / Unit",
-            "Resource",
-            is_prim,
-            b_qty,
-            a_qty,
-            rem_qty,
-            rem_per_str,
-            "",
-            "",
-        ))
-
-    return task_meta_by_code, rel_rows, rsrc_rows
+    return (
+        task_meta_by_code, rel_rows, rsrc_rows,
+        xer_wbs_rows, xer_task_rows,
+        wbs_info_by_code, xer_conc_by_wbs, xer_cost_by_wbs
+    )
 
 
 def main():
@@ -490,8 +711,17 @@ def main():
 
     df_el_matched = df_el[df_el["WBS ID"].notna()].copy()
     df_el_matched["WBS ID"] = df_el_matched["WBS ID"].astype(str).str.strip()
+    df_el_matched["Vol_Num"] = pd.to_numeric(df_el_matched["Volume (m3)"], errors="coerce").fillna(0.0)
     matched_wbs_codes = set(df_el_matched["WBS ID"].unique())
     el_counts_by_wbs = df_el_matched.groupby("WBS ID").size().to_dict()
+    # Distinct GlobalId concrete volume sum per WBS
+    ifc_vol_by_wbs = (
+        df_el_matched.groupby(["WBS ID", "GlobalId"])["Vol_Num"]
+        .max()
+        .groupby("WBS ID")
+        .sum()
+        .to_dict()
+    )
 
     df_r3["WBS Code"] = df_r3["WBS Code"].fillna("").astype(str).str.strip()
     df_r3["WBS_Level_Str"] = df_r3["WBS Level"].fillna("").astype(str).str.strip()
@@ -531,6 +761,34 @@ def main():
 
     cur.executescript(SCHEMA)
 
+    # Parse XER before inserting WBS & Activities so we have exact P6 sequence, path, concrete m3 & cost
+    act_rows = r3_sel[r3_sel["WBS_Level_Str"].str.upper() == "ACT"].copy()
+    target_codes = set(str(r.get("Activity ID") or "").strip() for _, r in act_rows.iterrows() if str(r.get("Activity ID") or "").strip())
+    (
+        xer_meta, rel_rows, rsrc_rows,
+        xer_wbs_rows, xer_task_rows,
+        wbs_info_by_code, xer_conc_by_wbs, xer_cost_by_wbs
+    ) = parse_xer_data(target_codes)
+
+    # Build direct mapping from Excel WBS code -> (xer_seq_order, wbs_path, xer_conc_m3, budgeted_cost)
+    wbs_seq_from_acts = {}
+    wbs_path_from_acts = {}
+    wbs_xconc_from_acts = {}
+    wbs_cost_from_acts = {}
+    for _, r in act_rows.iterrows():
+        aid = str(r.get("Activity ID") or "").strip()
+        wcode = str(r.get("WBS Code") or "").strip()
+        xm = xer_meta.get(aid)
+        if not xm or not wcode:
+            continue
+        seq = xm.get("xer_seq_order", 999999)
+        if wcode not in wbs_seq_from_acts or seq < wbs_seq_from_acts[wcode]:
+            wbs_seq_from_acts[wcode] = seq
+        if wcode not in wbs_path_from_acts and xm.get("wbs_path"):
+            wbs_path_from_acts[wcode] = xm["wbs_path"]
+        wbs_xconc_from_acts[wcode] = wbs_xconc_from_acts.get(wcode, 0.0) + float(xm.get("xer_conc_m3") or 0.0)
+        wbs_cost_from_acts[wcode] = wbs_cost_from_acts.get(wcode, 0.0) + float(xm.get("budgeted_cost") or 0.0)
+
     # 1. Insert WBS Summary Nodes (WBS Level != 'Act')
     wbs_rows = r3_sel[r3_sel["WBS_Level_Str"].str.upper() != "ACT"].copy()
     wbs_name_map = {}
@@ -553,16 +811,27 @@ def main():
         if ifc_cnt == 0 and wcode in el_counts_by_wbs:
             ifc_cnt = el_counts_by_wbs[wcode]
 
+        winfo = wbs_info_by_code.get(wcode, {})
+        wpath = wbs_path_from_acts.get(wcode) or winfo.get("path") or f"{str(r.get('Block/Villa Name') or '').strip()} > {fl} > {wname}"
+        xseq = wbs_seq_from_acts.get(wcode, winfo.get("seq_order", 999999))
+        ifc_m3 = round(float(ifc_vol_by_wbs.get(wcode, 0.0)), 2)
+        xer_m3 = round(float(wbs_xconc_from_acts.get(wcode, xer_conc_by_wbs.get(wcode, 0.0))), 2)
+        b_cost = round(float(wbs_cost_from_acts.get(wcode, xer_cost_by_wbs.get(wcode, 0.0))), 2)
+
         cur.execute("""
             INSERT INTO wbs_nodes (
-                wbs_code, wbs_level, wbs_name, phase, trade, plot, block_villa, block_name,
+                wbs_code, wbs_level, wbs_name, wbs_path, xer_seq_order,
+                phase, trade, plot, block_villa, block_name,
                 floor, floor_order, part, structural_element, bl_start, bl_finish,
-                duration_d, total_float, is_critical, ifc_elements_count
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                duration_d, total_float, is_critical, ifc_elements_count,
+                ifc_conc_m3, xer_conc_m3, budgeted_cost
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
             wcode,
             str(r.get("WBS Level") or "").strip(),
             wname,
+            wpath,
+            xseq,
             str(r.get("Phase") or "").strip(),
             str(r.get("Trade") or "").strip(),
             str(r.get("Plot") or "").strip(),
@@ -577,15 +846,14 @@ def main():
             dur,
             flt,
             1 if flt <= 0 else 0,
-            ifc_cnt
+            ifc_cnt,
+            ifc_m3,
+            xer_m3,
+            b_cost,
         ))
         wbs_inserted += 1
 
-    # 2. Collect Schedule Activities (WBS Level == 'Act') & Enrich from XER
-    act_rows = r3_sel[r3_sel["WBS_Level_Str"].str.upper() == "ACT"].copy()
-    target_codes = set(str(r.get("Activity ID") or "").strip() for _, r in act_rows.iterrows() if str(r.get("Activity ID") or "").strip())
-    xer_meta, rel_rows, rsrc_rows = parse_xer_data(target_codes)
-
+    # 2. Insert Schedule Activities (WBS Level == 'Act')
     acts_by_wbs = {}
     act_inserted = 0
     seen_act_ids = set()
@@ -615,7 +883,28 @@ def main():
         if rem_d is None:
             rem_d = round(max(0.0, dur * (1.0 - pct / 100.0)), 1)
 
+        # Planned Qty: XER primary material resource qty, fallback to WBS IFC concrete m3 for POUR tasks
+        p_qty = round(float(xm.get("planned_qty") or 0.0), 2)
+        q_unit = xm.get("qty_unit") or ""
+        if p_qty <= 0 and scode == "POUR":
+            p_qty = round(float(ifc_vol_by_wbs.get(wcode, 0.0)), 2)
+            q_unit = "m3"
+        elif not q_unit:
+            q_unit = "m3" if scode == "POUR" else ("m2" if scode in ("FW", "VR", "SCAF") else ("Ton" if scode == "REINF" else "unit"))
+
+        a_qty = prev.get("actual_qty")
+        if a_qty is None:
+            a_qty = round(p_qty * (pct / 100.0), 2) if pct > 0 else round(float(xm.get("actual_qty") or 0.0), 2)
+        rem_qty = round(max(0.0, p_qty - float(a_qty or 0.0)), 2)
+
+        b_cost = round(float(xm.get("budgeted_cost") or 0.0), 2)
+        a_cost = prev.get("actual_cost")
+        if a_cost is None:
+            a_cost = round(b_cost * (pct / 100.0), 2)
+
         status_code = "TK_Complete" if pct >= 100 else ("TK_Active" if (pct > 0 or act_s) else xm.get("status_code", "TK_NotStart"))
+        xseq = xm.get("xer_seq_order", wbs_seq_from_acts.get(wcode, 999999))
+        wpath = xm.get("wbs_path") or wbs_path_from_acts.get(wcode) or wcode
 
         act_dict = {
             "activity_id": aid,
@@ -638,22 +927,26 @@ def main():
 
         cur.execute("""
             INSERT INTO schedule_activities (
-                activity_id, wbs_code, activity_name, stage_code, stage_label, stage_color,
+                activity_id, wbs_code, wbs_path, xer_seq_order,
+                activity_name, stage_code, stage_label, stage_color,
                 block_villa, floor, floor_order, part, structural_element,
                 bl_start, bl_finish, original_duration, total_float, free_float, is_critical,
                 actual_start, actual_finish, pct_physical, schedule_pct, remaining_d,
+                planned_qty, actual_qty, remaining_qty, qty_unit, budgeted_cost, actual_cost,
                 activity_type, duration_type, complete_pct_type, calendar_name, day_hr_cnt,
                 responsible_manager, primary_resource, status_code,
                 cstr_type, cstr_date, cstr_type2, cstr_date2, expect_end_date, suspend_date, resume_date,
                 budgeted_labor_units, actual_labor_units, remaining_labor_units, at_complete_labor_units,
                 updated_at, updated_by
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
-            aid, wcode, aname, scode, slabel, scolor,
+            aid, wcode, wpath, xseq,
+            aname, scode, slabel, scolor,
             act_dict["block_villa"], fl, fl_order, act_dict["part"], act_dict["structural_element"],
             bl_s, bl_f, dur, act_dict["total_float"], xm.get("free_float", 0.0),
             xm.get("is_critical", 1 if flt <= 0 else 0),
             act_s, act_f, pct, pct, rem_d,
+            p_qty, float(a_qty or 0.0), rem_qty, q_unit, b_cost, float(a_cost or 0.0),
             xm.get("activity_type", "Task Dependent"),
             xm.get("duration_type", "Fixed Duration & Units"),
             xm.get("complete_pct_type", "Physical"),
@@ -677,7 +970,25 @@ def main():
         ))
         act_inserted += 1
 
-    # 3. Insert Predecessor / Successor Relationships & Resources
+    # 3. Insert Full XER tables, Relationships & Resources
+    if xer_wbs_rows:
+        cur.executemany("""
+            INSERT INTO xer_wbs_full (
+                wbs_id, parent_wbs_id, seq_num, xer_seq_order,
+                wbs_short_name, wbs_code, wbs_name, wbs_path, depth
+            ) VALUES (?,?,?,?,?,?,?,?,?)
+        """, xer_wbs_rows)
+
+    if xer_task_rows:
+        cur.executemany("""
+            INSERT INTO xer_tasks_full (
+                task_id, task_code, task_name, wbs_id, wbs_code, wbs_name, wbs_path,
+                xer_seq_order, orig_dur, rem_dur, bl_start, bl_finish,
+                act_start, act_finish, pct_phys, total_float, is_crit,
+                status_code, budgeted_cost, planned_qty, actual_qty, qty_unit, in_bim_scope
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        """, xer_task_rows)
+
     if rel_rows:
         cur.executemany("""
             INSERT INTO activity_relationships (
@@ -731,38 +1042,12 @@ def main():
         for act in wbs_acts:
             aid = act["activity_id"]
             el_stage_rows.append((
-                eid_counter,
-                model_blk,
-                bvilla,
-                wcode,
-                wgroup,
-                struct_el,
-                aid,
-                act["activity_name"],
-                act["stage_code"],
-                act["stage_label"],
-                act["stage_color"],
-                act["bl_start"],
-                act["bl_finish"],
-                act["original_duration"],
-                act["total_float"],
-                zid,
-                zgrp,
-                fl,
-                fl_order,
-                part,
-                struct_el,
-                cls_grp,
-                guid,
-                ifc_cls,
-                type_rev,
-                tag,
-                mark,
-                storey,
-                unit,
-                vol if vol > 0 else 1.0,
-                vol,
-                "Source-confirmed"
+                eid_counter, model_blk, bvilla, wcode, wgroup, struct_el,
+                aid, act["activity_name"], act["stage_code"], act["stage_label"], act["stage_color"],
+                act["bl_start"], act["bl_finish"], act["original_duration"], act["total_float"],
+                zid, zgrp, fl, fl_order, part, struct_el, cls_grp,
+                guid, ifc_cls, type_rev, tag, mark, storey, unit,
+                vol if vol > 0 else 1.0, vol, "Source-confirmed"
             ))
 
             prev_p = saved_el_progress.get((guid, aid))
@@ -772,16 +1057,10 @@ def main():
                 if rem_val is None and pct_val is not None:
                     rem_val = round(max(0.0, act["original_duration"] * (1.0 - float(pct_val) / 100.0)), 1)
                 progress_rows.append((
-                    eid_counter,
-                    guid,
-                    aid,
-                    prev_p.get("actual_start"),
-                    prev_p.get("actual_finish"),
-                    pct_val,
-                    rem_val,
-                    prev_p.get("qty_actual"),
-                    prev_p.get("updated_at"),
-                    prev_p.get("updated_by") or "seed"
+                    eid_counter, guid, aid,
+                    prev_p.get("actual_start"), prev_p.get("actual_finish"),
+                    pct_val, rem_val, prev_p.get("qty_actual"),
+                    prev_p.get("updated_at"), prev_p.get("updated_by") or "seed"
                 ))
             eid_counter += 1
 
@@ -809,6 +1088,9 @@ def main():
 
     con.commit()
     n_guids = cur.execute("SELECT COUNT(DISTINCT globalid) FROM elements").fetchone()[0]
+    tot_ifc_m3 = cur.execute("SELECT ROUND(SUM(ifc_conc_m3), 1) FROM wbs_nodes").fetchone()[0]
+    tot_xer_m3 = cur.execute("SELECT ROUND(SUM(xer_conc_m3), 1) FROM wbs_nodes").fetchone()[0]
+    tot_cost = cur.execute("SELECT ROUND(SUM(budgeted_cost), 2) FROM schedule_activities").fetchone()[0]
     con.close()
 
     gz_path = DB_PATH + ".gz"
@@ -816,8 +1098,9 @@ def main():
         shutil.copyfileobj(f_in, f_out)
 
     print(f"OK {DB_PATH} (+ {gz_path} {os.path.getsize(gz_path)/1e6:.2f} MB for Vercel)")
-    print(f"   WBS summary nodes:       {wbs_inserted:,}")
-    print(f"   Schedule 'Act' tasks:    {act_inserted:,}")
+    print(f"   WBS summary nodes:       {wbs_inserted:,} (IFC m3: {tot_ifc_m3:,.1f} | XER m3: {tot_xer_m3:,.1f})")
+    print(f"   Schedule 'Act' tasks:    {act_inserted:,} (XER Cost: ${tot_cost:,.2f} USD)")
+    print(f"   Full XER WBS / Tasks:    {len(xer_wbs_rows):,} / {len(xer_task_rows):,}")
     print(f"   P6 Relationships:        {len(rel_rows):,}")
     print(f"   P6 Resource assignments: {len(rsrc_rows):,}")
     print(f"   Distinct BIM elements:   {n_guids:,}")

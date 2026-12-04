@@ -9,19 +9,59 @@
   --p6-bg: #e4e7ec;
   --p6-panel: #f3f5f8;
   --p6-white: #ffffff;
+  --p6-hdr-bg: linear-gradient(180deg, #f5f7fa, #e1e6ee);
+  --p6-hdr-flat: #e9ecf1;
+  --p6-toolbar-bg: linear-gradient(180deg, #f9fafb, #e5e9f0);
   --p6-line: #bfc6d2;
+  --p6-line-soft: #e2e6ed;
   --p6-line-dark: #8e98a8;
   --p6-ink: #111827;
   --p6-muted: #4b5563;
+  --p6-hover: #eef4ff;
+  --p6-input-bg: #ffffff;
+  --p6-ro-bg: #e9edf3;
+  --p6-fieldset-bg: #eef1f6;
+  --p6-btn-bg: linear-gradient(180deg, #ffffff, #e6eaf0);
+  --p6-btn-hover: #dce4f2;
+  --p6-tabs-bg: #dce1e8;
+  --p6-tab-bg: #e7ebf0;
+  --p6-split-bg: #d2d7e0;
   --p6-blue-sel: #0066cc;
   --p6-blue-band: #0018e8;
-  --p6-grey-band: #a3aab5;
+  --p6-grey-band: #9aa2ae;
   --p6-green-bar: #16a34a;
   --p6-red-bar: #dc2626;
   --p6-actual-bar: #2563eb;
   --p6-row-h: 23px;
+  --p6-grid-cols: 200px 145px 240px 62px 84px 84px 68px 84px 84px 68px 74px 76px 56px 62px;
+  --p6-table-w: 1387px;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  --p6-bg: #0b1018;
+  --p6-panel: #111827;
+  --p6-white: #0f172a;
+  --p6-hdr-bg: linear-gradient(180deg, #1e293b, #141c2c);
+  --p6-hdr-flat: #162032;
+  --p6-toolbar-bg: linear-gradient(180deg, #161f2e, #0f172a);
+  --p6-line: #293548;
+  --p6-line-soft: #1e293b;
+  --p6-line-dark: #334155;
+  --p6-ink: #e2e8f0;
+  --p6-muted: #94a3b8;
+  --p6-hover: #1e293b;
+  --p6-input-bg: #0b1220;
+  --p6-ro-bg: #172033;
+  --p6-fieldset-bg: #161f2f;
+  --p6-btn-bg: linear-gradient(180deg, #1e293b, #162032);
+  --p6-btn-hover: #273449;
+  --p6-tabs-bg: #0d1422;
+  --p6-tab-bg: #172033;
+  --p6-split-bg: #1e293b;
+  --p6-blue-sel: #1d4ed8;
+  --p6-blue-band: #1e3a8a;
+  --p6-grey-band: #334155;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -50,9 +90,9 @@ html, body {
 .p6-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  background: linear-gradient(180deg, #f9fafb, #e5e9f0);
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--p6-toolbar-bg);
   border-bottom: 1px solid var(--p6-line-dark);
   flex-wrap: wrap;
 }
@@ -61,33 +101,33 @@ html, body {
   border: 1px solid var(--p6-line-dark);
   border-radius: 3px;
   overflow: hidden;
-  background: #dce1e9;
+  background: var(--p6-tabs-bg);
 }
 .p6-subtab {
   border: 0;
   background: transparent;
-  padding: 4px 12px;
-  font: 600 12px var(--sans);
-  color: #374151;
+  padding: 4px 10px;
+  font: 600 11.5px var(--sans);
+  color: var(--p6-muted);
   cursor: pointer;
 }
 .p6-subtab.active {
-  background: #ffffff;
-  color: #000000;
-  box-shadow: inset 0 2px 0 #0066cc;
+  background: var(--p6-white);
+  color: var(--p6-ink);
+  box-shadow: inset 0 2px 0 #2563eb;
 }
 .p6-toolbar label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
-  color: #1f2937;
+  font-size: 11px;
+  color: var(--p6-ink);
   font-weight: 600;
 }
 .p6-toolbar select, .p6-toolbar input[type=text], .p6-toolbar input[type=date] {
-  background: #ffffff;
+  background: var(--p6-input-bg);
   border: 1px solid var(--p6-line-dark);
-  border-radius: 2px;
+  border-radius: 3px;
   padding: 2px 6px;
   font: 11.5px var(--sans);
   color: var(--p6-ink);
@@ -98,26 +138,85 @@ html, body {
   align-items: center;
   gap: 4px;
   height: 24px;
-  padding: 0 9px;
-  background: linear-gradient(180deg, #ffffff, #e6eaf0);
+  padding: 0 8px;
+  background: var(--p6-btn-bg);
   border: 1px solid var(--p6-line-dark);
   border-radius: 3px;
-  font: 600 11.5px var(--sans);
-  color: #1f2937;
+  font: 600 11px var(--sans);
+  color: var(--p6-ink);
   cursor: pointer;
   white-space: nowrap;
 }
-.p6-btn:hover { background: #dce4f2; border-color: #5b7bb2; }
+.p6-btn:hover { background: var(--p6-btn-hover); border-color: #3b82f6; }
 .p6-btn.primary {
   background: linear-gradient(180deg, #2563eb, #1d4ed8);
   color: #ffffff;
   border-color: #1e40af;
 }
 .p6-btn.primary:hover { background: #1e40af; }
+.p6-btn.excel {
+  background: linear-gradient(180deg, #16a34a, #15803d);
+  color: #ffffff;
+  border-color: #166534;
+}
+.p6-btn.excel:hover { background: #15803d; }
 .p6-btn.active-toggle {
   background: #dbeafe;
   border-color: #2563eb;
   color: #1e40af;
+}
+:root[data-theme="dark"] .p6-btn.active-toggle {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #dbeafe;
+}
+
+/* Full XER Pager Banner */
+#fullXerBar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  background: #eff6ff;
+  border-bottom: 1px solid #93c5fd;
+  font-size: 11px;
+  color: #1e3a8a;
+}
+:root[data-theme="dark"] #fullXerBar {
+  background: #172554;
+  border-bottom-color: #1d4ed8;
+  color: #bfdbfe;
+}
+#fullXerBar {
+  display: flex;
+  flex-wrap: wrap;
+}
+#fullXerBar select {
+  height: 22px;
+  font-size: 11px;
+  background: var(--p6-input-bg);
+  color: var(--p6-ink);
+  border: 1px solid var(--p6-line-dark);
+  border-radius: 3px;
+  padding: 0 5px;
+}
+.proj-prog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+.proj-prog-pill .pp-badge {
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(37, 99, 235, 0.35);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+:root[data-theme="dark"] .proj-prog-pill .pp-badge {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: rgba(96, 165, 250, 0.45);
 }
 
 /* Workspace Split: Left P6 (Upper Table/Gantt + Lower Details) vs Right Dynamic 3D Viewer Dock */
@@ -146,16 +245,17 @@ html, body {
   overflow: hidden;
 }
 #p6-table-pane {
-  width: 58%;
-  min-width: 340px;
+  width: 60%;
+  min-width: 320px;
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--p6-line-dark);
   overflow: hidden;
+  background: var(--p6-white);
 }
 #p6-v-split {
   width: 5px;
-  background: #d2d7e0;
+  background: var(--p6-split-bg);
   border-right: 1px solid var(--p6-line-dark);
   cursor: col-resize;
   flex: none;
@@ -164,59 +264,95 @@ html, body {
 
 #p6-gantt-pane {
   flex: 1;
-  min-width: 240px;
+  min-width: 220px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--p6-white);
 }
 
-/* Synchronized 44px Headers for Table and Gantt */
-.p6-hdr-box {
-  height: 44px;
-  background: #e9ecf1;
-  border-bottom: 1px solid var(--p6-line-dark);
-  flex: none;
-  overflow: hidden;
-}
-#p6-table-hdr {
-  display: grid;
-  grid-template-columns: 210px 145px minmax(230px, 1fr) 54px 78px 78px 64px 78px 78px 58px 66px 50px 54px;
-  height: 44px;
-  align-items: center;
-  font-weight: 700;
-  font-size: 11px;
-  color: #1f2937;
-  width: max-content;
-  min-width: 100%;
-}
-#p6-table-hdr > div {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-right: 1px solid var(--p6-line);
-  line-height: 1.15;
-  background: linear-gradient(180deg, #f5f7fa, #e1e6ee);
-}
-.num-col { justify-content: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
-
-/* Table Body Scroll Container */
+/* UNIFIED TABLE SCROLL CONTAINER: Sticky 44px Header + Rows share exact pixel grid tracks! */
 #p6-table-body-wrap {
   flex: 1;
   overflow: auto;
   position: relative;
+  background: var(--p6-white);
 }
+#p6-table-hdr {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: var(--p6-grid-cols);
+  width: var(--p6-table-w);
+  height: 44px;
+  align-items: stretch;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--p6-ink);
+  border-bottom: 1px solid var(--p6-line-dark);
+  background: var(--p6-hdr-flat);
+}
+.p6-th {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 2px 6px;
+  border-right: 1px solid var(--p6-line);
+  line-height: 1.15;
+  background: var(--p6-hdr-bg);
+  cursor: pointer;
+  overflow: hidden;
+}
+.p6-th:hover { filter: brightness(0.96); }
+.p6-th.num-col { justify-content: flex-end; text-align: right; }
+.p6-th .th-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.p6-th .sort-ind {
+  font-size: 9px;
+  color: #2563eb;
+  flex: none;
+}
+:root[data-theme="dark"] .p6-th .sort-ind { color: #60a5fa; }
+.col-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 8;
+}
+.col-resizer:hover, .col-resizer.resizing {
+  background: rgba(37, 99, 235, 0.45);
+}
+
 #p6-table-rows {
-  width: max-content;
-  min-width: 100%;
+  position: relative;
+  width: var(--p6-table-w);
+  min-height: 100%;
+}
+#p6-table-slice {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--p6-table-w);
+  will-change: transform;
 }
 .p6-row {
   display: grid;
-  grid-template-columns: 210px 145px minmax(230px, 1fr) 54px 78px 78px 64px 78px 78px 58px 66px 50px 54px;
+  grid-template-columns: var(--p6-grid-cols);
+  width: var(--p6-table-w);
   height: var(--p6-row-h);
   align-items: center;
-  border-bottom: 1px solid #e2e6ed;
+  border-bottom: 1px solid var(--p6-line-soft);
   font-size: 11.5px;
   cursor: pointer;
   white-space: nowrap;
@@ -226,33 +362,49 @@ html, body {
   display: flex;
   align-items: center;
   padding: 0 6px;
-  border-right: 1px solid #e5e8ef;
+  border-right: 1px solid var(--p6-line-soft);
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.num-col { justify-content: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
 
-/* Primavera P6 Colored Hierarchy Gutter Bars & WBS Summary Bands */
-.p6-row.wbs-band-top {
-  background: var(--p6-blue-band);
-  color: #ffffff;
-  font-weight: 700;
+/* Primavera P6 Multi-Level WBS Hierarchy Summary Bands (Depth 0..7) */
+.p6-row.wbs-band-top, .p6-row.wbs-lvl-0 { background: #0b2a7a; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-1 { background: #1d4ed8; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-2 { background: #0f766e; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-3 { background: #0369a1; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-4 { background: #4d7c0f; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-5 { background: #6b7280; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-6 { background: #78716c; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-lvl-7, .p6-row.wbs-band-sub { background: #64748b; color: #ffffff; font-weight: 700; }
+.p6-row.wbs-summary > div { border-right-color: rgba(255,255,255,0.22); }
+:root[data-theme="dark"] .p6-row.wbs-lvl-0 { background: #1e3a8a; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-1 { background: #1d4ed8; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-2 { background: #115e59; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-3 { background: #075985; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-4 { background: #3f6212; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-5 { background: #475569; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-6 { background: #334155; }
+:root[data-theme="dark"] .p6-row.wbs-lvl-7 { background: #3b4658; }
+
+.p6-row.act-row:hover { background: var(--p6-hover); }
+.p6-row.multi-sel {
+  background: rgba(59, 130, 246, 0.22) !important;
 }
-.p6-row.wbs-band-top > div { border-right-color: rgba(255,255,255,0.25); }
-
-.p6-row.wbs-band-sub {
-  background: var(--p6-grey-band);
-  color: #ffffff;
-  font-weight: 700;
+:root[data-theme="dark"] .p6-row.multi-sel {
+  background: rgba(59, 130, 246, 0.34) !important;
 }
-.p6-row.wbs-band-sub > div { border-right-color: rgba(255,255,255,0.3); }
-
-.p6-row.act-row:hover { background: #eef4ff; }
 .p6-row.selected {
   background: var(--p6-blue-sel) !important;
   color: #ffffff !important;
   font-weight: 600;
 }
 .p6-row.selected > div { border-right-color: rgba(255,255,255,0.25); }
+.p6-row > div.active-cell {
+  outline: 2px solid #f59e0b;
+  outline-offset: -2px;
+  z-index: 2;
+}
 
 /* P6 Left Color Stripes inside WBS Cell */
 .p6-gutter {
@@ -280,6 +432,7 @@ html, body {
 }
 .p6-icon-act.crit { background: #ef4444; border-color: #991b1b; }
 .p6-icon-act.done { background: #2563eb; border-color: #1e40af; }
+.p6-icon-act.xeronly { background: #94a3b8; border-color: #475569; }
 .p6-caret {
   width: 13px;
   height: 13px;
@@ -297,16 +450,18 @@ html, body {
 /* Gantt Scroll & Virtual Viewport Canvas */
 #p6-gantt-hdr-wrap {
   height: 44px;
-  background: #e9ecf1;
+  background: var(--p6-hdr-flat);
   border-bottom: 1px solid var(--p6-line-dark);
   overflow: hidden;
   position: relative;
   cursor: ew-resize;
+  flex: none;
 }
 #p6-gantt-body-wrap {
   flex: 1;
   overflow: auto;
   position: relative;
+  background: var(--p6-white);
 }
 #p6-gantt-spacer {
   position: relative;
@@ -328,37 +483,38 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: #dce2ec;
+  background: var(--p6-tabs-bg);
   border: 1px solid var(--p6-line-dark);
   border-radius: 4px;
   padding: 2px 5px;
 }
 .p6-zoom-group .p6-btn {
   height: 20px;
-  padding: 0 6px;
-  font-size: 11px;
+  padding: 0 5px;
+  font-size: 10.5px;
 }
 .p6-zoom-group select {
   height: 20px;
-  font-size: 11px;
+  font-size: 10.5px;
   padding: 0 4px;
 }
 #ganttZoomSlider {
-  width: 72px;
+  width: 64px;
   height: 14px;
   accent-color: #2563eb;
   cursor: pointer;
 }
 #ganttZoomPct {
   font: 600 10.5px var(--mono);
-  color: #1e3a8a;
-  min-width: 42px;
+  color: #2563eb;
+  min-width: 38px;
   text-align: center;
 }
+:root[data-theme="dark"] #ganttZoomPct { color: #60a5fa; }
 #p6-gantt-tip {
   position: fixed;
   pointer-events: none;
-  background: rgba(15, 23, 42, 0.94);
+  background: rgba(15, 23, 42, 0.95);
   color: #f8fafc;
   padding: 6px 9px;
   border-radius: 5px;
@@ -368,13 +524,13 @@ html, body {
   border: 1px solid #334155;
   display: none;
   z-index: 9998;
-  max-width: 320px;
+  max-width: 340px;
 }
 
 /* Horizontal Splitter between Upper Table/Gantt and Lower P6 Activity Details */
 #p6-h-split {
   height: 5px;
-  background: #d2d7e0;
+  background: var(--p6-split-bg);
   border-bottom: 1px solid var(--p6-line-dark);
   cursor: row-resize;
   flex: none;
@@ -383,7 +539,7 @@ html, body {
 
 /* Lower Pane: Primavera P6 Activity Details */
 #p6-details-pane {
-  height: 270px;
+  height: 276px;
   min-height: 150px;
   background: var(--p6-panel);
   display: flex;
@@ -395,22 +551,22 @@ html, body {
   align-items: center;
   gap: 2px;
   padding: 4px 8px 0;
-  background: #dce1e8;
+  background: var(--p6-tabs-bg);
   border-bottom: 1px solid var(--p6-line-dark);
 }
 .p6-det-tab {
   padding: 4px 12px;
-  background: #e7ebf0;
+  background: var(--p6-tab-bg);
   border: 1px solid var(--p6-line-dark);
   border-bottom: 0;
   border-radius: 3px 3px 0 0;
   font: 600 11.5px var(--sans);
-  color: #374151;
+  color: var(--p6-muted);
   cursor: pointer;
 }
 .p6-det-tab.active {
   background: var(--p6-panel);
-  color: #000;
+  color: var(--p6-ink);
   position: relative;
   top: 1px;
   padding-bottom: 5px;
@@ -438,16 +594,17 @@ html, body {
   line-height: 1;
   padding: 0;
   border: 1px solid var(--p6-line-dark);
-  background: #fff;
+  background: var(--p6-input-bg);
+  color: var(--p6-ink);
   cursor: pointer;
 }
 .p6-ro-field {
-  background: #ffffff;
+  background: var(--p6-input-bg);
   border: 1px solid var(--p6-line-dark);
   padding: 2px 7px;
   height: 22px;
   font: 11.5px var(--sans);
-  color: #111827;
+  color: var(--p6-ink);
 }
 
 /* Details Tab Content Area */
@@ -459,51 +616,62 @@ html, body {
 }
 .p6-det-body.active { display: block; }
 
-/* P6 Fieldsets (Duration, Status, Constraints, Labor Units, General) */
+/* P6 Fieldsets (Duration, Status, Constraints, Quantity/Cost, Labor Units, General) */
 .p6-status-grid {
   display: grid;
-  grid-template-columns: 205px 1fr 235px;
-  gap: 10px;
+  grid-template-columns: 190px 1fr 225px 205px;
+  gap: 8px;
   align-items: start;
 }
 .p6-fieldset {
   border: 1px solid var(--p6-line-dark);
-  background: #eef1f6;
-  padding: 7px 10px 9px;
-  border-radius: 2px;
+  background: var(--p6-fieldset-bg);
+  padding: 6px 9px 8px;
+  border-radius: 3px;
+  margin: 0;
 }
 .p6-fieldset legend {
   font-weight: 700;
   font-size: 11px;
-  color: #1f2937;
+  color: var(--p6-ink);
   padding: 0 4px;
 }
 .p6-f-row {
   display: grid;
-  grid-template-columns: 82px 1fr;
+  grid-template-columns: 78px 1fr;
   align-items: center;
   gap: 6px;
-  margin-bottom: 5px;
-  font-size: 11.5px;
+  margin-bottom: 4px;
+  font-size: 11px;
 }
 .p6-f-row:last-child { margin-bottom: 0; }
 .p6-f-row input[type=number], .p6-f-row input[type=text], .p6-f-row input[type=date], .p6-f-row select {
   width: 100%;
   height: 22px;
-  background: #ffffff;
+  background: var(--p6-input-bg);
+  color: var(--p6-ink);
   border: 1px solid var(--p6-line-dark);
   padding: 1px 6px;
   font: 11.5px var(--sans);
 }
 .p6-f-row input[readonly] {
-  background: #e9edf3;
-  color: #374151;
+  background: var(--p6-ro-bg);
+  color: var(--p6-muted);
 }
 .p6-status-mid-grid {
   display: grid;
-  grid-template-columns: 95px 140px 85px 1fr;
+  grid-template-columns: 88px 132px 76px 1fr;
   align-items: center;
-  gap: 5px 8px;
+  gap: 5px 7px;
+  font-size: 11px;
+}
+.p6-status-mid-grid input, .p6-status-mid-grid select {
+  height: 22px;
+  background: var(--p6-input-bg);
+  color: var(--p6-ink);
+  border: 1px solid var(--p6-line-dark);
+  padding: 1px 5px;
+  font: 11.5px var(--sans);
 }
 
 /* General Tab Grid */
@@ -511,7 +679,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px 14px;
-  background: #eef1f6;
+  background: var(--p6-fieldset-bg);
   border: 1px solid var(--p6-line-dark);
   padding: 10px 12px;
 }
@@ -521,10 +689,11 @@ html, body {
   gap: 3px;
   font-size: 11.5px;
 }
-.p6-gen-field label { font-weight: 600; color: #374151; }
+.p6-gen-field label { font-weight: 600; color: var(--p6-muted); }
 .p6-gen-field select, .p6-gen-field input {
   height: 23px;
-  background: #ffffff;
+  background: var(--p6-input-bg);
+  color: var(--p6-ink);
   border: 1px solid var(--p6-line-dark);
   padding: 2px 6px;
   font: 11.5px var(--sans);
@@ -533,8 +702,8 @@ html, body {
 /* P6 Tables inside Resources, Relationships, and BIM Elements Tabs */
 .p6-subtable-wrap {
   border: 1px solid var(--p6-line-dark);
-  background: #ffffff;
-  height: 132px;
+  background: var(--p6-white);
+  height: 136px;
   overflow: auto;
 }
 table.p6-subtable {
@@ -546,21 +715,26 @@ table.p6-subtable {
 table.p6-subtable th {
   position: sticky;
   top: 0;
-  background: linear-gradient(180deg, #f5f7fa, #e1e6ee);
+  background: var(--p6-hdr-bg);
   border-bottom: 1px solid var(--p6-line-dark);
   border-right: 1px solid var(--p6-line);
   padding: 3px 6px;
   text-align: left;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--p6-ink);
   z-index: 1;
 }
 table.p6-subtable td {
   padding: 2px 6px;
-  border-bottom: 1px solid #e5e8ef;
-  border-right: 1px solid #e5e8ef;
+  border-bottom: 1px solid var(--p6-line-soft);
+  border-right: 1px solid var(--p6-line-soft);
 }
-table.p6-subtable tr:hover { background: #eef4ff; }
+table.p6-subtable td input {
+  background: var(--p6-input-bg);
+  color: var(--p6-ink);
+  border: 1px solid var(--p6-line);
+}
+table.p6-subtable tr:hover { background: var(--p6-hover); }
 table.p6-subtable tr.sel { background: var(--p6-blue-sel); color: #fff; }
 .p6-rel-split {
   display: grid;
@@ -577,7 +751,7 @@ table.p6-subtable tr.sel { background: var(--p6-blue-sel); color: #fff; }
 /* Right Side-by-Side 3D Viewer Dock */
 #p6-3d-resizer {
   width: 6px;
-  background: #cbd5e1;
+  background: var(--p6-split-bg);
   border-left: 1px solid var(--p6-line-dark);
   border-right: 1px solid var(--p6-line-dark);
   cursor: col-resize;
@@ -615,22 +789,22 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 /* Bottom P6 Status Bar */
 #p6-statusbar {
   height: 22px;
-  background: #dce1e8;
+  background: var(--p6-tabs-bg);
   border-top: 1px solid var(--p6-line-dark);
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 0 10px;
   font-size: 11px;
-  color: #1f2937;
+  color: var(--p6-ink);
   flex: none;
 }
 #p6-statusbar span {
   border-right: 1px solid var(--p6-line-dark);
-  padding-right: 14px;
+  padding-right: 12px;
 }
 
-/* Toast & Modal */
+/* Toast & Modals */
 #p6-toast {
   position: fixed;
   bottom: 32px;
@@ -647,22 +821,56 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 .p6-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.58);
   display: none;
   align-items: center;
   justify-content: center;
   z-index: 10000;
 }
 .p6-modal {
-  background: #ffffff;
+  background: var(--p6-panel);
+  color: var(--p6-ink);
   border: 1px solid var(--p6-line-dark);
   border-radius: 6px;
-  width: 480px;
-  max-width: 94vw;
+  width: 540px;
+  max-width: 95vw;
   padding: 14px 16px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
 }
 .p6-modal h3 { margin: 0 0 10px; font-size: 14px; }
+.col-chooser-grid {
+  display: grid;
+  grid-template-columns: 1fr 90px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.col-list-box {
+  height: 280px;
+  overflow: auto;
+  border: 1px solid var(--p6-line-dark);
+  background: var(--p6-white);
+  border-radius: 4px;
+  padding: 4px;
+}
+.col-list-item {
+  padding: 4px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  margin-bottom: 2px;
+}
+.col-list-item:hover { background: var(--p6-hover); }
+.col-list-item.sel { background: #2563eb; color: #fff; font-weight: 600; }
+.col-list-item small { opacity: 0.72; font-family: var(--mono); font-size: 10px; }
+.col-mid-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.col-mid-btns button { justify-content: center; }
 </style>
 </head>
 <body>
@@ -677,15 +885,32 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       <button class="p6-subtab" id="subTabWbs" onclick="setP6ViewMode('wbs')">WBS</button>
     </div>
 
+    <label>Scope:
+      <select id="p6ScopeSel" onchange="onScopeChange(this.value)" title="Switch between Structural BIM Scope (1,764) and Full Primavera P6 XER Schedule (32,373)">
+        <option value="bim" selected>Structural BIM (1,764)</option>
+        <option value="full_xer" id="optFullXer">Full P6 XER (32,373)</option>
+      </select>
+    </label>
+
+    <label>Schedule:
+      <select id="p6SlotSel" onchange="onScheduleSlotChange(this.value)" title="Switch between Baseline R.03 and up to 3 stored Updated P6 XER Schedules">
+        <option value="active" selected>Live Active Schedule</option>
+        <option value="baseline">Baseline R.03 (Original)</option>
+        <option value="1">Updated Schedule 1</option>
+        <option value="2">Updated Schedule 2</option>
+        <option value="3">Updated Schedule 3</option>
+      </select>
+    </label>
+
     <label>Layout:
-      <select id="layoutSel" onchange="renderAll()">
-        <option value="Weekly_Updates">Weekly_Updates (P6 Standard)</option>
+      <select id="layoutSel" onchange="onFilterChange()">
+        <option value="Weekly_Updates">Weekly_Updates (P6 XER Order)</option>
         <option value="Critical_Path">Critical Path Focus</option>
       </select>
     </label>
 
-    <label>Block:
-      <select id="fBlock" onchange="renderAll()">
+    <label id="lblBlock">Block:
+      <select id="fBlock" onchange="onFilterChange()">
         <option value="ALL">All Blocks (OR7 + A/B/C)</option>
         <option value="RMA">OR7 / RMA Foundation &amp; Podium</option>
         <option value="BA">Block A — Bank Head Quarters</option>
@@ -694,15 +919,15 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       </select>
     </label>
 
-    <label>Floor:
-      <select id="fFloor" onchange="renderAll()">
+    <label id="lblFloor">Floor:
+      <select id="fFloor" onchange="onFilterChange()">
         <option value="ALL">All Floors (FL ➔ URF)</option>
       </select>
     </label>
 
     <label>Filter:
-      <select id="fStatus" onchange="renderAll()">
-        <option value="ALL">AllActivities (1,764)</option>
+      <select id="fStatus" onchange="onFilterChange()">
+        <option value="ALL">All Activities</option>
         <option value="ACTIVE">In Progress / Started</option>
         <option value="DONE">Completed (100%)</option>
         <option value="OPEN">Not Started (0%)</option>
@@ -710,36 +935,61 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       </select>
     </label>
 
-    <input type="text" id="fSearch" placeholder="Search Activity ID, Name, WBS…" oninput="renderAll()" style="width:185px">
+    <input type="text" id="fSearch" placeholder="Search Activity ID, Name, WBS…" oninput="onSearchInput()" style="width:170px">
 
-    <button class="p6-btn" onclick="expandCollapseAll(true)" title="Expand all WBS groups">⊞ Expand All</button>
-    <button class="p6-btn" onclick="expandCollapseAll(false)" title="Collapse all WBS groups">⊟ Collapse</button>
+    <button class="p6-btn" onclick="openColumnsModal()" title="Primavera P6 Column Chooser — Add, Hide, Reorder & Resize Columns">⚙ Columns</button>
+    <button class="p6-btn" id="btnClearSort" onclick="clearTableSort()" style="display:none" title="Restore authentic P6 XER WBS sequence">↺ XER Order</button>
+    <button class="p6-btn" onclick="expandCollapseAll(true)" title="Expand all WBS groups">⊞</button>
+    <button class="p6-btn" onclick="expandCollapseAll(false)" title="Collapse all WBS groups">⊟</button>
 
     <!-- PRIMAVERA P6 GANTT ZOOMING & TIMESCALE CONTROLS -->
-    <div class="p6-zoom-group" title="Gantt Zoom Controls (Tip: Ctrl+Wheel on Gantt or drag timescale header)">
-      <span style="font-size:11px;font-weight:700;color:#1f2937">Gantt:</span>
+    <div class="p6-zoom-group" title="Gantt Zoom Controls (Ctrl+Wheel on Gantt or drag timescale header)">
+      <span style="font-size:10.5px;font-weight:700">Gantt:</span>
       <button class="p6-btn" onclick="zoomGanttBy(0.74)" title="Zoom Out (−)">🔍−</button>
       <select id="ganttScaleSel" onchange="setGanttPreset(this.value)" title="Timescale Preset">
-        <option value="0.42">Year / Quarter</option>
-        <option value="1.45" selected>Year / Month</option>
-        <option value="5.5">Month / Week</option>
-        <option value="18">Week / Day</option>
-        <option value="34">Day (Detailed)</option>
+        <option value="0.42">Year / Qtr</option>
+        <option value="1.45" selected>Year / Mon</option>
+        <option value="5.5">Mon / Wk</option>
+        <option value="18">Wk / Day</option>
+        <option value="34">Day</option>
       </select>
       <input type="range" id="ganttZoomSlider" min="0" max="100" step="1" value="35" oninput="onGanttSliderInput(this.value)" title="Continuous Gantt Zoom">
       <button class="p6-btn" onclick="zoomGanttBy(1.35)" title="Zoom In (+)">🔍+</button>
       <span id="ganttZoomPct">100%</span>
-      <button class="p6-btn" onclick="zoomGanttFitAll()" title="Fit entire schedule in Gantt viewport">⤢ Fit All</button>
-      <button class="p6-btn" onclick="zoomGanttSelected()" title="Zoom & center on selected Activity / WBS">🎯 Fit Sel</button>
-      <button class="p6-btn" onclick="scrollToDataDate()" title="Scroll to Data Date line">📅 Data Date</button>
+      <button class="p6-btn" onclick="zoomGanttFitAll()" title="Fit entire schedule in Gantt viewport">⤢ Fit</button>
+      <button class="p6-btn" onclick="zoomGanttSelected()" title="Zoom & center on selected Activity">🎯 Sel</button>
+      <button class="p6-btn" onclick="scrollToDataDate()" title="Scroll to Data Date line">📅 DD</button>
     </div>
 
     <label style="margin-left:auto">Data Date:
       <input type="date" id="p6DataDate" onchange="saveDataDate(this.value)">
     </label>
 
-    <button class="p6-btn" onclick="openXerModal()" title="Import updated schedule data from a Primavera P6 .xer file">📥 Import XER</button>
-    <button class="p6-btn active-toggle" id="btnToggle3dDock" onclick="toggle3dDock()" title="Open/Close Dynamic Side-by-Side 3D BIM Viewer">🧊 Side-by-Side 3D Viewer</button>
+    <button class="p6-btn" onclick="copySelectedRowsToExcel()" title="Copy selected activity row(s) to clipboard for Excel (Shortcut: Ctrl+C · Shift+Click/↑↓ to select range)">📋 Copy</button>
+    <button class="p6-btn excel" onclick="openExcelModal()" title="Export or Import Activity Progress (.xlsx) including Actual Qty">📊 Excel</button>
+    <button class="p6-btn" onclick="openXerModal()" title="Import updated schedule data from a Primavera P6 .xer file">📥 XER</button>
+    <button class="p6-btn active-toggle" id="btnToggle3dDock" onclick="toggle3dDock()" title="Open/Close Dynamic Side-by-Side 3D BIM Viewer">🧊 3D Viewer</button>
+  </div>
+
+  <!-- FULL PROJECT PROGRESS & LIST MODE BAR (FULL VIRTUAL LIST vs PAGINATED 300/PAGE) -->
+  <div id="fullXerBar">
+    <span class="proj-prog-pill" id="projProgSummary">
+      <span>Loading Full Project Progress…</span>
+    </span>
+    <span id="fullXerSummary" style="font-family:var(--mono);opacity:.85"></span>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600">List Mode:
+        <select id="listModeSel" onchange="onListModeChange(this.value)" title="Switch between Full List (all activities with virtual scroll) and Paginated (300 rows/page). Progress % is always calculated for the full project.">
+          <option value="full" selected>Full List (All Activities)</option>
+          <option value="paged">Paginated (300 / page)</option>
+        </select>
+      </label>
+      <div id="pagerControls" style="display:none;gap:6px;align-items:center">
+        <button class="p6-btn" id="btnXerPrev" onclick="pageList(-1)">◂ Prev 300</button>
+        <span id="fullXerPageLbl" style="font-family:var(--mono);font-weight:700">Page 1</span>
+        <button class="p6-btn" id="btnXerNext" onclick="pageList(1)">Next 300 ▸</button>
+      </div>
+    </div>
   </div>
 
   <!-- MAIN WORKSPACE: LEFT P6 (TABLE + GANTT + DETAILS) | RIGHT 3D DOCK -->
@@ -747,26 +997,10 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     <div id="p6-left-work">
       <!-- UPPER PANE: LEFT ACTIVITY TABLE + RIGHT SYNCHRONIZED GANTT CHART -->
       <div id="p6-upper">
-        <!-- Activity Table -->
+        <!-- Activity Table (Unified Sticky Header + Body Scroll Container -> 100% Locked Sync!) -->
         <div id="p6-table-pane">
-          <div class="p6-hdr-box" id="p6-table-hdr-wrap">
-            <div id="p6-table-hdr">
-              <div>WBS</div>
-              <div>Activity ID</div>
-              <div>Activity Name</div>
-              <div class="num-col">Original<br>Duration</div>
-              <div>BL Project<br>Start</div>
-              <div>BL Project<br>Finish</div>
-              <div class="num-col">Schedule %<br>Complete</div>
-              <div>Actual Start</div>
-              <div>Actual Finish</div>
-              <div class="num-col">Remaining<br>Duration</div>
-              <div class="num-col">Performance<br>% Complete</div>
-              <div class="num-col">Total<br>Float</div>
-              <div class="num-col">3D IFC<br>Count</div>
-            </div>
-          </div>
           <div id="p6-table-body-wrap">
+            <div id="p6-table-hdr"></div>
             <div id="p6-table-rows"></div>
           </div>
         </div>
@@ -800,7 +1034,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
           <button class="p6-det-tab" data-tab="tabBim" onclick="switchDetailTab('tabBim', this)">BIM Elements (3D Link)</button>
         </div>
 
-        <!-- Activity Bar (Matches P6: Prev/Next arrows, Activity ID, Activity Name, Project ID, Action Buttons) -->
+        <!-- Activity Bar -->
         <div class="p6-det-actbar">
           <div class="nav-arrows">
             <button onclick="stepSelectedActivity(-1)" title="Previous Activity">▲</button>
@@ -808,16 +1042,15 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
           </div>
           <span style="font-weight:600">Activity</span>
           <input type="text" id="detActId" class="p6-ro-field" style="width:165px;font-weight:700" readonly>
-          <input type="text" id="detActName" class="p6-ro-field" style="width:310px" onchange="saveCurrentActivity()">
-          <button class="p6-btn primary" onclick="saveCurrentActivity()">💾 Save Live Update</button>
-          <button class="p6-btn" onclick="focusSelectedIn3d(true)">🎯 Isolate in 3D Viewer</button>
+          <input type="text" id="detActName" class="p6-ro-field" style="width:290px" onchange="saveCurrentActivity()">
+          <button class="p6-btn primary" id="btnSaveAct" onclick="saveCurrentActivity()">💾 Save Live Update</button>
+          <button class="p6-btn" onclick="focusSelectedIn3d(true)">🎯 Isolate in 3D</button>
           <button class="p6-btn" onclick="jumpToFullViewer()">🧊 Full 3D Viewer</button>
-          <button class="p6-btn" onclick="jumpTo4dTimeline()">🎬 Jump to 4D Timeline</button>
-          <span style="margin-left:auto;font-weight:600">Project</span>
-          <input type="text" class="p6-ro-field" value="PAFBN0327-R.03" style="width:125px" readonly>
+          <button class="p6-btn" onclick="jumpTo4dTimeline()">🎬 4D Timeline</button>
+          <span id="detScopeBadge" style="margin-left:auto;font-weight:600;color:var(--p6-muted)">Project: PAFBN0327-R.03</span>
         </div>
 
-        <!-- TAB 1: GENERAL (Matches Screenshot 4) -->
+        <!-- TAB 1: GENERAL -->
         <div class="p6-det-body" id="tabGeneral">
           <div class="p6-general-grid">
             <div class="p6-gen-field">
@@ -852,7 +1085,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
               <input type="text" id="genCalendar" onchange="saveCurrentActivity()">
             </div>
             <div class="p6-gen-field" style="grid-column: span 2">
-              <label>WBS</label>
+              <label>WBS Path</label>
               <input type="text" id="genWbs" readonly>
             </div>
             <div class="p6-gen-field">
@@ -866,10 +1099,10 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
           </div>
         </div>
 
-        <!-- TAB 2: STATUS (Matches Screenshot 1) -->
+        <!-- TAB 2: STATUS (With Planned/Actual/Remaining Quantity & Cost!) -->
         <div class="p6-det-body active" id="tabStatus">
           <div class="p6-status-grid">
-            <!-- Left: Duration + Float -->
+            <!-- Col 1: Duration + Float -->
             <div style="display:flex;flex-direction:column;gap:6px">
               <fieldset class="p6-fieldset">
                 <legend>Duration</legend>
@@ -884,7 +1117,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
               </fieldset>
             </div>
 
-            <!-- Middle: Status + Constraints -->
+            <!-- Col 2: Status + Constraints -->
             <div style="display:flex;flex-direction:column;gap:6px">
               <fieldset class="p6-fieldset">
                 <legend>Status</legend>
@@ -893,7 +1126,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
                   <input type="date" id="stActStart" onchange="saveCurrentActivity()">
                   <span>Physical %</span>
                   <div style="display:flex;gap:4px;align-items:center">
-                    <input type="number" id="stPhysPct" min="0" max="100" step="5" style="width:68px" onchange="onPhysPctInput(this.value)">
+                    <input type="number" id="stPhysPct" min="0" max="100" step="0.01" style="width:74px" onchange="onPhysPctInput(this.value)">
                     <span style="font-weight:700">%</span>
                   </div>
 
@@ -934,7 +1167,17 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
               </fieldset>
             </div>
 
-            <!-- Right: Labor Units -->
+            <!-- Col 3: Quantity & Cost (Concrete m3 / XER Qty & Cost) -->
+            <fieldset class="p6-fieldset">
+              <legend>▾ Quantity &amp; Cost (<span id="stQtyUnitLbl">m³</span>)</legend>
+              <div class="p6-f-row"><span>Planned Qty</span><input type="number" id="stPlanQty" step="0.1" readonly></div>
+              <div class="p6-f-row"><span><b>Actual Qty</b></span><input type="number" id="stActQty" step="0.5" min="0" onchange="onActualQtyInput(this.value)" style="border-color:#2563eb;font-weight:700"></div>
+              <div class="p6-f-row"><span>Rem Qty</span><input type="number" id="stRemQty" readonly></div>
+              <div class="p6-f-row"><span>Bud Cost</span><input type="text" id="stBudCost" readonly></div>
+              <div class="p6-f-row"><span>Act Cost</span><input type="text" id="stActCost" readonly></div>
+            </fieldset>
+
+            <!-- Col 4: Labor Units -->
             <fieldset class="p6-fieldset">
               <legend>▾ Labor Units</legend>
               <div class="p6-f-row"><span>Budgeted</span><input type="number" id="stLbrBud" step="1" onchange="saveCurrentActivity()"></div>
@@ -945,7 +1188,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
           </div>
         </div>
 
-        <!-- TAB 3: RESOURCES (Matches Screenshot 2) -->
+        <!-- TAB 3: RESOURCES -->
         <div class="p6-det-body" id="tabResources">
           <div class="p6-subtable-wrap">
             <table class="p6-subtable">
@@ -970,16 +1213,15 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
           <div class="p6-sub-actions">
             <button class="p6-btn" onclick="promptAddResource()">➕ Add Resource</button>
             <button class="p6-btn" onclick="removeSelectedResource()">✖ Remove</button>
-            <span style="color:var(--p6-muted);font-size:11px;margin-left:auto">Double-click or edit Actual / Budgeted Units inline to update live resource progress.</span>
+            <span style="color:var(--p6-muted);font-size:11px;margin-left:auto">Edit Actual / Budgeted Units inline to update live resource progress.</span>
           </div>
         </div>
 
-        <!-- TAB 4: RELATIONSHIPS (Matches Screenshot 3 — Predecessors & Successors Side-by-Side) -->
+        <!-- TAB 4: RELATIONSHIPS -->
         <div class="p6-det-body" id="tabRelationships">
           <div class="p6-rel-split">
-            <!-- Predecessors -->
             <div>
-              <div style="font-weight:700;margin-bottom:3px;color:#1f2937">Predecessors (<span id="predCount">0</span>)</div>
+              <div style="font-weight:700;margin-bottom:3px">Predecessors (<span id="predCount">0</span>)</div>
               <div class="p6-subtable-wrap" style="height:112px">
                 <table class="p6-subtable">
                   <thead>
@@ -1001,10 +1243,8 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
                 <button class="p6-btn primary" onclick="gotoSelectedRelationship('pred')">↪ GoTo</button>
               </div>
             </div>
-
-            <!-- Successors -->
             <div>
-              <div style="font-weight:700;margin-bottom:3px;color:#1f2937">Successors (<span id="succCount">0</span>)</div>
+              <div style="font-weight:700;margin-bottom:3px">Successors (<span id="succCount">0</span>)</div>
               <div class="p6-subtable-wrap" style="height:112px">
                 <table class="p6-subtable">
                   <thead>
@@ -1031,7 +1271,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
           </div>
         </div>
 
-        <!-- TAB 5: BIM ELEMENTS (12,493 3D IFC Link) -->
+        <!-- TAB 5: BIM ELEMENTS -->
         <div class="p6-det-body" id="tabBim">
           <div class="p6-subtable-wrap" style="height:125px">
             <table class="p6-subtable">
@@ -1052,7 +1292,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
             </table>
           </div>
           <div class="p6-sub-actions">
-            <span id="bimSummaryLabel" style="font-weight:600;color:#1e40af">0 linked BIM elements</span>
+            <span id="bimSummaryLabel" style="font-weight:600;color:#2563eb">0 linked BIM elements</span>
             <button class="p6-btn primary" style="margin-left:auto" onclick="focusSelectedIn3d(true)">🎯 Isolate &amp; Fly to Elements in 3D</button>
             <button class="p6-btn" onclick="focusSelectedIn3d(false)">🔍 Highlight in 3D</button>
           </div>
@@ -1082,12 +1322,83 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   <!-- PRIMAVERA P6 BOTTOM STATUS BAR -->
   <div id="p6-statusbar">
     <span>Portfolio: <b>All Projects</b></span>
-    <span>Access Mode: <b>Shared</b></span>
     <span>Data Date: <b id="sbDataDate">24-Nov-25</b></span>
-    <span>Baseline: <b>Current Project (PAFBN0327-R.03)</b></span>
+    <span>Order: <b id="sbOrderMode">P6 XER Sequence</b></span>
     <span>Activities Shown: <b id="sbActCount">1,764</b></span>
     <span>Linked 3D IFC Elements: <b id="sbIfcCount">12,493</b></span>
-    <span style="border:0;margin-left:auto">DB: <b>P6DATABASE (Django Live SQLite/Postgres)</b></span>
+    <span style="border:0;margin-left:auto">DB: <b>P6DATABASE (Live SQLite/Postgres)</b></span>
+  </div>
+</div>
+
+<!-- PRIMAVERA P6 COLUMN CHOOSER MODAL -->
+<div class="p6-modal-backdrop" id="colModalBackdrop">
+  <div class="p6-modal" style="width:620px">
+    <h3>⚙ Primavera P6 Columns — Customize Visible Columns &amp; Order</h3>
+    <p style="color:var(--p6-muted);font-size:11.5px;margin:0 0 8px">
+      Move columns between Available and Selected, reorder them with Up/Down, or drag column borders directly in the table header to resize widths.
+    </p>
+    <div class="col-chooser-grid">
+      <div>
+        <div style="font-weight:700;margin-bottom:4px;font-size:11.5px">Available Columns</div>
+        <div class="col-list-box" id="colAvailList"></div>
+      </div>
+      <div class="col-mid-btns">
+        <button class="p6-btn primary" onclick="colChooserMove('add')">Add ▸</button>
+        <button class="p6-btn" onclick="colChooserMove('remove')">◂ Hide</button>
+        <hr style="width:100%;border:0;border-top:1px solid var(--p6-line)">
+        <button class="p6-btn" onclick="colChooserReorder(-1)">▲ Up</button>
+        <button class="p6-btn" onclick="colChooserReorder(1)">▼ Down</button>
+        <hr style="width:100%;border:0;border-top:1px solid var(--p6-line)">
+        <button class="p6-btn" onclick="colChooserReset()">↺ Default</button>
+      </div>
+      <div>
+        <div style="font-weight:700;margin-bottom:4px;font-size:11.5px">Selected (Visible) Columns</div>
+        <div class="col-list-box" id="colSelList"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="p6-btn" onclick="closeColumnsModal()">Cancel</button>
+      <button class="p6-btn primary" onclick="applyColumnsModal()">✓ Apply Columns</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXCEL EXPORT & IMPORT MODAL -->
+<div class="p6-modal-backdrop" id="excelModalBackdrop">
+  <div class="p6-modal">
+    <h3>📊 Excel Progress Export &amp; Import (.xlsx)</h3>
+    <div style="border:1px solid var(--p6-line);border-radius:5px;padding:10px;margin-bottom:12px;background:var(--p6-fieldset-bg)">
+      <div style="font-weight:700;margin-bottom:6px">1. Export Activity Progress Template (.xlsx)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <label style="font-size:11.5px;display:flex;flex-direction:column;gap:3px">Cutoff / Data Date
+          <input type="date" id="xlExportDate" style="height:26px;background:var(--p6-input-bg);color:var(--p6-ink);border:1px solid var(--p6-line-dark);padding:2px 6px">
+        </label>
+        <label style="font-size:11.5px;display:flex;flex-direction:column;gap:3px">Activity Scope
+          <select id="xlExportScope" style="height:26px;background:var(--p6-input-bg);color:var(--p6-ink);border:1px solid var(--p6-line-dark);padding:2px 6px">
+            <option value="all">All Structural Activities (1,764)</option>
+            <option value="due">Due on or before Cutoff Date</option>
+            <option value="active">Active on Cutoff Date only</option>
+          </select>
+        </label>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin-bottom:8px">
+        <input type="checkbox" id="xlIncludeElements"> Include 3rd Sheet: Linked BIM Elements &amp; Volumes
+      </label>
+      <button class="p6-btn excel" onclick="downloadExcelProgress()" style="width:100%;justify-content:center;height:28px">⬇ Download Excel Workbook (.xlsx)</button>
+    </div>
+
+    <div style="border:1px solid var(--p6-line);border-radius:5px;padding:10px;margin-bottom:10px;background:var(--p6-fieldset-bg)">
+      <div style="font-weight:700;margin-bottom:6px">2. Import Updated Progress from Excel (.xlsx)</div>
+      <p style="font-size:11px;color:var(--p6-muted);margin:0 0 8px">
+        Reads <code>Actual Start</code>, <code>Actual Finish</code>, <code>Actual Qty</code>, <code>Physical % Complete</code>, <code>Remaining Duration</code>, and <code>Actual Cost</code> and syncs live to P6 Tracker, 4D Timeline &amp; 3D Viewer.
+      </p>
+      <input type="file" id="xlFileInput" accept=".xlsx" style="width:100%;margin-bottom:8px">
+      <button class="p6-btn primary" onclick="uploadExcelProgress()" style="width:100%;justify-content:center;height:28px">⬆ Upload &amp; Sync Excel Progress</button>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button class="p6-btn" onclick="closeExcelModal()">Close</button>
+    </div>
   </div>
 </div>
 
@@ -1095,9 +1406,21 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 <div class="p6-modal-backdrop" id="xerModalBackdrop">
   <div class="p6-modal">
     <h3>📥 Import Updated Primavera P6 Schedule (.xer)</h3>
-    <p style="color:#4b5563;font-size:12px;margin:0 0 10px">
-      Upload an updated Primavera P6 <code>.xer</code> file to refresh Actual Start/Finish dates, Physical % Complete, Remaining Durations, and Total/Free Float across matching structural activities.
+    <p style="color:var(--p6-muted);font-size:12px;margin:0 0 10px">
+      Upload an updated Primavera P6 <code>.xer</code> file. Automatically reads the XER <b>Data Date</b> (<code>last_recalc_date</code>), stores the update in your chosen schedule slot (up to 3 updated schedules), and syncs Actuals, Forecast Dates, Physical %, Actual Qty, Remaining Duration &amp; Float to Tracker, 4D Timeline &amp; 3D Viewer.
     </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <label style="font-size:11.5px;display:flex;flex-direction:column;gap:3px">Store in Schedule Slot
+        <select id="xerSlotSel" style="height:28px;background:var(--p6-input-bg);color:var(--p6-ink);border:1px solid var(--p6-line-dark);padding:2px 6px">
+          <option value="1">Updated Schedule 1</option>
+          <option value="2">Updated Schedule 2</option>
+          <option value="3">Updated Schedule 3</option>
+        </select>
+      </label>
+      <label style="font-size:11.5px;display:flex;flex-direction:column;gap:3px">Schedule Label (Optional)
+        <input type="text" id="xerLabelInput" placeholder="Auto from XER &amp; Data Date" style="height:28px;background:var(--p6-input-bg);color:var(--p6-ink);border:1px solid var(--p6-line-dark);padding:2px 6px">
+      </label>
+    </div>
     <input type="file" id="xerFileInput" accept=".xer" style="width:100%;margin-bottom:12px">
     <div style="display:flex;justify-content:flex-end;gap:8px">
       <button class="p6-btn" onclick="closeXerModal()">Cancel</button>
@@ -1117,16 +1440,102 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   const DAY = 86400000;
   const ROW_H = 23;
 
+  /* ---------- Master Column Catalog (P6 Standard + Qty/Cost/WBS Path) ---------- */
+  const MASTER_COLUMNS = [
+    {key:'wbs_code',          label:'WBS',                  width:205, type:'text',    align:'left',  def:true},
+    {key:'activity_id',       label:'Activity ID',          width:148, type:'text',    align:'left',  def:true},
+    {key:'activity_name',     label:'Activity Name',        width:245, type:'text',    align:'left',  def:true},
+    {key:'original_duration', label:'Original Duration',    width:62,  type:'number',  align:'right', def:true},
+    {key:'bl_start',          label:'BL Project Start',     width:84,  type:'date',    align:'left',  def:true},
+    {key:'bl_finish',         label:'BL Project Finish',    width:84,  type:'date',    align:'left',  def:true},
+    {key:'schedule_pct',      label:'Schedule % Complete',  width:68,  type:'percent', align:'right', def:true},
+    {key:'actual_start',      label:'Actual Start',         width:84,  type:'date',    align:'left',  def:true},
+    {key:'actual_finish',     label:'Actual Finish',        width:84,  type:'date',    align:'left',  def:true},
+    {key:'remaining_d',       label:'Remaining Duration',   width:68,  type:'number',  align:'right', def:true},
+    {key:'pct_physical',      label:'Performance % Complete',width:74, type:'percent', align:'right', def:true},
+    {key:'actual_qty',        label:'Actual Qty',           width:76,  type:'number',  align:'right', def:true},
+    {key:'total_float',       label:'Total Float',          width:56,  type:'number',  align:'right', def:true},
+    {key:'ifc_elements_count',label:'3D IFC Count',         width:62,  type:'number',  align:'right', def:true},
+    {key:'planned_qty',       label:'Planned Qty',          width:82,  type:'number',  align:'right', def:false},
+    {key:'remaining_qty',     label:'Remaining Qty',        width:84,  type:'number',  align:'right', def:false},
+    {key:'qty_unit',          label:'Qty Unit',             width:56,  type:'text',    align:'left',  def:false},
+    {key:'budgeted_cost',     label:'Budgeted Cost (USD)',  width:116, type:'number',  align:'right', def:false},
+    {key:'actual_cost',       label:'Actual Cost (USD)',    width:108, type:'number',  align:'right', def:false},
+    {key:'wbs_path',          label:'WBS Path',             width:250, type:'text',    align:'left',  def:false},
+    {key:'free_float',        label:'Free Float',           width:58,  type:'number',  align:'right', def:false},
+    {key:'stage_code',        label:'Stage',                width:64,  type:'text',    align:'left',  def:false},
+    {key:'calendar_name',     label:'Calendar',             width:140, type:'text',    align:'left',  def:false},
+    {key:'responsible_manager',label:'Responsible Manager', width:130, type:'text',    align:'left',  def:false}
+  ];
+  const COL_BY_KEY = Object.fromEntries(MASTER_COLUMNS.map(c => [c.key, c]));
+
+  let visibleColKeys = MASTER_COLUMNS.filter(c => c.def).map(c => c.key);
+  let colWidths = Object.fromEntries(MASTER_COLUMNS.map(c => [c.key, c.width]));
+  try {
+    const savedCols = JSON.parse(localStorage.getItem('hac_p6_cols_v2') || 'null');
+    if(savedCols && Array.isArray(savedCols.visible) && savedCols.visible.length){
+      const valid = savedCols.visible.filter(k => COL_BY_KEY[k]);
+      if(valid.length) visibleColKeys = valid;
+    }
+    if(savedCols && savedCols.widths){
+      Object.entries(savedCols.widths).forEach(([k, w]) => {
+        if(COL_BY_KEY[k] && Number(w) >= 40) colWidths[k] = Math.round(Number(w));
+      });
+    }
+  } catch(e){}
+
+  function persistColumnPrefs(){
+    try {
+      localStorage.setItem('hac_p6_cols_v2', JSON.stringify({visible: visibleColKeys, widths: colWidths}));
+    } catch(e){}
+  }
+
+  function applyColumnGridVars(){
+    const cols = visibleColKeys.map(k => (colWidths[k] || COL_BY_KEY[k].width) + 'px').join(' ');
+    const totalW = visibleColKeys.reduce((s, k) => s + (colWidths[k] || COL_BY_KEY[k].width), 0);
+    document.documentElement.style.setProperty('--p6-grid-cols', cols);
+    document.documentElement.style.setProperty('--p6-table-w', totalW + 'px');
+  }
+
+  let scopeMode = 'bim'; // 'bim' | 'full_xer'
+  let listMode = 'full'; // 'full' | 'paged' (default: Full List of all activities with virtual scroll)
   let viewMode = 'activities'; // 'activities' | 'wbs'
+  let selectedSlot = 'active';
+  let sortCol = null;
+  let sortDir = null; // null | 'asc' | 'desc'
+
   let WBS_NODES = [];
+  let WBS_TREE = [];
   let ACTIVITIES = [];
+  let SNAPSHOTS = [];
+  let FULL_XER_ROWS = [];
+  let FULL_WBS_TREE = [];
+  let FULL_WBS_ROLLUPS = {};
+  let FULL_PROJ_SUMMARY = null;
+  let FULL_XER_TOTAL = 0;
+  let FULL_XER_OFFSET = 0;
+  let BIM_PAGE_OFFSET = 0;
+  const FULL_XER_LIMIT = 300;
+  let lastVirtStart = -1;
+  let lastVirtEnd = -1;
+  let activeRowIdx = -1;
+  let activeColIdx = 0;
+  let anchorRowIdx = -1;
+  let selectedRowSet = new Set();
+
+  function fmtPct(v){
+    const n = Number(v || 0);
+    return (isFinite(n) ? n : 0).toFixed(2) + '%';
+  }
+
   let REL_BY_PRED = {};
   let REL_BY_SUCC = {};
   let RSRC_BY_ACT = {};
   let ACT_BY_ID = {};
+  let FULL_ACT_BY_ID = {};
   let WBS_BY_CODE = {};
 
-  let displayRows = []; // flattened visible rows in table & Gantt
+  let displayRows = [];
   let collapsedGroups = new Set();
   let selectedActId = null;
   let selectedWbsCode = null;
@@ -1134,7 +1543,6 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   let selectedPredRelId = null;
   let selectedSuccRelId = null;
 
-  // Gantt timescale bounds
   let gMinMs = Date.UTC(2025, 8, 1);
   let gMaxMs = Date.UTC(2028, 11, 31);
   let pxPerDay = 1.45;
@@ -1150,17 +1558,22 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     const yy = String(d.getUTCFullYear()).slice(-2);
     return `${dd}-${mmm}-${yy}`;
   }
-
-  function toMs(iso){
-    return iso ? Date.parse(iso + 'T00:00:00Z') : null;
+  function toMs(iso){ return iso ? Date.parse(iso + 'T00:00:00Z') : null; }
+  function fmtNum(v, dec=1){
+    if(v == null || v === '') return '';
+    const n = Number(v);
+    if(!isFinite(n)) return '';
+    return dec === 0 ? Math.round(n).toLocaleString() : n.toLocaleString(undefined, {maximumFractionDigits: dec});
   }
-
   function showToast(msg){
     const t = $('p6-toast');
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    showToast._t = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+  function isDarkTheme(){
+    return document.documentElement.dataset.theme === 'dark';
   }
 
   const BLOCK_NAMES = {
@@ -1171,17 +1584,52 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   };
 
   /* ---------- 1. Bootstrap Data from /api/p6/bootstrap ---------- */
+  function populateScheduleSlotDropdowns(snapshots, activeSlot){
+    SNAPSHOTS = snapshots || [];
+    const topSel = $('p6SlotSel');
+    if(topSel){
+      const curVal = selectedSlot || 'active';
+      topSel.innerHTML =
+        `<option value="active">Live Active (${activeSlot === 'baseline' ? 'Baseline R.03' : 'Slot ' + activeSlot})</option>` +
+        `<option value="baseline">Baseline R.03 (Original)</option>` +
+        SNAPSHOTS.map(s => `<option value="${s.slot}">${esc(s.name)}${s.populated ? ` · ${s.completed_count} done` : ''}</option>`).join('');
+      topSel.value = curVal;
+    }
+    const modSel = $('xerSlotSel');
+    if(modSel){
+      const prev = modSel.value || '1';
+      modSel.innerHTML = SNAPSHOTS.map(s =>
+        `<option value="${s.slot}">Slot ${s.slot}: ${esc(s.name)}</option>`
+      ).join('');
+      modSel.value = prev;
+    }
+  }
+
+  window.onScheduleSlotChange = async function(val){
+    selectedSlot = val || 'active';
+    await initTracker();
+    showToast(`Loaded schedule view: ${$('p6SlotSel').selectedOptions[0]?.textContent || selectedSlot}`);
+  };
+
   async function initTracker(){
     try{
-      const r = await fetch('/api/p6/bootstrap');
+      applyColumnGridVars();
+      renderTableHeader();
+      const r = await fetch(`/api/p6/bootstrap?slot=${encodeURIComponent(selectedSlot)}`);
       const data = await r.json();
-      WBS_NODES = data.wbs_nodes || [];
-      ACTIVITIES = data.activities || [];
+      WBS_NODES = (data.wbs_nodes || []).sort((a, b) => (a.xer_seq_order || 999999) - (b.xer_seq_order || 999999));
+      WBS_TREE = (data.wbs_tree || []).sort((a, b) => (a.xer_seq_order || 999999) - (b.xer_seq_order || 999999));
+      ACTIVITIES = (data.activities || []).sort((a, b) => (a.xer_seq_order || 999999) - (b.xer_seq_order || 999999));
       dataDateStr = data.data_date || '2025-11-24';
       $('p6DataDate').value = dataDateStr;
       $('sbDataDate').textContent = fmtP6Date(dataDateStr);
+      populateScheduleSlotDropdowns(data.snapshots || [], data.active_slot || '1');
+      if(data.full_xer_count){
+        $('optFullXer').textContent = `Full P6 XER (${Number(data.full_xer_count).toLocaleString()})`;
+      }
 
       const flSel = $('fFloor');
+      flSel.innerHTML = '<option value="ALL">All Floors (FL ➔ URF)</option>';
       (data.floors || []).forEach(fl => {
         const opt = document.createElement('option');
         opt.value = fl;
@@ -1191,23 +1639,9 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 
       WBS_BY_CODE = {};
       WBS_NODES.forEach(w => { WBS_BY_CODE[w.wbs_code] = w; });
-
       ACT_BY_ID = {};
       ACTIVITIES.forEach(a => { ACT_BY_ID[a.activity_id] = a; });
 
-      REL_BY_PRED = {};
-      REL_BY_SUCC = {};
-      (data.relationships || []).forEach(rel => {
-        (REL_BY_PRED[rel.pred_activity_id] = REL_BY_PRED[rel.pred_activity_id] || []).push(rel);
-        (REL_BY_SUCC[rel.succ_activity_id] = REL_BY_SUCC[rel.succ_activity_id] || []).push(rel);
-      });
-
-      RSRC_BY_ACT = {};
-      (data.resources || []).forEach(rs => {
-        (RSRC_BY_ACT[rs.activity_id] = RSRC_BY_ACT[rs.activity_id] || []).push(rs);
-      });
-
-      // Compute Gantt time range
       let minT = 1e15, maxT = -1e15;
       ACTIVITIES.forEach(a => {
         const s = toMs(a.actual_start || a.bl_start);
@@ -1223,22 +1657,433 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       }
 
       const params = new URLSearchParams(window.location.search);
-      const qAct = params.get('act');
+      const qAct = (params.get('act') || '').trim();
+      const qWbs = (params.get('wbs') || '').trim();
+      let deepLinkRequested = false;
+
       if(qAct && ACT_BY_ID[qAct]){
         selectedActId = qAct;
-      } else if(ACTIVITIES.length){
+        selectedWbsCode = ACT_BY_ID[qAct].wbs_code;
+        deepLinkRequested = true;
+      } else if(qWbs){
+        const wAct = ACTIVITIES.find(a => a.wbs_code === qWbs);
+        if(wAct){
+          selectedActId = wAct.activity_id;
+          selectedWbsCode = qWbs;
+          deepLinkRequested = true;
+        } else {
+          selectedWbsCode = qWbs;
+          deepLinkRequested = true;
+        }
+      } else if(qAct && !ACT_BY_ID[qAct]){
+        // Activity might live in Full P6 XER scope (non-BIM)
+        scopeMode = 'full_xer';
+        $('p6ScopeSel').value = 'full_xer';
+        document.body.classList.add('mode-full-xer');
+        $('lblBlock').style.display = 'none';
+        $('lblFloor').style.display = 'none';
+        await loadFullXerPage();
+        if(FULL_ACT_BY_ID[qAct]){
+          selectedActId = qAct;
+          deepLinkRequested = true;
+        }
+      }
+
+      if(!selectedActId && ACTIVITIES.length){
         selectedActId = ACTIVITIES.find(a => a.activity_id === 'C.OR7.C.B2.BB.SL.055')?.activity_id || ACTIVITIES[0].activity_id;
       }
 
+      if(deepLinkRequested){
+        collapsedGroups.clear(); // Ensure target WBS/activity is expanded & visible
+      }
+
       renderAll();
-      if(selectedActId) selectActivity(selectedActId, false);
+      if(selectedActId){
+        selectActivity(selectedActId, deepLinkRequested);
+        if(deepLinkRequested){
+          setTimeout(() => { zoomGanttSelected(); }, 80);
+        }
+      } else if(deepLinkRequested && qWbs){
+        const wIdx = displayRows.findIndex(r => r.kind === 'wbs' && (r.wbs_code === qWbs || r.full_wbs_code === qWbs));
+        if(wIdx >= 0){
+          setActiveTableCell(wIdx, 0, true);
+          zoomGanttSelected();
+        }
+      }
     }catch(err){
       console.error(err);
       showToast('Error loading P6 schedule data');
     }
   }
 
-  /* ---------- 2. Build P6 Hierarchy Rows (Block -> Floor / WBS -> Activities) ---------- */
+  /* ---------- 2. List Mode (Full vs Paginated), Full-Project Progress Banner & Full P6 XER Loader ---------- */
+  function fmtUsdShort(v){
+    const n = Number(v || 0);
+    if(n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+    if(n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function paintProjectProgressBanner(summary, scopeLabel){
+    const el = $('projProgSummary');
+    if(!el || !summary) return;
+    el.innerHTML =
+      `<span><b>${esc(scopeLabel)}</b> (${Number(summary.total_acts || 0).toLocaleString()} acts)</span>` +
+      `<span class="pp-badge">Schedule: <b>${fmtPct(summary.sched_pct)}</b></span>` +
+      `<span class="pp-badge">Performance: <b>${fmtPct(summary.perf_pct)}</b></span>` +
+      `<span class="pp-badge">Cost: <b>${fmtUsdShort(summary.actual_cost)} / ${fmtUsdShort(summary.total_cost)} USD</b></span>` +
+      `<span style="opacity:.85">${Number(summary.completed_acts || 0).toLocaleString()} done · ${Number(summary.active_acts || 0).toLocaleString()} active</span>`;
+  }
+
+  function computeFullScopeSummary(actsArr){
+    let totCost = 0, actCost = 0, pctNum = 0, schedNum = 0, wtSum = 0, doneCnt = 0, actCnt = 0;
+    actsArr.forEach(a => {
+      const bc = Number(a.budgeted_cost || 0);
+      const ac = Number(a.actual_cost || 0);
+      const p = Number(a.pct_physical || 0);
+      const sp = Number(a.schedule_pct || 0);
+      const wt = bc > 0 ? bc : Math.max(1, Number(a.original_duration || 1));
+      totCost += bc; actCost += ac;
+      pctNum += p * wt; schedNum += sp * wt; wtSum += wt;
+      if(p >= 100 || a.status_code === 'TK_Complete') doneCnt++;
+      else if(p > 0 || a.actual_start || a.status_code === 'TK_Active') actCnt++;
+    });
+    return {
+      total_acts: actsArr.length,
+      completed_acts: doneCnt,
+      active_acts: actCnt,
+      total_cost: totCost,
+      actual_cost: actCost,
+      sched_pct: wtSum > 0 ? Math.round((schedNum / wtSum) * 100) / 100 : 0,
+      perf_pct: wtSum > 0 ? Math.round((pctNum / wtSum) * 100) / 100 : 0
+    };
+  }
+
+  function syncPagerUI(totalFiltered, showingCount, offsetVal){
+    const pager = $('pagerControls');
+    if(listMode === 'paged'){
+      pager.style.display = 'inline-flex';
+      const fromN = totalFiltered ? offsetVal + 1 : 0;
+      const toN = Math.min(totalFiltered, offsetVal + showingCount);
+      const pageNum = Math.floor(offsetVal / FULL_XER_LIMIT) + 1;
+      const maxPages = Math.max(1, Math.ceil(totalFiltered / FULL_XER_LIMIT));
+      $('fullXerSummary').textContent = `Page view: ${fromN.toLocaleString()}–${toN.toLocaleString()} of ${totalFiltered.toLocaleString()} (Full-project progress)`;
+      $('fullXerPageLbl').textContent = `Page ${pageNum} / ${maxPages}`;
+      $('btnXerPrev').disabled = offsetVal <= 0;
+      $('btnXerNext').disabled = (offsetVal + FULL_XER_LIMIT) >= totalFiltered;
+    } else {
+      pager.style.display = 'none';
+      $('fullXerSummary').textContent = `Showing ALL ${totalFiltered.toLocaleString()} activities (Virtual Scroll)`;
+    }
+  }
+
+  window.onListModeChange = function(val){
+    listMode = val === 'paged' ? 'paged' : 'full';
+    FULL_XER_OFFSET = 0;
+    BIM_PAGE_OFFSET = 0;
+    tblBody.scrollTop = 0;
+    gntBody.scrollTop = 0;
+    if(scopeMode === 'full_xer'){
+      loadFullXerPage();
+    } else {
+      renderAll();
+    }
+    showToast(listMode === 'full' ? 'Switched to Full List (All activities · Virtual Scroll)' : 'Switched to Paginated (300/page · Full-Project Progress)');
+  };
+
+  window.onScopeChange = function(val){
+    scopeMode = val;
+    document.body.classList.toggle('mode-full-xer', scopeMode === 'full_xer');
+    $('lblBlock').style.display = scopeMode === 'bim' ? 'inline-flex' : 'none';
+    $('lblFloor').style.display = scopeMode === 'bim' ? 'inline-flex' : 'none';
+    FULL_XER_OFFSET = 0;
+    BIM_PAGE_OFFSET = 0;
+    tblBody.scrollTop = 0;
+    gntBody.scrollTop = 0;
+    if(scopeMode === 'full_xer'){
+      loadFullXerPage();
+    } else {
+      renderAll();
+    }
+  };
+
+  let searchTimer = null;
+  window.onSearchInput = function(){
+    if(scopeMode === 'full_xer'){
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { FULL_XER_OFFSET = 0; loadFullXerPage(); }, 250);
+    } else {
+      BIM_PAGE_OFFSET = 0;
+      renderAll();
+    }
+  };
+
+  window.onFilterChange = function(){
+    if(scopeMode === 'full_xer'){
+      FULL_XER_OFFSET = 0;
+      loadFullXerPage();
+    } else {
+      BIM_PAGE_OFFSET = 0;
+      renderAll();
+    }
+  };
+
+  window.pageList = function(dir){
+    if(scopeMode === 'full_xer'){
+      const next = FULL_XER_OFFSET + dir * FULL_XER_LIMIT;
+      if(next < 0 || next >= FULL_XER_TOTAL) return;
+      FULL_XER_OFFSET = next;
+      tblBody.scrollTop = 0;
+      gntBody.scrollTop = 0;
+      loadFullXerPage();
+    } else {
+      const next = BIM_PAGE_OFFSET + dir * FULL_XER_LIMIT;
+      if(next < 0 || next >= ACTIVITIES.length) return;
+      BIM_PAGE_OFFSET = next;
+      tblBody.scrollTop = 0;
+      gntBody.scrollTop = 0;
+      renderAll();
+    }
+  };
+  window.pageFullXer = window.pageList;
+
+  async function loadFullXerPage(){
+    const q = ($('fSearch').value || '').trim();
+    const st = $('layoutSel').value === 'Critical_Path' ? 'CRIT' : $('fStatus').value;
+    const sc = sortCol || 'xer_seq_order';
+    const sd = sortDir || 'asc';
+    $('fullXerSummary').textContent = listMode === 'full' ? 'Loading ALL P6 XER activities…' : 'Loading P6 XER page…';
+    try{
+      const url = `/api/p6/full-xer?mode=${encodeURIComponent(listMode)}&search=${encodeURIComponent(q)}&status=${encodeURIComponent(st)}&sort_col=${encodeURIComponent(sc)}&sort_dir=${encodeURIComponent(sd)}&limit=${FULL_XER_LIMIT}&offset=${FULL_XER_OFFSET}`;
+      const r = await fetch(url);
+      const data = await r.json();
+
+      if(data.mode === 'full' && Array.isArray(data.rows_compact)){
+        const cols = data.cols || [];
+        FULL_XER_ROWS = data.rows_compact.map(arr => {
+          const o = {};
+          for(let i = 0; i < cols.length; i++) o[cols[i]] = arr[i];
+          return o;
+        });
+        const wcols = data.wbs_cols || [];
+        FULL_WBS_TREE = (data.wbs_compact || []).map(arr => {
+          const o = {};
+          for(let i = 0; i < wcols.length; i++) o[wcols[i]] = arr[i];
+          return o;
+        });
+      } else {
+        FULL_XER_ROWS = data.rows || [];
+        FULL_WBS_TREE = (data.wbs_tree || []).sort((a, b) => (a.xer_seq_order || 999999) - (b.xer_seq_order || 999999));
+      }
+
+      FULL_WBS_ROLLUPS = data.wbs_rollups || {};
+      FULL_PROJ_SUMMARY = data.project_summary || null;
+      FULL_XER_TOTAL = data.total || FULL_XER_ROWS.length;
+      FULL_ACT_BY_ID = {};
+      FULL_XER_ROWS.forEach(a => { FULL_ACT_BY_ID[a.activity_id] = a; });
+
+      if(FULL_PROJ_SUMMARY){
+        paintProjectProgressBanner(FULL_PROJ_SUMMARY, 'Full P6 XER Project');
+      }
+      syncPagerUI(FULL_XER_TOTAL, FULL_XER_ROWS.length, FULL_XER_OFFSET);
+      renderAll();
+    }catch(e){
+      console.error(e);
+      showToast('Failed to load Full P6 XER schedule');
+    }
+  }
+
+  /* ---------- 3. Dynamic Table Header, Resizing & Type-Aware Sorting ---------- */
+  function renderTableHeader(){
+    const hdr = $('p6-table-hdr');
+    hdr.innerHTML = visibleColKeys.map(k => {
+      const col = COL_BY_KEY[k];
+      const numCls = col.align === 'right' ? 'num-col' : '';
+      const ind = sortCol === k ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<div class="p6-th ${numCls}" data-col-key="${k}" title="Click to sort by ${esc(col.label)} (${col.type}) · Drag right border to resize" onclick="onColumnHeaderClick('${k}')">
+        <span class="th-label">${esc(col.label)}</span>
+        <span class="sort-ind">${ind}</span>
+        <span class="col-resizer" data-resize-key="${k}" onclick="event.stopPropagation()" ondblclick="resetColWidth('${k}', event)"></span>
+      </div>`;
+    }).join('');
+    bindColumnResizers();
+    $('btnClearSort').style.display = sortCol ? 'inline-flex' : 'none';
+    $('sbOrderMode').textContent = sortCol ? `Sorted: ${COL_BY_KEY[sortCol]?.label} (${sortDir.toUpperCase()})` : 'P6 XER Sequence';
+  }
+
+  let activeResize = null;
+  function bindColumnResizers(){
+    document.querySelectorAll('.col-resizer').forEach(el => {
+      el.addEventListener('pointerdown', ev => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        const key = el.dataset.resizeKey;
+        activeResize = {key, startX: ev.clientX, startW: colWidths[key] || COL_BY_KEY[key].width, el};
+        el.classList.add('resizing');
+        el.setPointerCapture(ev.pointerId);
+      });
+      el.addEventListener('pointermove', ev => {
+        if(!activeResize || activeResize.el !== el) return;
+        const nextW = Math.max(44, Math.min(640, Math.round(activeResize.startW + (ev.clientX - activeResize.startX))));
+        colWidths[activeResize.key] = nextW;
+        applyColumnGridVars();
+      });
+      el.addEventListener('pointerup', () => {
+        if(!activeResize) return;
+        activeResize.el.classList.remove('resizing');
+        activeResize = null;
+        persistColumnPrefs();
+      });
+    });
+  }
+
+  window.resetColWidth = function(key, ev){
+    if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+    if(!COL_BY_KEY[key]) return;
+    colWidths[key] = COL_BY_KEY[key].width;
+    applyColumnGridVars();
+    persistColumnPrefs();
+  };
+
+  window.onColumnHeaderClick = function(key){
+    if(sortCol !== key){
+      sortCol = key;
+      sortDir = 'asc';
+    } else if(sortDir === 'asc'){
+      sortDir = 'desc';
+    } else {
+      sortCol = null;
+      sortDir = null;
+    }
+    renderTableHeader();
+    if(scopeMode === 'full_xer'){
+      FULL_XER_OFFSET = 0;
+      loadFullXerPage();
+    } else {
+      renderAll();
+    }
+  };
+
+  window.clearTableSort = function(){
+    sortCol = null;
+    sortDir = null;
+    renderTableHeader();
+    if(scopeMode === 'full_xer'){
+      FULL_XER_OFFSET = 0;
+      loadFullXerPage();
+    } else {
+      renderAll();
+    }
+  };
+
+  function compareTyped(va, vb, type, dir){
+    const mult = dir === 'desc' ? -1 : 1;
+    const emptyA = va === null || va === undefined || va === '';
+    const emptyB = vb === null || vb === undefined || vb === '';
+    if(emptyA && emptyB) return 0;
+    if(emptyA) return 1;
+    if(emptyB) return -1;
+
+    if(type === 'number' || type === 'percent'){
+      const na = Number(va), nb = Number(vb);
+      if(isNaN(na) && isNaN(nb)) return 0;
+      if(isNaN(na)) return 1;
+      if(isNaN(nb)) return -1;
+      return (na - nb) * mult;
+    }
+    if(type === 'date'){
+      const da = toMs(String(va)) ?? 0;
+      const db = toMs(String(vb)) ?? 0;
+      return (da - db) * mult;
+    }
+    return String(va).localeCompare(String(vb), undefined, {numeric: true, sensitivity: 'base'}) * mult;
+  }
+
+  /* ---------- 4. Column Chooser Modal (Primavera P6 Style) ---------- */
+  let modalAvail = [];
+  let modalSel = [];
+  let modalPickAvail = null;
+  let modalPickSel = null;
+
+  window.openColumnsModal = function(){
+    modalSel = [...visibleColKeys];
+    modalAvail = MASTER_COLUMNS.map(c => c.key).filter(k => !modalSel.includes(k));
+    modalPickAvail = modalAvail[0] || null;
+    modalPickSel = modalSel[0] || null;
+    renderColChooserLists();
+    $('colModalBackdrop').style.display = 'flex';
+  };
+  window.closeColumnsModal = function(){ $('colModalBackdrop').style.display = 'none'; };
+
+  function renderColChooserLists(){
+    $('colAvailList').innerHTML = modalAvail.map(k => {
+      const c = COL_BY_KEY[k];
+      return `<div class="col-list-item ${modalPickAvail === k ? 'sel' : ''}" onclick="pickColItem('avail','${k}')" ondblclick="pickColItem('avail','${k}');colChooserMove('add')">
+        <span>${esc(c.label)}</span><small>${c.type}</small>
+      </div>`;
+    }).join('') || '<div style="padding:8px;color:var(--p6-muted);font-size:11px">All columns selected</div>';
+
+    $('colSelList').innerHTML = modalSel.map(k => {
+      const c = COL_BY_KEY[k];
+      return `<div class="col-list-item ${modalPickSel === k ? 'sel' : ''}" onclick="pickColItem('sel','${k}')" ondblclick="pickColItem('sel','${k}');colChooserMove('remove')">
+        <span>${esc(c.label)}</span><small>${colWidths[k] || c.width}px</small>
+      </div>`;
+    }).join('');
+  }
+
+  window.pickColItem = function(side, k){
+    if(side === 'avail') modalPickAvail = k;
+    else modalPickSel = k;
+    renderColChooserLists();
+  };
+
+  window.colChooserMove = function(dir){
+    if(dir === 'add' && modalPickAvail){
+      modalAvail = modalAvail.filter(k => k !== modalPickAvail);
+      modalSel.push(modalPickAvail);
+      modalPickSel = modalPickAvail;
+      modalPickAvail = modalAvail[0] || null;
+      renderColChooserLists();
+    } else if(dir === 'remove' && modalPickSel){
+      if(modalSel.length <= 2){ showToast('Keep at least 2 visible columns'); return; }
+      modalSel = modalSel.filter(k => k !== modalPickSel);
+      modalAvail.push(modalPickSel);
+      modalPickAvail = modalPickSel;
+      modalPickSel = modalSel[0] || null;
+      renderColChooserLists();
+    }
+  };
+
+  window.colChooserReorder = function(delta){
+    if(!modalPickSel) return;
+    const idx = modalSel.indexOf(modalPickSel);
+    const next = idx + delta;
+    if(idx < 0 || next < 0 || next >= modalSel.length) return;
+    const tmp = modalSel[idx];
+    modalSel[idx] = modalSel[next];
+    modalSel[next] = tmp;
+    renderColChooserLists();
+  };
+
+  window.colChooserReset = function(){
+    modalSel = MASTER_COLUMNS.filter(c => c.def).map(c => c.key);
+    modalAvail = MASTER_COLUMNS.map(c => c.key).filter(k => !modalSel.includes(k));
+    MASTER_COLUMNS.forEach(c => { colWidths[c.key] = c.width; });
+    renderColChooserLists();
+  };
+
+  window.applyColumnsModal = function(){
+    if(!modalSel.length) return;
+    visibleColKeys = [...modalSel];
+    persistColumnPrefs();
+    applyColumnGridVars();
+    renderTableHeader();
+    renderTableRows(true);
+    closeColumnsModal();
+    showToast(`Updated table columns (${visibleColKeys.length} visible)`);
+  };
+
+  /* ---------- 5. Build Display Rows in Authentic P6 XER Sequence ---------- */
   window.setP6ViewMode = function(mode){
     viewMode = mode;
     $('subTabActivities').classList.toggle('active', mode === 'activities');
@@ -1257,7 +2102,270 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     renderAll();
   };
 
+  function buildHierarchicalRows(treeNodes, actsList, keyPrefix, externalRollups){
+    // Constructs the exact multi-level Primavera P6 XER WBS tree from `xer_wbs_full`.
+    // When `externalRollups` is supplied (full-project rollups), every WBS summary band ALWAYS
+    // displays the FULL-PROJECT progress % & totals rather than only the current page's slice!
+    const nodeById = {};
+    const nodeByCode = {};
+
+    (treeNodes || []).forEach(tn => {
+      const copy = {
+        ...tn,
+        directActs: [],
+        children: [],
+        agg: null
+      };
+      nodeById[copy.wbs_id] = copy;
+      const wc = copy.wbs_code || '';
+      nodeByCode[wc] = copy;
+      if(wc.startsWith('PAFBN0327-R.03.')){
+        nodeByCode[wc.slice('PAFBN0327-R.03.'.length)] = copy;
+      }
+    });
+
+    const roots = [];
+    Object.values(nodeById).forEach(n => {
+      const p = n.parent_wbs_id && nodeById[n.parent_wbs_id];
+      if(p){
+        p.children.push(n);
+      } else {
+        roots.push(n);
+      }
+    });
+
+    // Ensure children & roots preserve exact P6 XER sequence
+    const sortBySeq = (a, b) => (a.xer_seq_order || 999999) - (b.xer_seq_order || 999999);
+    roots.sort(sortBySeq);
+    Object.values(nodeById).forEach(n => n.children.sort(sortBySeq));
+
+    // Attach visible activities to their exact leaf WBS node
+    const orphanActs = [];
+    const activeSortColDef = sortCol ? COL_BY_KEY[sortCol] : null;
+    actsList.forEach(a => {
+      const wc = a.wbs_code || '';
+      const node = (a.wbs_id && nodeById[a.wbs_id]) || nodeByCode[wc] || nodeByCode['PAFBN0327-R.03.' + wc];
+      if(node) node.directActs.push(a);
+      else orphanActs.push(a);
+    });
+
+    Object.values(nodeById).forEach(n => {
+      if(n.directActs.length > 1){
+        if(activeSortColDef && sortDir){
+          n.directActs.sort((a, b) => compareTyped(a[sortCol], b[sortCol], activeSortColDef.type, sortDir));
+        } else {
+          n.directActs.sort((a, b) => (a.xer_seq_order || 999999) - (b.xer_seq_order || 999999));
+        }
+      }
+    });
+
+    // Bottom-up rollup across every ancestor WBS level (exact P6 summary rollups)
+    function rollup(n){
+      let blS = '9999-12-31', blF = '0000-01-01';
+      let actS = '9999-12-31', actF = '0000-01-01';
+      let allDone = true, anyAct = false;
+      let cost = 0, acost = 0, pqty = 0, aqty = 0, ifc = 0;
+      let pctSum = 0, schedSum = 0, wtSum = 0, cnt = 0;
+      let tfMin = 1e9;
+
+      const shortCode = (n.wbs_code || '').startsWith('PAFBN0327-R.03.')
+        ? n.wbs_code.slice('PAFBN0327-R.03.'.length)
+        : (n.wbs_code || '');
+      const wbsMeta = WBS_BY_CODE[shortCode] || WBS_BY_CODE[n.wbs_code] || null;
+      if(wbsMeta && n.directActs.length){
+        ifc += (wbsMeta.ifc_elements_count || 0);
+        pqty += (wbsMeta.ifc_conc_m3 || 0);
+      }
+
+      n.directActs.forEach(a => {
+        cnt++;
+        anyAct = true;
+        if(a.bl_start && a.bl_start < blS) blS = a.bl_start;
+        if(a.bl_finish && a.bl_finish > blF) blF = a.bl_finish;
+        if(a.actual_start && a.actual_start < actS) actS = a.actual_start;
+        if(a.actual_finish && a.actual_finish > actF) actF = a.actual_finish;
+        if((a.pct_physical || 0) < 100) allDone = false;
+        const bc = Number(a.budgeted_cost || 0);
+        const ac = Number(a.actual_cost || 0);
+        cost += bc;
+        acost += ac;
+        if(a.stage_code === 'POUR') aqty += Number(a.actual_qty || 0);
+        const wt = bc > 0 ? bc : Math.max(1, Number(a.original_duration || 1));
+        pctSum += Number(a.pct_physical || 0) * wt;
+        schedSum += Number(a.schedule_pct || 0) * wt;
+        wtSum += wt;
+        if(a.total_float != null && Number(a.total_float) < tfMin) tfMin = Number(a.total_float);
+      });
+
+      n.children.forEach(ch => {
+        const ca = rollup(ch);
+        if(!ca || ca.cnt === 0) return;
+        cnt += ca.cnt;
+        anyAct = true;
+        if(ca.bl_s && ca.bl_s < blS) blS = ca.bl_s;
+        if(ca.bl_f && ca.bl_f > blF) blF = ca.bl_f;
+        if(ca.act_s && ca.act_s < actS) actS = ca.act_s;
+        if(ca.act_f && ca.act_f > actF) actF = ca.act_f;
+        if(!ca.allDone) allDone = false;
+        cost += ca.cost;
+        acost += ca.acost;
+        pqty += ca.pqty;
+        aqty += ca.aqty;
+        ifc += ca.ifc;
+        pctSum += ca.pctSum;
+        schedSum += ca.schedSum;
+        wtSum += ca.wtSum;
+        if(ca.tfMin < tfMin) tfMin = ca.tfMin;
+      });
+
+      const validBlS = blS < '9999' ? blS : '';
+      const validBlF = blF > '0000' ? blF : '';
+      const dur = (validBlS && validBlF) ? Math.max(1, Math.round((toMs(validBlF) - toMs(validBlS)) / DAY)) : 0;
+      const pct = wtSum > 0 ? Math.round((pctSum / wtSum) * 100) / 100 : 0;
+      const sched_pct = wtSum > 0 ? Math.round((schedSum / wtSum) * 100) / 100 : 0;
+
+      n.agg = {
+        cnt, allDone: anyAct && allDone,
+        bl_s: validBlS, bl_f: validBlF,
+        act_s: actS < '9999' ? actS : '',
+        act_f: (anyAct && allDone && actF > '0000') ? actF : '',
+        dur, pct, sched_pct,
+        rem: Math.round(dur * (1 - pct / 100)),
+        cost, acost, pqty, aqty, ifc,
+        pctSum, schedSum, wtSum,
+        tf: tfMin < 1e8 ? Math.round(tfMin) : null,
+        tfMin,
+        shortCode,
+        wbsMeta
+      };
+      return n.agg;
+    }
+    roots.forEach(rollup);
+
+    const rows = [];
+    let totalShownActs = 0;
+    let totalShownIfc = 0;
+
+    function emit(n){
+      const ag = n.agg;
+      if(!ag || ag.cnt === 0) return;
+      const wKey = `${keyPrefix}:${n.wbs_id}`;
+      const collapsed = collapsedGroups.has(wKey);
+      const lvl = Math.min(7, Number(n.depth || 0));
+
+      // Prefer FULL-PROJECT rollup (`externalRollups[n.wbs_id]`) so WBS progress NEVER depends on pagination!
+      const ext = (externalRollups && externalRollups[n.wbs_id]) ? externalRollups[n.wbs_id] : null;
+      const useBlS = ext ? ext.bl_s : ag.bl_s;
+      const useBlF = ext ? ext.bl_f : ag.bl_f;
+      const useActS = ext ? ext.act_s : ag.act_s;
+      const useActF = ext ? ext.act_f : ag.act_f;
+      const useDur = ext ? ext.dur : ag.dur;
+      const useSched = ext ? ext.sched_pct : ag.sched_pct;
+      const usePct = ext ? ext.pct : ag.pct;
+      const useRem = ext ? ext.rem : ag.rem;
+      const useTf = ext ? ext.tf : ag.tf;
+      const useCost = ext ? ext.cost : ag.cost;
+      const useAcost = ext ? ext.acost : ag.acost;
+      const usePqty = ext ? ext.pqty : ag.pqty;
+      const useAqty = ext ? ext.aqty : ag.aqty;
+      const useIfc = (ext && ext.ifc != null) ? ext.ifc : ag.ifc;
+
+      rows.push({
+        kind: 'wbs',
+        key: wKey,
+        collapsed,
+        wbs: ag.wbsMeta,
+        wbs_code: ag.shortCode || n.wbs_code,
+        full_wbs_code: n.wbs_code,
+        wbs_path: n.wbs_path || n.wbs_name,
+        name: n.wbs_name || ag.shortCode || n.wbs_code,
+        dur: useDur,
+        bl_s: useBlS,
+        bl_f: useBlF,
+        act_s: useActS,
+        act_f: useActF,
+        sched_pct: Math.round(Number(useSched || 0) * 100) / 100,
+        pct: Math.round(Number(usePct || 0) * 100) / 100,
+        rem: useRem,
+        tf: useTf,
+        cost: useCost,
+        acost: useAcost,
+        pqty: usePqty,
+        aqty: useAqty,
+        ifc: useIfc,
+        level: lvl,
+        isLeaf: n.children.length === 0 && n.directActs.length > 0
+      });
+
+      if(ag.wbsMeta && n.directActs.length) totalShownIfc += (ag.wbsMeta.ifc_elements_count || 0);
+      if(collapsed) return;
+
+      if(viewMode !== 'wbs'){
+        n.directActs.forEach(a => {
+          totalShownActs++;
+          rows.push({
+            kind: 'act',
+            key: `ACT:${a.activity_id}`,
+            act: a,
+            wbs_code: a.wbs_code,
+            level: Math.min(8, lvl + 1)
+          });
+        });
+      } else {
+        totalShownActs += n.directActs.length;
+      }
+
+      n.children.forEach(ch => emit(ch));
+    }
+
+    roots.forEach(emit);
+
+    // Fallback for any activities whose WBS wasn't in xer_wbs_full
+    if(orphanActs.length){
+      const byWbs = {};
+      orphanActs.forEach(a => { (byWbs[a.wbs_code] = byWbs[a.wbs_code] || []).push(a); });
+      Object.entries(byWbs).forEach(([wc, list]) => {
+        const wKey = `${keyPrefix}:ORPHAN:${wc}`;
+        const collapsed = collapsedGroups.has(wKey);
+        rows.push({
+          kind: 'wbs', key: wKey, collapsed, wbs_code: wc, wbs_path: wc,
+          name: (WBS_BY_CODE[wc]?.wbs_name) || wc,
+          dur: 0, bl_s: list[0]?.bl_start || '', bl_f: list[list.length - 1]?.bl_finish || '',
+          act_s: '', act_f: '', sched_pct: 0, pct: 0, rem: 0, tf: null,
+          cost: 0, acost: 0, pqty: 0, aqty: 0, ifc: 0, level: 1, isLeaf: true
+        });
+        if(!collapsed && viewMode !== 'wbs'){
+          list.forEach(a => {
+            totalShownActs++;
+            rows.push({kind:'act', key:`ACT:${a.activity_id}`, act:a, wbs_code:a.wbs_code, level:2});
+          });
+        }
+      });
+    }
+
+    const rollupsById = {};
+    Object.values(nodeById).forEach(n => {
+      if(n.agg && n.agg.cnt > 0) rollupsById[n.wbs_id] = n.agg;
+    });
+    return {rows, totalShownActs, totalShownIfc, rollupsById};
+  }
+
   function buildDisplayRows(){
+    if(scopeMode === 'full_xer'){
+      // Pass FULL_WBS_ROLLUPS (computed across ALL 32,373 activities on backend!) so WBS & Project progress
+      // is ALWAYS calculated for the FULL project in both Full List and Paginated modes!
+      const res = buildHierarchicalRows(FULL_WBS_TREE, FULL_XER_ROWS, 'XWBS', FULL_WBS_ROLLUPS);
+      $('sbActCount').textContent = `${res.totalShownActs.toLocaleString()} / ${FULL_XER_TOTAL.toLocaleString()}`;
+      $('sbIfcCount').textContent = '12,493';
+      displayRows = res.rows;
+      return;
+    }
+
+    // BIM Structural Scope Mode: Always calculate full-scope WBS rollups & project progress over ALL 1,764 BIM activities
+    const fullBimSummary = computeFullScopeSummary(ACTIVITIES);
+    paintProjectProgressBanner(fullBimSummary, 'Structural BIM Scope');
+    const fullBimRollups = buildHierarchicalRows(WBS_TREE, ACTIVITIES, 'WBS_FULL').rollupsById;
+
     const blkFilter = $('fBlock').value;
     const flFilter = $('fFloor').value;
     const stFilter = $('fStatus').value;
@@ -1272,182 +2380,245 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       if(stFilter === 'DONE' && pct < 100) return false;
       if(stFilter === 'OPEN' && pct > 0) return false;
       if(critOnly && !a.is_critical) return false;
-      if(q && !`${a.activity_id} ${a.activity_name} ${a.wbs_code} ${a.wbs_name}`.toLowerCase().includes(q)) return false;
+      if(q && !`${a.activity_id} ${a.activity_name} ${a.wbs_code} ${a.wbs_name} ${a.wbs_path || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
-    const actsByWbs = {};
-    filteredActs.forEach(a => {
-      (actsByWbs[a.wbs_code] = actsByWbs[a.wbs_code] || []).push(a);
-    });
+    let visibleActs = filteredActs;
+    if(listMode === 'paged'){
+      if(BIM_PAGE_OFFSET >= filteredActs.length) BIM_PAGE_OFFSET = 0;
+      visibleActs = filteredActs.slice(BIM_PAGE_OFFSET, BIM_PAGE_OFFSET + FULL_XER_LIMIT);
+    }
+    syncPagerUI(filteredActs.length, visibleActs.length, BIM_PAGE_OFFSET);
 
-    const rows = [];
-    const blockOrder = ['RMA', 'BA', 'BB', 'BC'];
-    let totalShownActs = 0;
-    let totalShownIfc = 0;
-
-    blockOrder.forEach(blk => {
-      if(blkFilter !== 'ALL' && blk !== blkFilter) return;
-      const blkWbs = WBS_NODES.filter(w => w.block_villa === blk && actsByWbs[w.wbs_code]);
-      if(!blkWbs.length) return;
-
-      let blkStart = '9999-12-31', blkFinish = '0000-01-01', blkDur = 0, blkIfc = 0, blkPctSum = 0, blkActCnt = 0;
-      blkWbs.forEach(w => {
-        blkIfc += (w.ifc_elements_count || 0);
-        (actsByWbs[w.wbs_code] || []).forEach(a => {
-          const s = a.actual_start || a.bl_start;
-          const f = a.actual_finish || a.bl_finish;
-          if(s && s < blkStart) blkStart = s;
-          if(f && f > blkFinish) blkFinish = f;
-          blkPctSum += (a.pct_physical || 0);
-          blkActCnt++;
-        });
-      });
-      if(blkStart < '9999' && blkFinish > '0000'){
-        blkDur = Math.max(1, Math.round((toMs(blkFinish) - toMs(blkStart)) / DAY));
-      }
-      const blkPct = blkActCnt ? Math.round(blkPctSum / blkActCnt) : 0;
-      const blkKey = `BLK:${blk}`;
-      const blkCollapsed = collapsedGroups.has(blkKey);
-
-      rows.push({
-        kind: 'block',
-        key: blkKey,
-        collapsed: blkCollapsed,
-        wbs_code: `PAFBN0327-R.03.${blk}`,
-        name: BLOCK_NAMES[blk] || blk,
-        dur: blkDur,
-        bl_s: blkStart < '9999' ? blkStart : '',
-        bl_f: blkFinish > '0000' ? blkFinish : '',
-        pct: blkPct,
-        rem: Math.round(blkDur * (1 - blkPct / 100)),
-        ifc: blkIfc,
-        level: 0
-      });
-
-      totalShownIfc += blkIfc;
-      if(blkCollapsed) return;
-
-      blkWbs.forEach(w => {
-        const wActs = actsByWbs[w.wbs_code] || [];
-        totalShownActs += wActs.length;
-        const wKey = `WBS:${w.wbs_code}`;
-        const wCollapsed = collapsedGroups.has(wKey);
-        const wPct = wActs.length ? Math.round(wActs.reduce((s, a) => s + (a.pct_physical || 0), 0) / wActs.length) : 0;
-        const wRem = Math.round((w.duration_d || 0) * (1 - wPct / 100));
-
-        rows.push({
-          kind: 'wbs',
-          key: wKey,
-          collapsed: wCollapsed,
-          wbs: w,
-          wbs_code: w.wbs_code,
-          name: `[${w.floor} · ${w.structural_element}] ${w.wbs_name}`,
-          dur: Math.round(w.duration_d || 0),
-          bl_s: w.bl_start || '',
-          bl_f: w.bl_finish || '',
-          pct: wPct,
-          rem: wRem,
-          tf: Math.round(w.total_float || 0),
-          ifc: w.ifc_elements_count || 0,
-          level: 1
-        });
-
-        if(viewMode === 'wbs' || wCollapsed) return;
-
-        wActs.forEach(a => {
-          rows.push({
-            kind: 'act',
-            key: `ACT:${a.activity_id}`,
-            act: a,
-            wbs_code: a.wbs_code,
-            level: 2
-          });
-        });
-      });
-    });
-
-    $('sbActCount').textContent = totalShownActs.toLocaleString();
-    $('sbIfcCount').textContent = totalShownIfc.toLocaleString();
-    displayRows = rows;
+    const res = buildHierarchicalRows(WBS_TREE, visibleActs, 'WBS', fullBimRollups);
+    $('sbActCount').textContent = `${res.totalShownActs.toLocaleString()} / ${ACTIVITIES.length.toLocaleString()}`;
+    $('sbIfcCount').textContent = res.totalShownIfc.toLocaleString();
+    displayRows = res.rows;
   }
 
-  /* ---------- 3. Render P6 Activity Table & Synchronized Gantt Canvas ---------- */
+  /* ---------- 6. Virtualized Table Row Renderer (60 FPS even for 49,000+ WBS+Activity rows!) ---------- */
   window.renderAll = function(){
     buildDisplayRows();
-    renderTableRows();
+    renderTableRows(true);
     renderGanttHeader();
     renderGanttBody();
   };
 
   function stripeBars(level){
-    const colors = ['#0018e8', '#eab308', '#16a34a', '#9333ea'];
+    const colors = ['#0b2a7a', '#1d4ed8', '#0f766e', '#0369a1', '#65a30d', '#eab308', '#9333ea', '#64748b'];
+    const count = Math.min(8, Math.max(1, (level || 0) + 1));
     let h = '<span class="p6-gutter">';
-    for(let i = 0; i <= level; i++){
+    for(let i = 0; i < count; i++){
       h += `<i class="p6-stripe" style="background:${colors[i % colors.length]}"></i>`;
     }
     return h + '</span>';
   }
 
-  function renderTableRows(){
-    const container = $('p6-table-rows');
-    const html = displayRows.map((r, idx) => {
-      if(r.kind === 'block'){
-        return `<div class="p6-row wbs-band-top" data-idx="${idx}" onclick="onRowClick(${idx})">
-          <div style="grid-column: 1 / span 3">${stripeBars(0)}<span class="p6-caret">${r.collapsed ? '+' : '–'}</span> 📁 ${esc(r.name)}</div>
-          <div class="num-col">${r.dur}</div>
-          <div>${fmtP6Date(r.bl_s)}</div>
-          <div>${fmtP6Date(r.bl_f)}</div>
-          <div class="num-col">${r.pct}%</div>
-          <div></div><div></div>
-          <div class="num-col">${r.rem}</div>
-          <div class="num-col">${r.pct}%</div>
-          <div class="num-col"></div>
-          <div class="num-col">${r.ifc.toLocaleString()}</div>
-        </div>`;
-      }
-      if(r.kind === 'wbs'){
-        const isSel = selectedWbsCode === r.wbs_code && !selectedActId;
-        return `<div class="p6-row wbs-band-sub ${isSel ? 'selected' : ''}" data-idx="${idx}" onclick="onRowClick(${idx})">
-          <div style="grid-column: 1 / span 3">${stripeBars(1)}<span class="p6-caret">${r.collapsed ? '+' : '–'}</span> 🗂 ${esc(r.name)} <small style="opacity:.85;margin-left:6px">(${esc(r.wbs_code)})</small></div>
-          <div class="num-col">${r.dur}</div>
-          <div>${fmtP6Date(r.bl_s)}</div>
-          <div>${fmtP6Date(r.bl_f)}</div>
-          <div class="num-col">${r.pct}%</div>
-          <div></div><div></div>
-          <div class="num-col">${r.rem}</div>
-          <div class="num-col">${r.pct}%</div>
-          <div class="num-col">${r.tf}</div>
-          <div class="num-col">${r.ifc}</div>
-        </div>`;
-      }
-      const a = r.act;
-      const isSel = a.activity_id === selectedActId;
-      const pct = Math.round(a.pct_physical || 0);
-      const rem = a.remaining_d != null ? Math.round(a.remaining_d) : Math.round(a.original_duration || 0);
-      const iconCls = pct >= 100 ? 'done' : (a.is_critical ? 'crit' : '');
-      return `<div class="p6-row act-row ${isSel ? 'selected' : ''}" id="row-act-${esc(a.activity_id)}" data-idx="${idx}" onclick="onRowClick(${idx})">
-        <div>${stripeBars(2)}<i class="p6-icon-act ${iconCls}"></i><span title="${esc(a.wbs_code)}">${esc(a.wbs_code)}</span></div>
-        <div style="font-family:var(--mono);font-size:11px">${esc(a.activity_id)}</div>
-        <div title="${esc(a.activity_name)}">${esc(a.activity_name)}</div>
-        <div class="num-col">${Math.round(a.original_duration || 0)}</div>
-        <div>${fmtP6Date(a.bl_start)}</div>
-        <div>${fmtP6Date(a.bl_finish)}</div>
-        <div class="num-col">${Math.round(a.schedule_pct || pct)}%</div>
-        <div>${fmtP6Date(a.actual_start)}</div>
-        <div>${fmtP6Date(a.actual_finish)}</div>
-        <div class="num-col">${rem}</div>
-        <div class="num-col">${pct}%</div>
-        <div class="num-col">${Math.round(a.total_float || 0)}</div>
-        <div class="num-col" style="color:var(--p6-muted);font-size:10.5px">↳ ${a.ifc_elements_count || 0}</div>
-      </div>`;
-    }).join('');
-    container.innerHTML = html;
+  function renderCellForSummary(r, colKey, colIdx, isRowActive){
+    const col = COL_BY_KEY[colKey];
+    const ac = (isRowActive && colIdx === activeColIdx) ? ' active-cell' : '';
+    const cls = (col.align === 'right' ? 'num-col' : '') + ac;
+    if(colIdx === 0){
+      const icon = r.isLeaf ? '🗂' : '📁';
+      const suffix = r.isLeaf ? ` <small style="opacity:.82;margin-left:5px">(${esc(r.wbs_code)})</small>` : '';
+      return `<div class="${cls}" data-ci="${colIdx}" title="${esc(r.wbs_path || r.name)}">${stripeBars(r.level)}<span class="p6-caret">${r.collapsed ? '+' : '–'}</span> ${icon} ${esc(r.name)}${suffix}</div>`;
+    }
+    switch(colKey){
+      case 'original_duration': return `<div class="num-col${ac}" data-ci="${colIdx}">${r.dur ?? ''}</div>`;
+      case 'bl_start':          return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(r.bl_s)}</div>`;
+      case 'bl_finish':         return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(r.bl_f)}</div>`;
+      case 'schedule_pct':      return `<div class="num-col${ac}" data-ci="${colIdx}">${fmtPct(r.sched_pct)}</div>`;
+      case 'actual_start':      return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(r.act_s)}</div>`;
+      case 'actual_finish':     return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(r.act_f)}</div>`;
+      case 'remaining_d':       return `<div class="num-col${ac}" data-ci="${colIdx}">${r.rem ?? ''}</div>`;
+      case 'pct_physical':      return `<div class="num-col${ac}" data-ci="${colIdx}">${fmtPct(r.pct)}</div>`;
+      case 'actual_qty':        return `<div class="num-col${ac}" data-ci="${colIdx}">${r.aqty ? fmtNum(r.aqty, 1) : ''}</div>`;
+      case 'total_float':       return `<div class="num-col${ac}" data-ci="${colIdx}">${r.tf != null ? r.tf : ''}</div>`;
+      case 'ifc_elements_count':return `<div class="num-col${ac}" data-ci="${colIdx}">${r.ifc ? r.ifc.toLocaleString() : ''}</div>`;
+      case 'budgeted_cost':     return `<div class="num-col${ac}" data-ci="${colIdx}">${r.cost ? '$' + fmtNum(r.cost, 0) : ''}</div>`;
+      case 'actual_cost':       return `<div class="num-col${ac}" data-ci="${colIdx}">${r.acost ? '$' + fmtNum(r.acost, 0) : ''}</div>`;
+      case 'planned_qty':       return `<div class="num-col${ac}" data-ci="${colIdx}">${r.pqty ? fmtNum(r.pqty, 1) : ''}</div>`;
+      case 'wbs_path':          return `<div class="${ac.trim()}" data-ci="${colIdx}" title="${esc(r.wbs_path || '')}">${esc(r.wbs_path || '')}</div>`;
+      default:                  return `<div class="${cls}" data-ci="${colIdx}"></div>`;
+    }
   }
 
-  window.onRowClick = function(idx){
+  function renderCellForActivity(a, colKey, colIdx, rowLevel, isRowActive){
+    const col = COL_BY_KEY[colKey];
+    const ac = (isRowActive && colIdx === activeColIdx) ? ' active-cell' : '';
+    const pct = Number(a.pct_physical || 0);
+    const rem = a.remaining_d != null ? Math.round(a.remaining_d * 10) / 10 : Math.round(a.original_duration || 0);
+    const isXerOnly = scopeMode === 'full_xer' && !a.in_bim_scope;
+    const iconCls = pct >= 100 ? 'done' : (a.is_critical ? 'crit' : (isXerOnly ? 'xeronly' : ''));
+    const prefix = colIdx === 0 ? `${stripeBars(rowLevel || 2)}<i class="p6-icon-act ${iconCls}"></i>` : '';
+
+    switch(colKey){
+      case 'wbs_code':           return `<div class="${ac.trim()}" data-ci="${colIdx}" title="${esc(a.wbs_code)}">${prefix}<span>${esc(a.wbs_code)}</span></div>`;
+      case 'activity_id':        return `<div class="${ac.trim()}" data-ci="${colIdx}" style="font-family:var(--mono);font-size:11px" title="${esc(a.activity_id)}">${prefix}${esc(a.activity_id)}</div>`;
+      case 'activity_name':      return `<div class="${ac.trim()}" data-ci="${colIdx}" title="${esc(a.activity_name)}">${prefix}${esc(a.activity_name)}</div>`;
+      case 'original_duration':  return `<div class="num-col${ac}" data-ci="${colIdx}">${Math.round(a.original_duration || 0)}</div>`;
+      case 'bl_start':           return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(a.bl_start)}</div>`;
+      case 'bl_finish':          return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(a.bl_finish)}</div>`;
+      case 'schedule_pct':       return `<div class="num-col${ac}" data-ci="${colIdx}">${fmtPct(a.schedule_pct)}</div>`;
+      case 'actual_start':       return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(a.actual_start)}</div>`;
+      case 'actual_finish':      return `<div class="${ac.trim()}" data-ci="${colIdx}">${fmtP6Date(a.actual_finish)}</div>`;
+      case 'remaining_d':        return `<div class="num-col${ac}" data-ci="${colIdx}">${rem}</div>`;
+      case 'pct_physical':       return `<div class="num-col${ac}" data-ci="${colIdx}">${fmtPct(pct)}</div>`;
+      case 'planned_qty':        return `<div class="num-col${ac}" data-ci="${colIdx}">${fmtNum(a.planned_qty, 1)}</div>`;
+      case 'actual_qty':         return `<div class="num-col${ac}" data-ci="${colIdx}" style="font-weight:600">${fmtNum(a.actual_qty, 1)}</div>`;
+      case 'remaining_qty':      return `<div class="num-col${ac}" data-ci="${colIdx}">${fmtNum(a.remaining_qty, 1)}</div>`;
+      case 'qty_unit':           return `<div class="${ac.trim()}" data-ci="${colIdx}">${esc(a.qty_unit || '')}</div>`;
+      case 'budgeted_cost':      return `<div class="num-col${ac}" data-ci="${colIdx}">${a.budgeted_cost ? '$' + fmtNum(a.budgeted_cost, 0) : ''}</div>`;
+      case 'actual_cost':        return `<div class="num-col${ac}" data-ci="${colIdx}">${a.actual_cost ? '$' + fmtNum(a.actual_cost, 0) : ''}</div>`;
+      case 'total_float':        return `<div class="num-col${ac}" data-ci="${colIdx}">${Math.round(a.total_float || 0)}</div>`;
+      case 'free_float':         return `<div class="num-col${ac}" data-ci="${colIdx}">${Math.round(a.free_float || 0)}</div>`;
+      case 'ifc_elements_count': return `<div class="num-col${ac}" data-ci="${colIdx}" style="color:var(--p6-muted);font-size:10.5px">${a.ifc_elements_count ? '↳ ' + a.ifc_elements_count : '—'}</div>`;
+      case 'wbs_path':           return `<div class="${ac.trim()}" data-ci="${colIdx}" title="${esc(a.wbs_path || '')}">${esc(a.wbs_path || '')}</div>`;
+      case 'stage_code':         return `<div class="${ac.trim()}" data-ci="${colIdx}">${esc(a.stage_code || '')}</div>`;
+      case 'calendar_name':      return `<div class="${ac.trim()}" data-ci="${colIdx}" title="${esc(a.calendar_name || '')}">${esc(a.calendar_name || '')}</div>`;
+      case 'responsible_manager':return `<div class="${ac.trim()}" data-ci="${colIdx}">${esc(a.responsible_manager || '')}</div>`;
+      default:                   return `<div class="${(col.align === 'right' ? 'num-col' : '') + ac}" data-ci="${colIdx}">${esc(a[colKey] ?? '')}</div>`;
+    }
+  }
+
+  function renderTableRows(force){
+    const container = $('p6-table-rows');
+    const totalH = Math.max(200, displayRows.length * ROW_H + 40);
+    container.style.height = totalH + 'px';
+
+    const scrollTop = Math.max(0, tblBody.scrollTop || 0);
+    const viewH = Math.max(300, tblBody.clientHeight || 600);
+    const OVERSCAN = 14;
+    const startIdx = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
+    const endIdx = Math.min(displayRows.length, Math.ceil((scrollTop + viewH) / ROW_H) + OVERSCAN);
+
+    if(!force && startIdx === lastVirtStart && endIdx === lastVirtEnd && container.firstChild){
+      return;
+    }
+    lastVirtStart = startIdx;
+    lastVirtEnd = endIdx;
+
+    let sliceEl = $('p6-table-slice');
+    if(!sliceEl){
+      sliceEl = document.createElement('div');
+      sliceEl.id = 'p6-table-slice';
+      container.innerHTML = '';
+      container.appendChild(sliceEl);
+    }
+    sliceEl.style.transform = `translateY(${startIdx * ROW_H}px)`;
+
+    const parts = [];
+    for(let idx = startIdx; idx < endIdx; idx++){
+      const r = displayRows[idx];
+      const isRowActive = (idx === activeRowIdx);
+      const isMulti = selectedRowSet.has(idx);
+      if(r.kind === 'wbs' || r.kind === 'block'){
+        const isSel = isRowActive || (selectedWbsCode === r.wbs_code && !selectedActId);
+        const lvl = Math.min(7, Math.max(0, r.level || 0));
+        const cells = visibleColKeys.map((k, ci) => renderCellForSummary(r, k, ci, isRowActive)).join('');
+        parts.push(`<div class="p6-row wbs-summary wbs-lvl-${lvl} ${isSel ? 'selected' : ''} ${isMulti ? 'multi-sel' : ''}" data-idx="${idx}" onclick="onRowClick(${idx}, event)">${cells}</div>`);
+      } else {
+        const a = r.act;
+        const isSel = isRowActive || a.activity_id === selectedActId;
+        const cells = visibleColKeys.map((k, ci) => renderCellForActivity(a, k, ci, r.level, isRowActive)).join('');
+        parts.push(`<div class="p6-row act-row ${isSel ? 'selected' : ''} ${isMulti ? 'multi-sel' : ''}" id="row-act-${esc(a.activity_id)}" data-idx="${idx}" onclick="onRowClick(${idx}, event)">${cells}</div>`);
+      }
+    }
+    sliceEl.innerHTML = parts.join('');
+  }
+
+  function scrollRowIntoView(idx){
+    if(idx < 0 || idx >= displayRows.length) return;
+    const rowTop = idx * ROW_H;
+    const rowBot = rowTop + ROW_H;
+    const curTop = tblBody.scrollTop;
+    const viewH = Math.max(120, tblBody.clientHeight - 44);
+    if(rowTop < curTop){
+      tblBody.scrollTop = Math.max(0, rowTop);
+    } else if(rowBot > curTop + viewH){
+      tblBody.scrollTop = Math.max(0, rowBot - viewH);
+    }
+    gntBody.scrollTop = tblBody.scrollTop;
+  }
+
+  function scrollColumnIntoView(ci){
+    if(ci < 0 || ci >= visibleColKeys.length) return;
+    let x0 = 0;
+    for(let i = 0; i < ci; i++) x0 += (colWidths[visibleColKeys[i]] || COL_BY_KEY[visibleColKeys[i]].width);
+    const w = colWidths[visibleColKeys[ci]] || COL_BY_KEY[visibleColKeys[ci]].width;
+    const x1 = x0 + w;
+    const sl = tblBody.scrollLeft, vw = tblBody.clientWidth;
+    if(x0 < sl) tblBody.scrollLeft = x0;
+    else if(x1 > sl + vw) tblBody.scrollLeft = Math.max(0, x1 - vw + 16);
+  }
+
+  window.setActiveTableCell = function(idx, colIdx, centerScroll, extendSelect){
+    if(!displayRows.length) return;
+    idx = Math.max(0, Math.min(displayRows.length - 1, idx));
+    colIdx = Math.max(0, Math.min(visibleColKeys.length - 1, colIdx));
+    activeRowIdx = idx;
+    activeColIdx = colIdx;
+
+    if(extendSelect){
+      if(anchorRowIdx < 0) anchorRowIdx = idx;
+      selectedRowSet.clear();
+      const lo = Math.min(anchorRowIdx, idx), hi = Math.max(anchorRowIdx, idx);
+      for(let i = lo; i <= hi; i++) selectedRowSet.add(i);
+    } else {
+      anchorRowIdx = idx;
+      selectedRowSet.clear();
+      selectedRowSet.add(idx);
+    }
+
+    const r = displayRows[idx];
+    if(r && r.kind === 'act'){
+      selectActivity(r.act.activity_id, false);
+    } else if(r && r.kind === 'wbs'){
+      selectedWbsCode = r.wbs_code;
+    }
+
+    if(centerScroll){
+      const targetTop = Math.max(0, idx * ROW_H - Math.round((tblBody.clientHeight || 400) * 0.38));
+      tblBody.scrollTop = targetTop;
+      gntBody.scrollTop = targetTop;
+    } else {
+      scrollRowIntoView(idx);
+    }
+    scrollColumnIntoView(colIdx);
+    renderTableRows(true);
+    renderGanttBody();
+  };
+
+  window.onRowClick = function(idx, ev){
     const r = displayRows[idx];
     if(!r) return;
+    const cellEl = ev && ev.target ? ev.target.closest('[data-ci]') : null;
+    if(cellEl) activeColIdx = Number(cellEl.dataset.ci || 0);
+
+    if(ev && ev.shiftKey && anchorRowIdx >= 0){
+      selectedRowSet.clear();
+      const lo = Math.min(anchorRowIdx, idx), hi = Math.max(anchorRowIdx, idx);
+      for(let i = lo; i <= hi; i++) selectedRowSet.add(i);
+      activeRowIdx = idx;
+      renderTableRows(true);
+      showToast(`Selected ${selectedRowSet.size} rows (Press Ctrl+C to copy to Excel)`);
+      return;
+    }
+    if(ev && (ev.ctrlKey || ev.metaKey)){
+      if(selectedRowSet.has(idx)) selectedRowSet.delete(idx);
+      else selectedRowSet.add(idx);
+      activeRowIdx = idx;
+      anchorRowIdx = idx;
+      renderTableRows(true);
+      return;
+    }
+
+    activeRowIdx = idx;
+    anchorRowIdx = idx;
+    selectedRowSet.clear();
+    selectedRowSet.add(idx);
+
     if(r.kind === 'block'){
       collapsedGroups.has(r.key) ? collapsedGroups.delete(r.key) : collapsedGroups.add(r.key);
       renderAll();
@@ -1455,12 +2626,15 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     }
     if(r.kind === 'wbs'){
       selectedWbsCode = r.wbs_code;
-      const wActs = ACTIVITIES.filter(a => a.wbs_code === r.wbs_code);
-      if(wActs.length){
-        selectActivity(wActs[0].activity_id, false);
+      const caretClicked = ev && ev.target && ev.target.classList && ev.target.classList.contains('p6-caret');
+      if(caretClicked || activeColIdx === 0){
+        collapsedGroups.has(r.key) ? collapsedGroups.delete(r.key) : collapsedGroups.add(r.key);
+        renderAll();
+      } else {
+        renderTableRows(true);
       }
-      collapsedGroups.has(r.key) ? collapsedGroups.delete(r.key) : collapsedGroups.add(r.key);
-      renderAll();
+      const wActs = ACTIVITIES.filter(a => a.wbs_code === r.wbs_code);
+      if(wActs.length) selectActivity(wActs[0].activity_id, false);
       return;
     }
     if(r.kind === 'act'){
@@ -1468,14 +2642,191 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     }
   };
 
-  /* ---------- 4. Primavera P6 Virtual-Viewport HiDPI Gantt Chart + Zoom Engine ---------- */
+  /* ---------- Excel Clipboard Copy (Ctrl+C -> Tab-Separated TSV for Direct Excel Paste) ---------- */
+  function rawCellValueForExcel(r, colKey){
+    if(r.kind === 'wbs' || r.kind === 'block'){
+      switch(colKey){
+        case 'wbs_code':           return r.wbs_code || '';
+        case 'activity_id':        return r.wbs_code || '';
+        case 'activity_name':      return r.name || '';
+        case 'original_duration':  return r.dur ?? '';
+        case 'bl_start':           return r.bl_s || '';
+        case 'bl_finish':          return r.bl_f || '';
+        case 'schedule_pct':       return fmtPct(r.sched_pct);
+        case 'actual_start':       return r.act_s || '';
+        case 'actual_finish':      return r.act_f || '';
+        case 'remaining_d':        return r.rem ?? '';
+        case 'pct_physical':       return fmtPct(r.pct);
+        case 'planned_qty':        return r.pqty ?? '';
+        case 'actual_qty':         return r.aqty ?? '';
+        case 'total_float':        return r.tf ?? '';
+        case 'budgeted_cost':      return r.cost ?? '';
+        case 'actual_cost':        return r.acost ?? '';
+        case 'ifc_elements_count': return r.ifc ?? '';
+        case 'wbs_path':           return r.wbs_path || '';
+        default:                   return '';
+      }
+    }
+    const a = r.act;
+    switch(colKey){
+      case 'wbs_code':           return a.wbs_code || '';
+      case 'activity_id':        return a.activity_id || '';
+      case 'activity_name':      return a.activity_name || '';
+      case 'original_duration':  return a.original_duration ?? '';
+      case 'bl_start':           return a.bl_start || '';
+      case 'bl_finish':          return a.bl_finish || '';
+      case 'schedule_pct':       return fmtPct(a.schedule_pct);
+      case 'actual_start':       return a.actual_start || '';
+      case 'actual_finish':      return a.actual_finish || '';
+      case 'remaining_d':        return a.remaining_d ?? '';
+      case 'pct_physical':       return fmtPct(a.pct_physical);
+      case 'planned_qty':        return a.planned_qty ?? '';
+      case 'actual_qty':         return a.actual_qty ?? '';
+      case 'remaining_qty':      return a.remaining_qty ?? '';
+      case 'qty_unit':           return a.qty_unit || '';
+      case 'budgeted_cost':      return a.budgeted_cost ?? '';
+      case 'actual_cost':        return a.actual_cost ?? '';
+      case 'total_float':        return a.total_float ?? '';
+      case 'free_float':         return a.free_float ?? '';
+      case 'ifc_elements_count': return a.ifc_elements_count ?? '';
+      case 'wbs_path':           return a.wbs_path || '';
+      case 'stage_code':         return a.stage_code || '';
+      case 'calendar_name':      return a.calendar_name || '';
+      case 'responsible_manager':return a.responsible_manager || '';
+      default:                   return a[colKey] ?? '';
+    }
+  }
+
+  window.copySelectedRowsToExcel = async function(){
+    let indices = [...selectedRowSet].filter(i => i >= 0 && i < displayRows.length).sort((a, b) => a - b);
+    if(!indices.length && activeRowIdx >= 0 && activeRowIdx < displayRows.length){
+      indices = [activeRowIdx];
+    }
+    if(!indices.length && selectedActId){
+      const i = displayRows.findIndex(r => r.kind === 'act' && r.act.activity_id === selectedActId);
+      if(i >= 0) indices = [i];
+    }
+    if(!indices.length){
+      showToast('Select one or more rows first (Shift+Click or ↑/↓) then press Ctrl+C');
+      return;
+    }
+    const cleanCell = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+    const headerLine = visibleColKeys.map(k => cleanCell(COL_BY_KEY[k].label)).join('\t');
+    const dataLines = indices.map(idx => {
+      const r = displayRows[idx];
+      return visibleColKeys.map(k => cleanCell(rawCellValueForExcel(r, k))).join('\t');
+    });
+    const tsv = [headerLine, ...dataLines].join('\n');
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(tsv);
+      } else {
+        throw new Error('fallback');
+      }
+    }catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = tsv;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    showToast(`Copied ${indices.length.toLocaleString()} row(s) to Excel clipboard — paste in Excel with Ctrl+V`);
+  };
+
+  /* ---------- Tracker Activity Table Keyboard Navigation (↑ ↓ ← →, Shift+↑↓, PageUp/Dn, Home/End, Enter, Ctrl+C, Ctrl+A) ---------- */
+  document.addEventListener('keydown', ev => {
+    const tag = (ev.target && ev.target.tagName) || '';
+    const inEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable);
+    if(inEditable) return;
+    if($('colModalBackdrop')?.style.display === 'flex' || $('excelModalBackdrop')?.style.display === 'flex' || $('xerModalBackdrop')?.style.display === 'flex') return;
+
+    // Ctrl+C -> Copy selected rows to Excel TSV
+    if((ev.ctrlKey || ev.metaKey) && (ev.key === 'c' || ev.key === 'C')){
+      const selTxt = window.getSelection ? window.getSelection().toString() : '';
+      if(!selTxt){
+        ev.preventDefault();
+        copySelectedRowsToExcel();
+      }
+      return;
+    }
+    // Ctrl+A -> Select all visible display rows (for bulk copy to Excel)
+    if((ev.ctrlKey || ev.metaKey) && (ev.key === 'a' || ev.key === 'A')){
+      ev.preventDefault();
+      selectedRowSet.clear();
+      const cap = Math.min(displayRows.length, 50000);
+      for(let i = 0; i < cap; i++) selectedRowSet.add(i);
+      renderTableRows(true);
+      showToast(`Selected all ${selectedRowSet.size.toLocaleString()} rows — press Ctrl+C to copy to Excel`);
+      return;
+    }
+
+    if(!displayRows.length) return;
+    if(activeRowIdx < 0){
+      const curIdx = selectedActId ? displayRows.findIndex(r => r.kind === 'act' && r.act.activity_id === selectedActId) : 0;
+      activeRowIdx = Math.max(0, curIdx);
+    }
+
+    if(ev.key === 'ArrowDown'){
+      ev.preventDefault();
+      setActiveTableCell(activeRowIdx + 1, activeColIdx, false, ev.shiftKey);
+    } else if(ev.key === 'ArrowUp'){
+      ev.preventDefault();
+      setActiveTableCell(activeRowIdx - 1, activeColIdx, false, ev.shiftKey);
+    } else if(ev.key === 'ArrowRight'){
+      ev.preventDefault();
+      const r = displayRows[activeRowIdx];
+      if(r && r.kind === 'wbs' && r.collapsed && activeColIdx === 0){
+        collapsedGroups.delete(r.key);
+        renderAll();
+      } else {
+        setActiveTableCell(activeRowIdx, activeColIdx + 1, false, false);
+      }
+    } else if(ev.key === 'ArrowLeft'){
+      ev.preventDefault();
+      const r = displayRows[activeRowIdx];
+      if(r && r.kind === 'wbs' && !r.collapsed && activeColIdx === 0){
+        collapsedGroups.add(r.key);
+        renderAll();
+      } else {
+        setActiveTableCell(activeRowIdx, activeColIdx - 1, false, false);
+      }
+    } else if(ev.key === 'PageDown'){
+      ev.preventDefault();
+      setActiveTableCell(activeRowIdx + 20, activeColIdx, false, ev.shiftKey);
+    } else if(ev.key === 'PageUp'){
+      ev.preventDefault();
+      setActiveTableCell(activeRowIdx - 20, activeColIdx, false, ev.shiftKey);
+    } else if(ev.key === 'Home'){
+      ev.preventDefault();
+      if(ev.ctrlKey) setActiveTableCell(0, 0, true, ev.shiftKey);
+      else setActiveTableCell(activeRowIdx, 0, false, false);
+    } else if(ev.key === 'End'){
+      ev.preventDefault();
+      if(ev.ctrlKey) setActiveTableCell(displayRows.length - 1, activeColIdx, true, ev.shiftKey);
+      else setActiveTableCell(activeRowIdx, visibleColKeys.length - 1, false, false);
+    } else if(ev.key === 'Enter'){
+      const r = displayRows[activeRowIdx];
+      if(!r) return;
+      ev.preventDefault();
+      if(r.kind === 'wbs' || r.kind === 'block'){
+        collapsedGroups.has(r.key) ? collapsedGroups.delete(r.key) : collapsedGroups.add(r.key);
+        renderAll();
+      } else if(r.kind === 'act'){
+        focusSelectedIn3d($('cbAutoIsolate3d')?.checked);
+      }
+    }
+  });
+
+  /* ---------- 7. Primavera P6 Virtual-Viewport HiDPI Gantt Chart + Theme-Aware Zoom Engine ---------- */
   const MIN_PX_DAY = 0.25;
   const MAX_PX_DAY = 44;
   const BASE_PX_DAY = 1.45;
   const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   const tblBody = $('p6-table-body-wrap');
-  const tblHdr = $('p6-table-hdr-wrap');
   const gntBody = $('p6-gantt-body-wrap');
   const gntHdr = $('p6-gantt-hdr-wrap');
   const gntSpacer = $('p6-gantt-spacer');
@@ -1483,19 +2834,12 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   let syncingScroll = false;
   let ganttRaf = 0;
 
-  function xOfMs(ms){
-    return ((ms - gMinMs) / DAY) * pxPerDay;
-  }
-
-  function msOfX(virtualX){
-    return gMinMs + (virtualX / pxPerDay) * DAY;
-  }
-
+  function xOfMs(ms){ return ((ms - gMinMs) / DAY) * pxPerDay; }
+  function msOfX(virtualX){ return gMinMs + (virtualX / pxPerDay) * DAY; }
   function pxToSlider(px){
     const t = Math.log(px / MIN_PX_DAY) / Math.log(MAX_PX_DAY / MIN_PX_DAY);
     return Math.round(Math.max(0, Math.min(1, t)) * 100);
   }
-
   function sliderToPx(val){
     const t = Math.max(0, Math.min(100, Number(val))) / 100;
     return MIN_PX_DAY * Math.pow(MAX_PX_DAY / MIN_PX_DAY, t);
@@ -1531,30 +2875,18 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     const anchorOffsetX = (typeof anchorClientX === 'number')
       ? Math.max(0, Math.min(viewW, anchorClientX - rect.left))
       : viewW * 0.35;
-
     const anchorMs = msOfX(gntBody.scrollLeft + anchorOffsetX);
     pxPerDay = clamped;
     updateGanttSpacer();
     syncZoomControlsUI();
-
-    const nextScrollLeft = Math.max(0, xOfMs(anchorMs) - anchorOffsetX);
-    gntBody.scrollLeft = nextScrollLeft;
+    gntBody.scrollLeft = Math.max(0, xOfMs(anchorMs) - anchorOffsetX);
     renderGanttHeader();
     renderGanttBody();
   }
 
-  window.zoomGanttBy = function(factor, anchorClientX){
-    setGanttZoom(pxPerDay * factor, anchorClientX);
-  };
-
-  window.setGanttPreset = function(val){
-    const target = parseFloat(val);
-    if(!isNaN(target)) setGanttZoom(target);
-  };
-
-  window.onGanttSliderInput = function(val){
-    setGanttZoom(sliderToPx(val));
-  };
+  window.zoomGanttBy = function(factor, anchorClientX){ setGanttZoom(pxPerDay * factor, anchorClientX); };
+  window.setGanttPreset = function(val){ const t = parseFloat(val); if(!isNaN(t)) setGanttZoom(t); };
+  window.onGanttSliderInput = function(val){ setGanttZoom(sliderToPx(val)); };
 
   window.zoomGanttFitAll = function(){
     const viewW = Math.max(240, gntBody.clientWidth - 220);
@@ -1573,23 +2905,21 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     gntBody.scrollLeft = Math.max(0, xOfMs(minT - 10 * DAY));
     renderGanttHeader();
     renderGanttBody();
-    showToast(`Gantt fitted to full visible schedule (${Math.round(spanDays)} days)`);
+    showToast(`Gantt fitted to visible schedule (${Math.round(spanDays)} days)`);
   };
 
   window.zoomGanttSelected = function(){
-    const a = selectedActId ? ACT_BY_ID[selectedActId] : null;
+    const a = ACT_BY_ID[selectedActId] || FULL_ACT_BY_ID[selectedActId] || null;
     const w = (!a && selectedWbsCode) ? WBS_BY_CODE[selectedWbsCode] : null;
     const sMs = a ? toMs(a.actual_start || a.bl_start) : (w ? toMs(w.bl_start) : null);
     const fMs = a ? toMs(a.actual_finish || a.bl_finish) : (w ? toMs(w.bl_finish) : null);
     if(!sMs || !fMs){ showToast('Select an activity or WBS row first'); return; }
     const durDays = Math.max(3, (fMs - sMs) / DAY + 1);
     const viewW = Math.max(260, gntBody.clientWidth);
-    const targetSpan = Math.max(28, durDays * 4.5);
-    pxPerDay = Math.max(MIN_PX_DAY, Math.min(MAX_PX_DAY, (viewW * 0.65) / targetSpan));
+    pxPerDay = Math.max(MIN_PX_DAY, Math.min(MAX_PX_DAY, (viewW * 0.65) / Math.max(28, durDays * 4.5)));
     updateGanttSpacer();
     syncZoomControlsUI();
-    const midMs = (sMs + fMs) / 2;
-    gntBody.scrollLeft = Math.max(0, xOfMs(midMs) - viewW * 0.35);
+    gntBody.scrollLeft = Math.max(0, xOfMs((sMs + fMs) / 2) - viewW * 0.35);
     renderGanttHeader();
     renderGanttBody();
   };
@@ -1597,8 +2927,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   window.scrollToDataDate = function(){
     const ddMs = toMs(dataDateStr);
     if(!ddMs) return;
-    const viewW = gntBody.clientWidth || 400;
-    gntBody.scrollLeft = Math.max(0, xOfMs(ddMs) - viewW * 0.25);
+    gntBody.scrollLeft = Math.max(0, xOfMs(ddMs) - (gntBody.clientWidth || 400) * 0.25);
     renderGanttHeader();
     renderGanttBody();
     showToast(`Centered on Data Date (${fmtP6Date(dataDateStr)})`);
@@ -1609,13 +2938,30 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     ganttRaf = requestAnimationFrame(() => {
       ganttRaf = 0;
       renderGanttHeader();
-      renderGanttHeader();
-    renderGanttBody();
+      renderGanttBody();
     });
+  }
+
+  function getGanttPalette(){
+    if(isDarkTheme()){
+      return {
+        hdrBg: '#162032', hdrLine: '#334155', hdrSubLine: '#243144', hdrTxt: '#e2e8f0', hdrMuted: '#94a3b8', friHdr: '#1e293b',
+        bodyBg: '#0f172a', gridSoft: '#1a2436', gridMajor: '#293548', friBg: '#131c2e',
+        rowLine: '#1a2436', selBg: 'rgba(37, 99, 235, 0.28)', sumBg: 'rgba(30, 41, 59, 0.65)',
+        sumBar: '#cbd5e1', txt: '#cbd5e1', txtSel: '#93c5fd', ddLine: '#38bdf8'
+      };
+    }
+    return {
+      hdrBg: '#e9ecf1', hdrLine: '#8e98a8', hdrSubLine: '#bfc6d2', hdrTxt: '#111827', hdrMuted: '#6b7280', friHdr: '#dce2ec',
+      bodyBg: '#ffffff', gridSoft: '#eef1f5', gridMajor: '#d1d8e2', friBg: '#f3f5f8',
+      rowLine: '#edf0f5', selBg: '#dbeafe', sumBg: 'rgba(248, 250, 252, 0.85)',
+      sumBar: '#111827', txt: '#1f2937', txtSel: '#003399', ddLine: '#0033ff'
+    };
   }
 
   function renderGanttHeader(){
     syncZoomControlsUI();
+    const P = getGanttPalette();
     const c = $('p6-gantt-hdr-canvas');
     const viewW = Math.max(100, gntHdr.clientWidth || 400);
     const H = 44;
@@ -1633,108 +2979,94 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     const visStartMs = msOfX(scrollX - 60);
     const visEndMs = msOfX(scrollX + viewW + 60);
 
-    ctx.fillStyle = '#e9ecf1';
+    ctx.fillStyle = P.hdrBg;
     ctx.fillRect(0, 0, viewW, H);
-
-    ctx.strokeStyle = '#9ca3af';
+    ctx.strokeStyle = P.hdrLine;
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, 22.5);
-    ctx.lineTo(viewW, 22.5);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 22.5); ctx.lineTo(viewW, 22.5); ctx.stroke();
 
     ctx.textBaseline = 'middle';
     const startYear = new Date(Math.max(gMinMs, visStartMs)).getUTCFullYear() - 1;
     const endYear = new Date(Math.min(gMaxMs, visEndMs)).getUTCFullYear() + 1;
 
     if(pxPerDay < 0.75){
-      // TIER: YEAR / QUARTER
       for(let y = startYear; y <= endYear; y++){
         const y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1);
         if(y1 < visStartMs || y0 > visEndMs) continue;
         const sx0 = xOfMs(y0) - scrollX, sx1 = xOfMs(y1) - scrollX;
-        ctx.strokeStyle = '#8e98a8';
+        ctx.strokeStyle = P.hdrLine;
         ctx.beginPath(); ctx.moveTo(Math.round(sx0) + 0.5, 0); ctx.lineTo(Math.round(sx0) + 0.5, 22); ctx.stroke();
         ctx.font = 'bold 11px "Segoe UI", sans-serif';
-        ctx.fillStyle = '#111827';
+        ctx.fillStyle = P.hdrTxt;
         ctx.textAlign = 'center';
         ctx.fillText(String(y), (Math.max(0, sx0) + Math.min(viewW, sx1)) / 2, 11);
-
         for(let q = 0; q < 4; q++){
           const q0 = Date.UTC(y, q * 3, 1), q1 = Date.UTC(y, (q + 1) * 3, 1);
           if(q1 < visStartMs || q0 > visEndMs) continue;
           const qx0 = xOfMs(q0) - scrollX, qx1 = xOfMs(q1) - scrollX;
-          ctx.strokeStyle = '#bfc6d2';
+          ctx.strokeStyle = P.hdrSubLine;
           ctx.beginPath(); ctx.moveTo(Math.round(qx0) + 0.5, 22); ctx.lineTo(Math.round(qx0) + 0.5, H); ctx.stroke();
           ctx.font = '600 10.5px "Segoe UI", sans-serif';
           ctx.fillText(`Q${q + 1}`, (qx0 + qx1) / 2, 33);
         }
       }
     } else if(pxPerDay < 3.6){
-      // TIER: YEAR / MONTH (P6 Default)
       for(let y = startYear; y <= endYear; y++){
         const y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1);
         if(y1 < visStartMs || y0 > visEndMs) continue;
         const sx0 = xOfMs(y0) - scrollX, sx1 = xOfMs(y1) - scrollX;
-        ctx.strokeStyle = '#8e98a8';
+        ctx.strokeStyle = P.hdrLine;
         ctx.beginPath(); ctx.moveTo(Math.round(sx0) + 0.5, 0); ctx.lineTo(Math.round(sx0) + 0.5, 22); ctx.stroke();
         ctx.font = 'bold 11px "Segoe UI", sans-serif';
-        ctx.fillStyle = '#111827';
+        ctx.fillStyle = P.hdrTxt;
         ctx.textAlign = 'center';
         ctx.fillText(String(y), (Math.max(0, sx0) + Math.min(viewW, sx1)) / 2, 11);
-
         for(let m = 0; m < 12; m++){
           const m0 = Date.UTC(y, m, 1), m1 = Date.UTC(y, m + 1, 1);
           if(m1 < visStartMs || m0 > visEndMs) continue;
           const mx0 = xOfMs(m0) - scrollX, mx1 = xOfMs(m1) - scrollX;
-          ctx.strokeStyle = '#bfc6d2';
+          ctx.strokeStyle = P.hdrSubLine;
           ctx.beginPath(); ctx.moveTo(Math.round(mx0) + 0.5, 22); ctx.lineTo(Math.round(mx0) + 0.5, H); ctx.stroke();
           ctx.font = '600 10.5px "Segoe UI", sans-serif';
           ctx.fillText(pxPerDay < 1.05 ? MONTHS[m][0] : MONTHS[m], (mx0 + mx1) / 2, 33);
         }
       }
     } else if(pxPerDay < 13){
-      // TIER: MONTH-YEAR / WEEK (Monday start dates)
       for(let y = startYear; y <= endYear; y++){
         for(let m = 0; m < 12; m++){
           const m0 = Date.UTC(y, m, 1), m1 = Date.UTC(y, m + 1, 1);
           if(m1 < visStartMs || m0 > visEndMs) continue;
           const mx0 = xOfMs(m0) - scrollX, mx1 = xOfMs(m1) - scrollX;
-          ctx.strokeStyle = '#8e98a8';
+          ctx.strokeStyle = P.hdrLine;
           ctx.beginPath(); ctx.moveTo(Math.round(mx0) + 0.5, 0); ctx.lineTo(Math.round(mx0) + 0.5, 22); ctx.stroke();
           ctx.font = 'bold 11px "Segoe UI", sans-serif';
-          ctx.fillStyle = '#111827';
+          ctx.fillStyle = P.hdrTxt;
           ctx.textAlign = 'center';
           ctx.fillText(`${MONTHS[m]} ${y}`, (Math.max(0, mx0) + Math.min(viewW, mx1)) / 2, 11);
         }
       }
-      // Align first Monday at or before visStartMs
       const dStart = new Date(Math.floor(visStartMs / DAY) * DAY);
-      const dayOfWk = dStart.getUTCDay();
-      let wkMs = dStart.getTime() - ((dayOfWk + 6) % 7) * DAY;
+      let wkMs = dStart.getTime() - ((dStart.getUTCDay() + 6) % 7) * DAY;
       ctx.font = '600 10px "Segoe UI", sans-serif';
-      ctx.fillStyle = '#1f2937';
+      ctx.fillStyle = P.hdrTxt;
       while(wkMs <= visEndMs){
-        const wx0 = xOfMs(wkMs) - scrollX;
-        const wx1 = xOfMs(wkMs + 7 * DAY) - scrollX;
-        ctx.strokeStyle = '#bfc6d2';
+        const wx0 = xOfMs(wkMs) - scrollX, wx1 = xOfMs(wkMs + 7 * DAY) - scrollX;
+        ctx.strokeStyle = P.hdrSubLine;
         ctx.beginPath(); ctx.moveTo(Math.round(wx0) + 0.5, 22); ctx.lineTo(Math.round(wx0) + 0.5, H); ctx.stroke();
-        const wd = new Date(wkMs);
         ctx.textAlign = 'center';
-        ctx.fillText(String(wd.getUTCDate()).padStart(2, '0'), (wx0 + wx1) / 2, 33);
+        ctx.fillText(String(new Date(wkMs).getUTCDate()).padStart(2, '0'), (wx0 + wx1) / 2, 33);
         wkMs += 7 * DAY;
       }
     } else {
-      // TIER: MONTH-YEAR / DAY (Detailed daily grid)
       for(let y = startYear; y <= endYear; y++){
         for(let m = 0; m < 12; m++){
           const m0 = Date.UTC(y, m, 1), m1 = Date.UTC(y, m + 1, 1);
           if(m1 < visStartMs || m0 > visEndMs) continue;
           const mx0 = xOfMs(m0) - scrollX, mx1 = xOfMs(m1) - scrollX;
-          ctx.strokeStyle = '#8e98a8';
+          ctx.strokeStyle = P.hdrLine;
           ctx.beginPath(); ctx.moveTo(Math.round(mx0) + 0.5, 0); ctx.lineTo(Math.round(mx0) + 0.5, 22); ctx.stroke();
           ctx.font = 'bold 11px "Segoe UI", sans-serif';
-          ctx.fillStyle = '#111827';
+          ctx.fillStyle = P.hdrTxt;
           ctx.textAlign = 'center';
           ctx.fillText(`${MONTHS[m]} ${y}`, (Math.max(0, mx0) + Math.min(viewW, mx1)) / 2, 11);
         }
@@ -1742,20 +3074,14 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       let dayMs = Math.floor(visStartMs / DAY) * DAY;
       ctx.textAlign = 'center';
       while(dayMs <= visEndMs){
-        const dx0 = xOfMs(dayMs) - scrollX;
-        const dx1 = xOfMs(dayMs + DAY) - scrollX;
-        const dd = new Date(dayMs);
-        const dow = dd.getUTCDay();
-        if(dow === 5){
-          ctx.fillStyle = '#dce2ec';
-          ctx.fillRect(dx0, 23, dx1 - dx0, 21);
-        }
-        ctx.strokeStyle = '#bfc6d2';
+        const dx0 = xOfMs(dayMs) - scrollX, dx1 = xOfMs(dayMs + DAY) - scrollX;
+        const dd = new Date(dayMs), dow = dd.getUTCDay();
+        if(dow === 5){ ctx.fillStyle = P.friHdr; ctx.fillRect(dx0, 23, dx1 - dx0, 21); }
+        ctx.strokeStyle = P.hdrSubLine;
         ctx.beginPath(); ctx.moveTo(Math.round(dx0) + 0.5, 22); ctx.lineTo(Math.round(dx0) + 0.5, H); ctx.stroke();
         ctx.font = pxPerDay >= 24 ? '600 9.5px "Segoe UI", sans-serif' : '600 10px "Segoe UI", sans-serif';
-        ctx.fillStyle = dow === 5 ? '#6b7280' : '#111827';
-        const label = pxPerDay >= 24 ? `${WEEKDAYS[dow]} ${dd.getUTCDate()}` : String(dd.getUTCDate());
-        ctx.fillText(label, (dx0 + dx1) / 2, 33);
+        ctx.fillStyle = dow === 5 ? P.hdrMuted : P.hdrTxt;
+        ctx.fillText(pxPerDay >= 24 ? `${WEEKDAYS[dow]} ${dd.getUTCDate()}` : String(dd.getUTCDate()), (dx0 + dx1) / 2, 33);
         dayMs += DAY;
       }
     }
@@ -1763,6 +3089,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 
   function renderGanttBody(){
     updateGanttSpacer();
+    const P = getGanttPalette();
     const c = $('p6-gantt-canvas');
     const viewW = Math.max(100, gntBody.clientWidth || 400);
     const viewH = Math.max(100, gntBody.clientHeight || 300);
@@ -1781,35 +3108,26 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     const visStartMs = msOfX(scrollX - 80);
     const visEndMs = msOfX(scrollX + viewW + 80);
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = P.bodyBg;
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // 1. Adaptive Vertical Gridlines (Quarter / Month / Week / Day)
     const startYear = new Date(Math.max(gMinMs, visStartMs)).getUTCFullYear() - 1;
     const endYear = new Date(Math.min(gMaxMs, visEndMs)).getUTCFullYear() + 1;
 
     if(pxPerDay >= 13){
-      // Daily grid + subtle non-working Friday shading (Afreximbank 6-day calendar)
       let dayMs = Math.floor(visStartMs / DAY) * DAY;
       while(dayMs <= visEndMs){
         const sx = xOfMs(dayMs) - scrollX;
         const dd = new Date(dayMs);
-        if(dd.getUTCDay() === 5){
-          ctx.fillStyle = '#f3f5f8';
-          ctx.fillRect(sx, 0, pxPerDay, viewH);
-        }
-        ctx.strokeStyle = dd.getUTCDate() === 1 ? '#cbd5e1' : '#eef1f5';
-        ctx.beginPath();
-        ctx.moveTo(Math.round(sx) + 0.5, 0);
-        ctx.lineTo(Math.round(sx) + 0.5, viewH);
-        ctx.stroke();
+        if(dd.getUTCDay() === 5){ ctx.fillStyle = P.friBg; ctx.fillRect(sx, 0, pxPerDay, viewH); }
+        ctx.strokeStyle = dd.getUTCDate() === 1 ? P.gridMajor : P.gridSoft;
+        ctx.beginPath(); ctx.moveTo(Math.round(sx) + 0.5, 0); ctx.lineTo(Math.round(sx) + 0.5, viewH); ctx.stroke();
         dayMs += DAY;
       }
     } else if(pxPerDay >= 3.6){
-      // Weekly dashed grid + solid Month grid
       const dStart = new Date(Math.floor(visStartMs / DAY) * DAY);
       let wkMs = dStart.getTime() - ((dStart.getUTCDay() + 6) % 7) * DAY;
-      ctx.strokeStyle = '#eceff4';
+      ctx.strokeStyle = P.gridSoft;
       ctx.setLineDash([2, 2]);
       while(wkMs <= visEndMs){
         const sx = Math.round(xOfMs(wkMs) - scrollX) + 0.5;
@@ -1817,7 +3135,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
         wkMs += 7 * DAY;
       }
       ctx.setLineDash([]);
-      ctx.strokeStyle = '#d1d8e2';
+      ctx.strokeStyle = P.gridMajor;
       for(let y = startYear; y <= endYear; y++){
         for(let m = 0; m < 12; m++){
           const m0 = Date.UTC(y, m, 1);
@@ -1827,9 +3145,8 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
         }
       }
     } else {
-      // Month or Quarter dashed grid
       const stepM = pxPerDay < 0.75 ? 3 : 1;
-      ctx.strokeStyle = '#e5e7eb';
+      ctx.strokeStyle = P.gridSoft;
       ctx.setLineDash([2, 2]);
       for(let y = startYear; y <= endYear; y++){
         for(let m = 0; m < 12; m += stepM){
@@ -1842,10 +3159,8 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       ctx.setLineDash([]);
     }
 
-    // 2. Render only visible rows (virtualized for instant 60fps zoom & scroll)
     const firstIdx = Math.max(0, Math.floor(scrollY / ROW_H));
     const lastIdx = Math.min(displayRows.length - 1, Math.ceil((scrollY + viewH) / ROW_H));
-
     ctx.font = '11px "Segoe UI", sans-serif';
     ctx.textBaseline = 'middle';
 
@@ -1857,27 +3172,26 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       const isSel = (r.kind === 'act' && r.act.activity_id === selectedActId) ||
                     (r.kind === 'wbs' && r.wbs_code === selectedWbsCode && !selectedActId);
       if(isSel){
-        ctx.fillStyle = '#dbeafe';
+        ctx.fillStyle = P.selBg;
         ctx.fillRect(0, yTop, viewW, ROW_H);
       } else if(r.kind === 'block' || r.kind === 'wbs'){
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.fillStyle = P.sumBg;
         ctx.fillRect(0, yTop, viewW, ROW_H);
       }
 
-      ctx.strokeStyle = '#edf0f5';
+      ctx.strokeStyle = P.rowLine;
       ctx.beginPath();
       ctx.moveTo(0, Math.round(yTop + ROW_H) - 0.5);
       ctx.lineTo(viewW, Math.round(yTop + ROW_H) - 0.5);
       ctx.stroke();
 
       if(r.kind === 'block' || r.kind === 'wbs'){
-        const sMs = toMs(r.bl_s);
-        const fMs = toMs(r.bl_f);
+        const sMs = toMs(r.bl_s), fMs = toMs(r.bl_f);
         if(!sMs || !fMs) continue;
         const x0 = Math.round(xOfMs(sMs) - scrollX);
         const x1 = Math.max(x0 + 4, Math.round(xOfMs(fMs + DAY) - scrollX));
         if(x1 >= -20 && x0 <= viewW + 20){
-          ctx.fillStyle = '#111827';
+          ctx.fillStyle = P.sumBar;
           ctx.fillRect(x0, yMid - 3, x1 - x0, 3);
           ctx.beginPath();
           ctx.moveTo(x0, yMid - 3); ctx.lineTo(x0 + 4, yMid - 3); ctx.lineTo(x0, yMid + 3); ctx.closePath();
@@ -1886,7 +3200,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
         }
         if(x1 >= -300 && x1 <= viewW + 40){
           ctx.font = 'bold 10.5px "Segoe UI", sans-serif';
-          ctx.fillStyle = '#111827';
+          ctx.fillStyle = P.sumBar;
           ctx.textAlign = 'left';
           const shortName = r.wbs ? `${r.wbs.structural_element} (${r.wbs.floor})` : r.name;
           ctx.fillText(`${fmtP6Date(r.bl_f)}, ${shortName}`, x1 + 6, yMid);
@@ -1901,9 +3215,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       if(!sMs || !fMs) continue;
       const x0 = Math.round(xOfMs(sMs) - scrollX);
       const x1 = Math.max(x0 + 3, Math.round(xOfMs(fMs + DAY) - scrollX));
-      const bw = x1 - x0;
-      const bh = 10;
-      const by = Math.round(yMid - bh / 2);
+      const bw = x1 - x0, bh = 10, by = Math.round(yMid - bh / 2);
 
       if(x1 >= -20 && x0 <= viewW + 20){
         const pct = Math.max(0, Math.min(100, a.pct_physical || 0));
@@ -1925,78 +3237,60 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       }
 
       if(x1 >= -360 && x1 <= viewW + 40){
-        ctx.fillStyle = isSel ? '#003399' : '#1f2937';
+        ctx.fillStyle = isSel ? P.txtSel : P.txt;
         ctx.textAlign = 'left';
         ctx.fillText(a.activity_name, x1 + 6, yMid);
       }
     }
 
-    // 3. Blue vertical Data Date line
     const ddMs = toMs(dataDateStr);
     if(ddMs){
       const ddx = Math.round(xOfMs(ddMs) - scrollX) + 0.5;
       if(ddx >= 0 && ddx <= viewW){
-        ctx.strokeStyle = '#0033ff';
+        ctx.strokeStyle = P.ddLine;
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(ddx, 0);
-        ctx.lineTo(ddx, viewH);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ddx, 0); ctx.lineTo(ddx, viewH); ctx.stroke();
       }
     }
   }
 
-  // Click on Gantt canvas selects the corresponding row and activity
   $('p6-gantt-canvas').addEventListener('click', ev => {
     const rect = gntBody.getBoundingClientRect();
-    const y = (ev.clientY - rect.top) + gntBody.scrollTop;
-    const idx = Math.floor(y / ROW_H);
-    if(idx >= 0 && idx < displayRows.length){
-      onRowClick(idx);
-    }
+    const idx = Math.floor(((ev.clientY - rect.top) + gntBody.scrollTop) / ROW_H);
+    if(idx >= 0 && idx < displayRows.length) onRowClick(idx);
   });
 
-  // Hover Tooltip on Gantt bars
   $('p6-gantt-canvas').addEventListener('mousemove', ev => {
     const rect = gntBody.getBoundingClientRect();
-    const y = (ev.clientY - rect.top) + gntBody.scrollTop;
-    const idx = Math.floor(y / ROW_H);
-    if(idx < 0 || idx >= displayRows.length){
-      gntTip.style.display = 'none';
-      return;
-    }
+    const idx = Math.floor(((ev.clientY - rect.top) + gntBody.scrollTop) / ROW_H);
+    if(idx < 0 || idx >= displayRows.length){ gntTip.style.display = 'none'; return; }
     const r = displayRows[idx];
     if(r.kind === 'act'){
       const a = r.act;
       gntTip.innerHTML = `<b>${esc(a.activity_id)}</b> · ${esc(a.activity_name)}<br>` +
         `BL: <b>${fmtP6Date(a.bl_start)}</b> ➔ <b>${fmtP6Date(a.bl_finish)}</b> (${Math.round(a.original_duration||0)}d)<br>` +
-        `Progress: <b>${Math.round(a.pct_physical||0)}%</b> · Rem: <b>${a.remaining_d ?? Math.round(a.original_duration||0)}d</b> · TF: <b>${Math.round(a.total_float||0)}d</b> · IFC: <b>${a.ifc_elements_count||0}</b>`;
+        `Sched: <b>${fmtPct(a.schedule_pct)}</b> · Perf: <b>${fmtPct(a.pct_physical)}</b> · Qty: <b>${fmtNum(a.actual_qty||0,1)} / ${fmtNum(a.planned_qty||0,1)} ${esc(a.qty_unit||'')}</b> · TF: <b>${Math.round(a.total_float||0)}d</b>`;
     } else {
       gntTip.innerHTML = `<b>${esc(r.name)}</b><br>` +
-        `${fmtP6Date(r.bl_s)} ➔ ${fmtP6Date(r.bl_f)} (${r.dur}d) · Complete: <b>${r.pct}%</b> · IFC: <b>${(r.ifc||0).toLocaleString()}</b>`;
+        `${fmtP6Date(r.bl_s)} ➔ ${fmtP6Date(r.bl_f)} (${r.dur}d) · Sched: <b>${fmtPct(r.sched_pct)}</b> · Perf: <b>${fmtPct(r.pct)}</b>`;
     }
     gntTip.style.display = 'block';
-    gntTip.style.left = Math.min(innerWidth - 330, ev.clientX + 14) + 'px';
+    gntTip.style.left = Math.min(innerWidth - 350, ev.clientX + 14) + 'px';
     gntTip.style.top = Math.min(innerHeight - 90, ev.clientY + 14) + 'px';
   });
   $('p6-gantt-canvas').addEventListener('mouseleave', () => { gntTip.style.display = 'none'; });
 
-  // Ctrl + Mouse Wheel over Gantt Body OR Header zooms anchored at cursor date
-  function onGanttWheelZoom(ev){
+  gntBody.addEventListener('wheel', ev => {
     if(ev.ctrlKey || ev.metaKey){
       ev.preventDefault();
-      const factor = ev.deltaY < 0 ? 1.18 : (1 / 1.18);
-      setGanttZoom(pxPerDay * factor, ev.clientX);
+      setGanttZoom(pxPerDay * (ev.deltaY < 0 ? 1.18 : 1 / 1.18), ev.clientX);
     }
-  }
-  gntBody.addEventListener('wheel', onGanttWheelZoom, {passive: false});
+  }, {passive: false});
   gntHdr.addEventListener('wheel', ev => {
     ev.preventDefault();
-    const factor = ev.deltaY < 0 ? 1.18 : (1 / 1.18);
-    setGanttZoom(pxPerDay * factor, ev.clientX);
+    setGanttZoom(pxPerDay * (ev.deltaY < 0 ? 1.18 : 1 / 1.18), ev.clientX);
   }, {passive: false});
 
-  // Primavera P6 Style Drag-to-Zoom on Timescale Header (drag right = zoom in, drag left = zoom out)
   let hdrZoomDrag = null;
   gntHdr.addEventListener('pointerdown', ev => {
     hdrZoomDrag = {startX: ev.clientX, startPx: pxPerDay, anchorX: ev.clientX};
@@ -2005,49 +3299,53 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   });
   gntHdr.addEventListener('pointermove', ev => {
     if(!hdrZoomDrag) return;
-    const dx = ev.clientX - hdrZoomDrag.startX;
-    const factor = Math.pow(1.008, dx);
-    setGanttZoom(hdrZoomDrag.startPx * factor, hdrZoomDrag.anchorX);
+    setGanttZoom(hdrZoomDrag.startPx * Math.pow(1.008, ev.clientX - hdrZoomDrag.startX), hdrZoomDrag.anchorX);
   });
   gntHdr.addEventListener('pointerup', () => { hdrZoomDrag = null; });
   gntHdr.addEventListener('dblclick', () => zoomGanttFitAll());
 
-  // Synchronize Vertical & Horizontal Scroll between Table and Gantt
+  // Vertical Scroll Sync + Virtual Table Row Windowing between Unified Table & Gantt
   tblBody.addEventListener('scroll', () => {
-    tblHdr.scrollLeft = tblBody.scrollLeft;
+    renderTableRows(false);
     if(syncingScroll) return;
     syncingScroll = true;
     gntBody.scrollTop = tblBody.scrollTop;
     syncingScroll = false;
     requestGanttPaint();
   });
-
   gntBody.addEventListener('scroll', () => {
     if(!syncingScroll){
       syncingScroll = true;
       tblBody.scrollTop = gntBody.scrollTop;
       syncingScroll = false;
+      renderTableRows(false);
     }
     requestGanttPaint();
   });
 
-  /* ---------- 5. Select Activity & Populate All 5 Primavera P6 Bottom Detail Tabs ---------- */
+  /* ---------- 8. Select Activity & Populate All 5 Primavera P6 Bottom Detail Tabs ---------- */
   window.selectActivity = function(actId, scrollIntoView){
-    const a = ACT_BY_ID[actId];
+    const a = ACT_BY_ID[actId] || FULL_ACT_BY_ID[actId];
     if(!a) return;
+    const isBimEditable = !!ACT_BY_ID[actId];
     selectedActId = actId;
     selectedWbsCode = a.wbs_code;
-
-    // Highlight in table
-    document.querySelectorAll('#p6-table-rows .p6-row.selected').forEach(el => el.classList.remove('selected'));
-    const rowEl = document.getElementById(`row-act-${actId}`);
-    if(rowEl){
-      rowEl.classList.add('selected');
+    const foundRowIdx = displayRows.findIndex(r => r.kind === 'act' && r.act.activity_id === actId);
+    if(foundRowIdx >= 0){
+      activeRowIdx = foundRowIdx;
+      if(!selectedRowSet.has(foundRowIdx)){
+        anchorRowIdx = foundRowIdx;
+        selectedRowSet.clear();
+        selectedRowSet.add(foundRowIdx);
+      }
       if(scrollIntoView){
-        rowEl.scrollIntoView({block: 'center'});
+        const targetTop = Math.max(0, foundRowIdx * ROW_H - Math.round((tblBody.clientHeight || 400) * 0.4));
+        tblBody.scrollTop = targetTop;
+        gntBody.scrollTop = targetTop;
       }
     }
-    // Scroll Gantt horizontally to bring selected activity's start date into view
+    renderTableRows(true);
+
     const sMs = toMs(a.actual_start || a.bl_start);
     if(sMs){
       const barX = xOfMs(sMs);
@@ -2059,22 +3357,25 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     renderGanttHeader();
     renderGanttBody();
 
-    // Populate Header Bar
     $('detActId').value = a.activity_id;
     $('detActName').value = a.activity_name;
+    $('btnSaveAct').disabled = !isBimEditable;
+    $('detScopeBadge').textContent = isBimEditable
+      ? 'Project: PAFBN0327-R.03 (Live BIM Linked)'
+      : 'Full XER Reference Activity (Non-BIM)';
 
-    // Tab 1: General
+    // General
     $('genActType').value = a.activity_type || 'Task Dependent';
     $('genDurType').value = a.duration_type || 'Fixed Duration & Units';
     $('genPctType').value = a.complete_pct_type || 'Physical';
     $('genCalendar').value = a.calendar_name || 'Afrexim - 6 Days 01';
-    $('genWbs').value = `${a.wbs_code}  ${a.wbs_name || ''}`;
+    $('genWbs').value = a.wbs_path || `${a.wbs_code} · ${a.wbs_name || ''}`;
     $('genManager').value = a.responsible_manager || 'T-Afrexim Bank';
     $('genPrimRsrc').value = a.primary_resource || '';
 
-    // Tab 2: Status
+    // Status + Qty & Cost
     const origDur = Math.round((a.original_duration || 0) * 10) / 10;
-    const pct = Math.round((a.pct_physical || 0) * 10) / 10;
+    const pct = Math.round((a.pct_physical || 0) * 100) / 100;
     const remDur = a.remaining_d != null ? Math.round(a.remaining_d * 10) / 10 : Math.round(origDur * (1 - pct / 100) * 10) / 10;
     const actDur = pct > 0 ? Math.max(0, Math.round((origDur - remDur) * 10) / 10) : 0;
 
@@ -2099,6 +3400,16 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     $('stCstr2').value = a.cstr_type2 || '< None >';
     $('stCstrDate2').value = a.cstr_date2 || '';
 
+    const pQty = Math.round((a.planned_qty || 0) * 100) / 100;
+    const aQty = Math.round((a.actual_qty || 0) * 100) / 100;
+    const rQty = Math.max(0, Math.round((pQty - aQty) * 100) / 100);
+    $('stQtyUnitLbl').textContent = a.qty_unit || 'm³';
+    $('stPlanQty').value = pQty;
+    $('stActQty').value = aQty;
+    $('stRemQty').value = rQty;
+    $('stBudCost').value = '$' + fmtNum(a.budgeted_cost || 0, 0) + ' USD';
+    $('stActCost').value = '$' + fmtNum(a.actual_cost || 0, 0) + ' USD';
+
     const bLbr = a.budgeted_labor_units || 0;
     const aLbr = a.actual_labor_units || 0;
     const rLbr = a.remaining_labor_units != null ? a.remaining_labor_units : Math.max(0, bLbr - aLbr);
@@ -2107,14 +3418,10 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     $('stLbrRem').value = rLbr;
     $('stLbrAtComp').value = Math.round((aLbr + rLbr) * 100) / 100;
 
-    // Tab 3 & Tab 4: Fetch Relationships (Predecessors & Successors) + Resources on demand (cached per activity)
     loadActivityDetails(actId);
-
-    // Tab 5: Linked 3D BIM Elements
     loadBimElementsForActivity(a);
 
-    // Sync with Side-by-Side 3D Viewer if open
-    if(document.body.classList.contains('show-3d-dock')){
+    if(isBimEditable && document.body.classList.contains('show-3d-dock')){
       focusSelectedIn3d($('cbAutoIsolate3d').checked);
     }
   };
@@ -2150,19 +3457,18 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     }catch(e){}
   }
 
-  /* ---------- 6. Resources Tab Rendering & Editing ---------- */
+  /* ---------- 9. Resources & Relationships Tabs ---------- */
   function renderResourcesTab(actId){
     const list = RSRC_BY_ACT[actId] || [];
     const tb = $('rsrcTableBody');
     selectedRsrcId = list[0]?.id || null;
     if(!list.length){
-      tb.innerHTML = '<tr><td colspan="11" style="color:#6b7280;padding:8px">No resource assignments for this activity. Click "➕ Add Resource" to assign one.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="11" style="color:var(--p6-muted);padding:8px">No resource assignments for this activity.</td></tr>';
       return;
     }
     tb.innerHTML = list.map(r => {
       const icon = r.rsrc_type === 'RT_Labor' ? '👷' : (r.rsrc_type === 'RT_Equip' ? '🏗' : '🧱');
-      const isSel = r.id === selectedRsrcId;
-      return `<tr class="${isSel ? 'sel' : ''}" onclick="selectResourceRow(${r.id}, this)">
+      return `<tr class="${r.id === selectedRsrcId ? 'sel' : ''}" onclick="selectResourceRow(${r.id}, this)">
         <td>${icon} ${esc(r.rsrc_id_name)}</td>
         <td>${esc(r.price_per_unit)}</td>
         <td>${esc(r.rate_type)}</td>
@@ -2185,32 +3491,25 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   };
 
   window.updateResourceInline = async function(rid, field, val){
-    const list = RSRC_BY_ACT[selectedActId] || [];
-    const item = list.find(x => x.id === rid);
+    const item = (RSRC_BY_ACT[selectedActId] || []).find(x => x.id === rid);
     if(!item) return;
     if(field === 'is_primary') item.is_primary = val ? 1 : 0;
     else if(field === 'budgeted_units' || field === 'actual_units'){
       item[field] = parseFloat(val || '0');
       item.remaining_units = Math.max(0, Math.round((item.budgeted_units - item.actual_units) * 100) / 100);
     } else item[field] = val;
-
-    await fetch('/api/p6/resource', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({action: 'update', ...item})
-    });
+    await fetch('/api/p6/resource', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'update', ...item})});
     renderResourcesTab(selectedActId);
     showToast(`Updated resource ${item.rsrc_id_name}`);
   };
 
   window.promptAddResource = async function(){
     if(!selectedActId) return;
-    const name = prompt('Enter Resource ID.Name (e.g. HAC-LBR-STR-CPR.Concrete Pouring or Slab-Conc(m3)):', 'HAC-LBR-STR.Structural Crew');
+    const name = prompt('Enter Resource ID.Name:', 'HAC-LBR-STR.Structural Crew');
     if(!name) return;
     const bud = parseFloat(prompt('Enter Budgeted Units:', '10') || '10');
     const r = await fetch('/api/p6/resource', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({action: 'add', activity_id: selectedActId, rsrc_id_name: name, budgeted_units: bud, actual_units: 0})
     });
     const res = await r.json();
@@ -2223,17 +3522,12 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 
   window.removeSelectedResource = async function(){
     if(!selectedRsrcId || !selectedActId) return;
-    await fetch('/api/p6/resource', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({action: 'delete', id: selectedRsrcId})
-    });
+    await fetch('/api/p6/resource', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'delete', id:selectedRsrcId})});
     RSRC_BY_ACT[selectedActId] = (RSRC_BY_ACT[selectedActId] || []).filter(x => x.id !== selectedRsrcId);
     renderResourcesTab(selectedActId);
     showToast('Removed resource assignment');
   };
 
-  /* ---------- 7. Relationships Tab (Predecessors & Successors + GoTo) ---------- */
   function renderRelationshipsTab(actId){
     const preds = REL_BY_SUCC[actId] || [];
     const succs = REL_BY_PRED[actId] || [];
@@ -2243,109 +3537,66 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     selectedSuccRelId = succs[0]?.id || null;
 
     $('predTableBody').innerHTML = preds.length ? preds.map(p => `
-      <tr class="${p.id === selectedPredRelId ? 'sel' : ''}" data-pred-act="${esc(p.pred_activity_id)}" onclick="selectRelRow('pred', ${p.id}, this)" ondblclick="gotoActivityById('${esc(p.pred_activity_id)}')">
+      <tr class="${p.id === selectedPredRelId ? 'sel' : ''}" onclick="selectRelRow('pred', ${p.id}, this)" ondblclick="gotoActivityById('${esc(p.pred_activity_id)}')">
         <td>${p.is_critical ? '🟥 Yes' : '🟩 No'}</td>
         <td style="text-align:center"><input type="checkbox" ${p.is_driving ? 'checked' : ''} onchange="updateRelInline(${p.id}, 'is_driving', this.checked)"></td>
         <td style="font-family:var(--mono)">${esc(p.pred_activity_id)}</td>
         <td>${esc(p.pred_activity_name)}</td>
-        <td>
-          <select onchange="updateRelInline(${p.id}, 'rel_type', this.value)" style="background:transparent;color:inherit;border:0;font:inherit">
-            ${['FS','SS','FF','SF'].map(t => `<option value="${t}" ${p.rel_type===t?'selected':''}>${t}</option>`).join('')}
-          </select>
-        </td>
+        <td><select onchange="updateRelInline(${p.id}, 'rel_type', this.value)" style="background:transparent;color:inherit;border:0;font:inherit">${['FS','SS','FF','SF'].map(t => `<option value="${t}" ${p.rel_type===t?'selected':''}>${t}</option>`).join('')}</select></td>
         <td class="num-col"><input type="number" value="${p.lag_days}" style="width:46px;text-align:right" onchange="updateRelInline(${p.id}, 'lag_days', this.value)"></td>
       </tr>
-    `).join('') : '<tr><td colspan="6" style="color:#6b7280;padding:6px">No predecessors assigned.</td></tr>';
+    `).join('') : '<tr><td colspan="6" style="color:var(--p6-muted);padding:6px">No predecessors assigned.</td></tr>';
 
     $('succTableBody').innerHTML = succs.length ? succs.map(s => `
-      <tr class="${s.id === selectedSuccRelId ? 'sel' : ''}" data-succ-act="${esc(s.succ_activity_id)}" onclick="selectRelRow('succ', ${s.id}, this)" ondblclick="gotoActivityById('${esc(s.succ_activity_id)}')">
+      <tr class="${s.id === selectedSuccRelId ? 'sel' : ''}" onclick="selectRelRow('succ', ${s.id}, this)" ondblclick="gotoActivityById('${esc(s.succ_activity_id)}')">
         <td>${s.is_critical ? '🟥 Yes' : '🟩 No'}</td>
         <td style="text-align:center"><input type="checkbox" ${s.is_driving ? 'checked' : ''} onchange="updateRelInline(${s.id}, 'is_driving', this.checked)"></td>
         <td style="font-family:var(--mono)">${esc(s.succ_activity_id)}</td>
         <td>${esc(s.succ_activity_name)}</td>
-        <td>
-          <select onchange="updateRelInline(${s.id}, 'rel_type', this.value)" style="background:transparent;color:inherit;border:0;font:inherit">
-            ${['FS','SS','FF','SF'].map(t => `<option value="${t}" ${s.rel_type===t?'selected':''}>${t}</option>`).join('')}
-          </select>
-        </td>
+        <td><select onchange="updateRelInline(${s.id}, 'rel_type', this.value)" style="background:transparent;color:inherit;border:0;font:inherit">${['FS','SS','FF','SF'].map(t => `<option value="${t}" ${s.rel_type===t?'selected':''}>${t}</option>`).join('')}</select></td>
         <td class="num-col"><input type="number" value="${s.lag_days}" style="width:46px;text-align:right" onchange="updateRelInline(${s.id}, 'lag_days', this.value)"></td>
         <td>${fmtP6Date(s.succ_start)}</td>
         <td>${fmtP6Date(s.succ_finish)}</td>
       </tr>
-    `).join('') : '<tr><td colspan="8" style="color:#6b7280;padding:6px">No successors assigned.</td></tr>';
+    `).join('') : '<tr><td colspan="8" style="color:var(--p6-muted);padding:6px">No successors assigned.</td></tr>';
   }
 
   window.selectRelRow = function(side, relId, trEl){
-    if(side === 'pred'){
-      selectedPredRelId = relId;
-      document.querySelectorAll('#predTableBody tr').forEach(tr => tr.classList.remove('sel'));
-    } else {
-      selectedSuccRelId = relId;
-      document.querySelectorAll('#succTableBody tr').forEach(tr => tr.classList.remove('sel'));
-    }
+    if(side === 'pred'){ selectedPredRelId = relId; document.querySelectorAll('#predTableBody tr').forEach(tr => tr.classList.remove('sel')); }
+    else { selectedSuccRelId = relId; document.querySelectorAll('#succTableBody tr').forEach(tr => tr.classList.remove('sel')); }
     trEl.classList.add('sel');
   };
-
   window.gotoSelectedRelationship = function(side){
     const list = side === 'pred' ? (REL_BY_SUCC[selectedActId] || []) : (REL_BY_PRED[selectedActId] || []);
-    const targetRelId = side === 'pred' ? selectedPredRelId : selectedSuccRelId;
-    const rel = list.find(x => x.id === targetRelId) || list[0];
-    if(!rel) return;
-    const targetActId = side === 'pred' ? rel.pred_activity_id : rel.succ_activity_id;
-    gotoActivityById(targetActId);
+    const rel = list.find(x => x.id === (side === 'pred' ? selectedPredRelId : selectedSuccRelId)) || list[0];
+    if(rel) gotoActivityById(side === 'pred' ? rel.pred_activity_id : rel.succ_activity_id);
   };
-
   window.gotoActivityById = function(targetActId){
-    if(!ACT_BY_ID[targetActId]){
-      showToast(`Activity ${targetActId} is outside the structural BIM scope`);
-      return;
-    }
-    // Reset filters if hidden
-    if($('fBlock').value !== 'ALL' && ACT_BY_ID[targetActId].block_villa !== $('fBlock').value){
-      $('fBlock').value = 'ALL';
-    }
-    if($('fFloor').value !== 'ALL' && ACT_BY_ID[targetActId].floor !== $('fFloor').value){
-      $('fFloor').value = 'ALL';
-    }
-    $('fSearch').value = '';
-    renderAll();
+    if(!ACT_BY_ID[targetActId]){ showToast(`Activity ${targetActId} is outside the structural BIM scope`); return; }
+    $('fBlock').value = 'ALL'; $('fFloor').value = 'ALL'; $('fSearch').value = '';
+    if(scopeMode !== 'bim'){ $('p6ScopeSel').value = 'bim'; onScopeChange('bim'); }
+    else renderAll();
     selectActivity(targetActId, true);
     showToast(`Jumped to ${targetActId}`);
   };
-
   window.updateRelInline = async function(relId, field, val){
-    const allRels = [...(REL_BY_SUCC[selectedActId] || []), ...(REL_BY_PRED[selectedActId] || [])];
-    const rel = allRels.find(x => x.id === relId);
+    const rel = [...(REL_BY_SUCC[selectedActId] || []), ...(REL_BY_PRED[selectedActId] || [])].find(x => x.id === relId);
     if(!rel) return;
     if(field === 'is_driving') rel.is_driving = val ? 1 : 0;
     else if(field === 'lag_days') rel.lag_days = parseFloat(val || '0');
     else rel[field] = val;
-
-    await fetch('/api/p6/relationship', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({action: 'update', ...rel})
-    });
+    await fetch('/api/p6/relationship', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'update', ...rel})});
     showToast(`Updated relationship (${rel.rel_type}, lag ${rel.lag_days}d)`);
   };
-
   window.promptAssignRelationship = async function(side){
     if(!selectedActId) return;
     const otherId = prompt(`Enter ${side === 'pred' ? 'Predecessor' : 'Successor'} Activity ID:`, '');
     if(!otherId) return;
     const relType = (prompt('Relationship Type (FS, SS, FF, SF):', 'FS') || 'FS').toUpperCase();
     const lag = parseFloat(prompt('Lag (days):', '0') || '0');
-    const payload = {
-      action: 'add',
-      pred_activity_id: side === 'pred' ? otherId.trim() : selectedActId,
-      succ_activity_id: side === 'pred' ? selectedActId : otherId.trim(),
-      rel_type: relType,
-      lag_days: lag
-    };
     const r = await fetch('/api/p6/relationship', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload)
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action:'add', pred_activity_id: side==='pred'?otherId.trim():selectedActId, succ_activity_id: side==='pred'?selectedActId:otherId.trim(), rel_type:relType, lag_days:lag})
     });
     const res = await r.json();
     if(res.ok){
@@ -2353,28 +3604,20 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       (REL_BY_PRED[nr.pred_activity_id] = REL_BY_PRED[nr.pred_activity_id] || []).push(nr);
       (REL_BY_SUCC[nr.succ_activity_id] = REL_BY_SUCC[nr.succ_activity_id] || []).push(nr);
       renderRelationshipsTab(selectedActId);
-      showToast(`Assigned ${side === 'pred' ? 'Predecessor' : 'Successor'} ${otherId}`);
+      showToast(`Assigned ${otherId}`);
     }
   };
-
   window.removeSelectedRelationship = async function(side){
     const relId = side === 'pred' ? selectedPredRelId : selectedSuccRelId;
     if(!relId) return;
-    await fetch('/api/p6/relationship', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({action: 'delete', id: relId})
-    });
-    if(side === 'pred'){
-      REL_BY_SUCC[selectedActId] = (REL_BY_SUCC[selectedActId] || []).filter(x => x.id !== relId);
-    } else {
-      REL_BY_PRED[selectedActId] = (REL_BY_PRED[selectedActId] || []).filter(x => x.id !== relId);
-    }
+    await fetch('/api/p6/relationship', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'delete', id:relId})});
+    if(side === 'pred') REL_BY_SUCC[selectedActId] = (REL_BY_SUCC[selectedActId] || []).filter(x => x.id !== relId);
+    else REL_BY_PRED[selectedActId] = (REL_BY_PRED[selectedActId] || []).filter(x => x.id !== relId);
     renderRelationshipsTab(selectedActId);
     showToast('Removed relationship');
   };
 
-  /* ---------- 8. Linked 3D BIM Elements Tab & Live Save ---------- */
+  /* ---------- 10. BIM Elements Tab, Actual Qty Sync & Live Save ---------- */
   async function loadBimElementsForActivity(a){
     const tb = $('bimTableBody');
     $('bimSummaryLabel').textContent = `Loading linked BIM elements for WBS ${a.wbs_code}…`;
@@ -2384,7 +3627,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       const rows = data.rows || [];
       $('bimSummaryLabel').textContent = `${data.distinct_elements || rows.length} linked 3D BIM elements in WBS ${a.wbs_code}`;
       if(!rows.length){
-        tb.innerHTML = '<tr><td colspan="9" style="color:#6b7280;padding:8px">No linked BIM elements found for this activity.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="9" style="color:var(--p6-muted);padding:8px">No linked BIM elements found for this activity.</td></tr>';
         return;
       }
       tb.innerHTML = rows.map(e => `
@@ -2409,14 +3652,13 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     const a = ACT_BY_ID[selectedActId];
     if(!a) return;
     if(which === 'start'){
-      if($('stStartedCb').checked && !$('stActStart').value){
-        $('stActStart').value = a.bl_start || dataDateStr;
-      }
+      if($('stStartedCb').checked && !$('stActStart').value) $('stActStart').value = a.bl_start || dataDateStr;
     } else if(which === 'finish'){
       if($('stFinishedCb').checked){
         if(!$('stActFinish').value) $('stActFinish').value = a.bl_finish || dataDateStr;
         $('stPhysPct').value = 100;
         $('stRemDur').value = 0;
+        $('stActQty').value = a.planned_qty || 0;
       }
     }
     saveCurrentActivity();
@@ -2427,7 +3669,13 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     if(!a) return;
     const pct = Math.max(0, Math.min(100, parseFloat(val || '0')));
     const orig = parseFloat($('stOrigDur').value || a.original_duration || 0);
+    const pQty = parseFloat($('stPlanQty').value || a.planned_qty || 0);
     $('stRemDur').value = Math.max(0, Math.round(orig * (1 - pct / 100) * 10) / 10);
+    if(pQty > 0){
+      const aq = Math.round(pQty * (pct / 100) * 100) / 100;
+      $('stActQty').value = aq;
+      $('stRemQty').value = Math.max(0, Math.round((pQty - aq) * 100) / 100);
+    }
     if(pct > 0) $('stStartedCb').checked = true;
     if(pct >= 100){
       $('stFinishedCb').checked = true;
@@ -2436,10 +3684,30 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     saveCurrentActivity();
   };
 
+  window.onActualQtyInput = function(val){
+    const a = ACT_BY_ID[selectedActId];
+    if(!a) return;
+    const aq = Math.max(0, parseFloat(val || '0'));
+    const pQty = parseFloat($('stPlanQty').value || a.planned_qty || 0);
+    const orig = parseFloat($('stOrigDur').value || a.original_duration || 0);
+    if(pQty > 0){
+      const pct = Math.max(0, Math.min(100, Math.round((aq / pQty) * 1000) / 10));
+      $('stPhysPct').value = pct;
+      $('stRemQty').value = Math.max(0, Math.round((pQty - aq) * 100) / 100);
+      $('stRemDur').value = Math.max(0, Math.round(orig * (1 - pct / 100) * 10) / 10);
+      if(pct > 0) $('stStartedCb').checked = true;
+      if(pct >= 100){
+        $('stFinishedCb').checked = true;
+        if(!$('stActFinish').value) $('stActFinish').value = a.bl_finish || dataDateStr;
+      }
+    }
+    saveCurrentActivity();
+  };
+
   window.saveCurrentActivity = async function(){
     if(!selectedActId) return;
     const a = ACT_BY_ID[selectedActId];
-    if(!a) return;
+    if(!a){ showToast('Select a BIM-linked structural activity to save'); return; }
 
     const payload = {
       activity_id: selectedActId,
@@ -2447,6 +3715,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
       original_duration: parseFloat($('stOrigDur').value || '0'),
       remaining_d: parseFloat($('stRemDur').value || '0'),
       pct_physical: parseFloat($('stPhysPct').value || '0'),
+      actual_qty: parseFloat($('stActQty').value || '0'),
       actual_start: $('stStartedCb').checked ? ($('stActStart').value || a.bl_start) : null,
       actual_finish: $('stFinishedCb').checked ? ($('stActFinish').value || a.bl_finish) : null,
       total_float: parseFloat($('stTotFloat').value || '0'),
@@ -2471,28 +3740,15 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
 
     try{
       const r = await fetch('/api/p6/activity', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload)
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
       });
       const res = await r.json();
       if(res.ok && res.updated_activities && res.updated_activities[0]){
         Object.assign(a, res.updated_activities[0]);
-        // Also sync to localStorage so 4D Timeline browser session reflects it immediately
-        try{
-          const savedLocal = JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{"acts":{}}');
-          savedLocal.acts = savedLocal.acts || {};
-          savedLocal.acts[a.activity_id] = {
-            act_s: a.actual_start,
-            act_f: a.actual_finish,
-            pct: a.pct_physical,
-            rem: a.remaining_d
-          };
-          localStorage.setItem('hac_4d_actuals_v1', JSON.stringify(savedLocal));
-        }catch(e){}
+        loadedDetailsSet.delete(selectedActId);
         renderAll();
         selectActivity(selectedActId, false);
-        showToast(`Saved ${selectedActId} (${res.updated_elements} linked BIM element-stages synced)`);
+        showToast(`Saved ${selectedActId} · Actual Qty ${a.actual_qty} ${a.qty_unit || ''} (${res.updated_elements} BIM elements synced)`);
       }
     }catch(err){
       showToast('Failed to save activity update');
@@ -2503,17 +3759,52 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     if(!val) return;
     dataDateStr = val;
     $('sbDataDate').textContent = fmtP6Date(val);
-    await fetch('/api/progress/bulk', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({data_date: val})
-    });
+    await fetch('/api/progress/bulk', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data_date:val})});
     renderGanttHeader();
     renderGanttBody();
     showToast(`Data Date updated to ${fmtP6Date(val)}`);
   };
 
-  /* ---------- 9. Side-by-Side Dynamic 3D Viewer Dock & Bidirectional Bridge ---------- */
+  /* ---------- 11. Excel Export & Import Modal ---------- */
+  window.openExcelModal = function(){
+    $('xlExportDate').value = dataDateStr || '2026-11-01';
+    $('excelModalBackdrop').style.display = 'flex';
+  };
+  window.closeExcelModal = function(){ $('excelModalBackdrop').style.display = 'none'; };
+
+  window.downloadExcelProgress = function(){
+    const dt = $('xlExportDate').value || dataDateStr || '2026-11-01';
+    const sc = $('xlExportScope').value || 'all';
+    const blk = $('fBlock').value || 'ALL';
+    const incEl = $('xlIncludeElements').checked ? '&include_elements=1' : '';
+    window.location.href = `/api/progress/export-excel?date=${encodeURIComponent(dt)}&scope=${encodeURIComponent(sc)}&block=${encodeURIComponent(blk)}${incEl}`;
+    showToast(`Downloading Activity_Progress_${dt}_${sc}.xlsx`);
+  };
+
+  window.uploadExcelProgress = async function(){
+    const fi = $('xlFileInput');
+    if(!fi.files || !fi.files[0]){ showToast('Select an updated .xlsx file first'); return; }
+    const fd = new FormData();
+    fd.append('file', fi.files[0]);
+    showToast('Importing Excel progress…');
+    try{
+      const r = await fetch('/api/progress/import-excel', {method: 'POST', body: fd});
+      const res = await r.json();
+      if(res.ok){
+        closeExcelModal();
+        showToast(`Excel synced: ${res.updated_activities} activities & ${res.updated_elements} BIM elements updated`);
+        loadedDetailsSet.clear();
+        await initTracker();
+        if(scopeMode === 'full_xer') loadFullXerPage();
+      } else {
+        showToast('Import error: ' + (res.error || 'Unknown'));
+      }
+    }catch(e){
+      showToast('Excel import failed');
+    }
+  };
+
+  /* ---------- 12. Side-by-Side 3D Viewer Dock, Theme Sync & Splitters ---------- */
   let viewerLoaded = false;
   window.toggle3dDock = function(force){
     const open = typeof force === 'boolean' ? force : !document.body.classList.contains('show-3d-dock');
@@ -2521,7 +3812,7 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     $('btnToggle3dDock').classList.toggle('active-toggle', open);
     if(open && !viewerLoaded){
       const a = ACT_BY_ID[selectedActId];
-      const wbsParam = a ? `?wbs=${encodeURIComponent(a.wbs_code)}&act=${encodeURIComponent(a.activity_id)}` : '';
+      const wbsParam = a ? `?v=20261204&dock=1&wbs=${encodeURIComponent(a.wbs_code)}&act=${encodeURIComponent(a.activity_id)}` : '?v=20261204&dock=1';
       $('p6-3d-iframe').src = `/static/viewer/lean_viewer_view.html${wbsParam}`;
       viewerLoaded = true;
     } else if(open && selectedActId){
@@ -2531,37 +3822,21 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   };
 
   window.focusSelectedIn3d = function(isolateMode){
-    if(!selectedActId) return;
     const a = ACT_BY_ID[selectedActId];
     if(!a) return;
-    if(!document.body.classList.contains('show-3d-dock')){
-      toggle3dDock(true);
-    }
+    if(!document.body.classList.contains('show-3d-dock')) toggle3dDock(true);
     const ifr = $('p6-3d-iframe');
     if(ifr && ifr.contentWindow){
-      ifr.contentWindow.postMessage({
-        type: 'tracker:highlight',
-        wbsCode: a.wbs_code,
-        activityId: a.activity_id,
-        isolate: !!isolateMode,
-        fly: true
-      }, '*');
+      ifr.contentWindow.postMessage({type:'tracker:highlight', wbsCode:a.wbs_code, activityId:a.activity_id, isolate:!!isolateMode, fly:true}, '*');
       $('dock3dStatus').textContent = `Showing ${a.activity_id} (${a.ifc_elements_count || 0} els)`;
     }
   };
 
   window.highlightSingleGuidIn3d = function(guid){
-    if(!document.body.classList.contains('show-3d-dock')){
-      toggle3dDock(true);
-    }
+    if(!document.body.classList.contains('show-3d-dock')) toggle3dDock(true);
     const ifr = $('p6-3d-iframe');
     if(ifr && ifr.contentWindow){
-      ifr.contentWindow.postMessage({
-        type: 'tracker:highlight',
-        globalIds: [guid],
-        isolate: false,
-        fly: true
-      }, '*');
+      ifr.contentWindow.postMessage({type:'tracker:highlight', globalIds:[guid], isolate:false, fly:true}, '*');
     }
   };
 
@@ -2577,27 +3852,25 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     window.location.href = `/4d-timeline/${q}`;
   };
 
-  // Listen for 3D selection & live progress saves coming from the embedded 3D Viewer
   window.addEventListener('message', ev => {
     const d = ev.data;
     if(!d || !d.type) return;
     if(d.type === 'tracker:ready'){
+      const ifr = $('p6-3d-iframe');
+      if(ifr && ifr.contentWindow){
+        ifr.contentWindow.postMessage({type:'suite:theme', theme: isDarkTheme() ? 'dark' : 'light'}, '*');
+      }
       if(selectedActId) focusSelectedIn3d($('cbAutoIsolate3d').checked);
     } else if(d.type === 'tracker:select' || d.type === 'tracker:wbs_select'){
       const wcode = (d.wbsCodes && d.wbsCodes[0]) || '';
       if(wcode){
         const matchAct = ACTIVITIES.find(a => a.wbs_code === wcode);
-        if(matchAct && matchAct.activity_id !== selectedActId){
-          selectActivity(matchAct.activity_id, true);
-        }
+        if(matchAct && matchAct.activity_id !== selectedActId) selectActivity(matchAct.activity_id, true);
       }
     } else if(d.type === 'tracker:activity_updated'){
       const a = ACT_BY_ID[d.activity_id];
       if(a && d.payload){
-        a.actual_start = d.payload.actual_start;
-        a.actual_finish = d.payload.actual_finish;
-        a.pct_physical = d.payload.pct_physical;
-        a.remaining_d = d.payload.remaining_d;
+        Object.assign(a, d.payload);
         renderAll();
         if(selectedActId === d.activity_id) selectActivity(d.activity_id, false);
         showToast(`Synced update from 3D Viewer for ${d.activity_id}`);
@@ -2605,7 +3878,11 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
     }
   });
 
-  /* ---------- 10. Detail Tab Switcher, Resizable Splitters & XER Modal ---------- */
+  window.addEventListener('suite-theme-change', () => {
+    renderGanttHeader();
+    renderGanttBody();
+  });
+
   window.switchDetailTab = function(tabId, btn){
     document.querySelectorAll('.p6-det-tab').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.p6-det-body').forEach(p => p.classList.remove('active'));
@@ -2614,69 +3891,64 @@ body.show-3d-dock #p6-3d-dock { display: flex; }
   };
 
   // Vertical Splitter (Table vs Gantt)
-  const vSplit = $('p6-v-split');
-  let vDrag = false;
+  const vSplit = $('p6-v-split'); let vDrag = false;
   vSplit.addEventListener('pointerdown', e => { vDrag = true; vSplit.classList.add('dragging'); vSplit.setPointerCapture(e.pointerId); });
   vSplit.addEventListener('pointermove', e => {
     if(!vDrag) return;
     const upperW = $('p6-upper').clientWidth;
-    const newW = Math.max(280, Math.min(upperW - 220, e.clientX));
-    $('p6-table-pane').style.width = newW + 'px';
-    renderGanttHeader();
-    renderGanttBody();
+    $('p6-table-pane').style.width = Math.max(260, Math.min(upperW - 200, e.clientX)) + 'px';
+    renderGanttHeader(); renderGanttBody();
   });
   vSplit.addEventListener('pointerup', () => { vDrag = false; vSplit.classList.remove('dragging'); });
 
-  // Horizontal Splitter (Upper Table/Gantt vs Bottom Details)
-  const hSplit = $('p6-h-split');
-  let hDrag = false;
+  // Horizontal Splitter (Upper vs Bottom Details)
+  const hSplit = $('p6-h-split'); let hDrag = false;
   hSplit.addEventListener('pointerdown', e => { hDrag = true; hSplit.classList.add('dragging'); hSplit.setPointerCapture(e.pointerId); });
   hSplit.addEventListener('pointermove', e => {
     if(!hDrag) return;
     const totalH = $('p6-left-work').clientHeight;
-    const newDetH = Math.max(140, Math.min(totalH - 180, innerHeight - e.clientY - 22));
-    $('p6-details-pane').style.height = newDetH + 'px';
-    renderGanttHeader();
-    renderGanttBody();
+    $('p6-details-pane').style.height = Math.max(140, Math.min(totalH - 180, innerHeight - e.clientY - 22)) + 'px';
+    renderGanttHeader(); renderGanttBody();
   });
   hSplit.addEventListener('pointerup', () => { hDrag = false; hSplit.classList.remove('dragging'); });
 
   // Side-by-Side 3D Dock Splitter
-  const dSplit = $('p6-3d-resizer');
-  let dDrag = false;
+  const dSplit = $('p6-3d-resizer'); let dDrag = false;
   dSplit.addEventListener('pointerdown', e => { dDrag = true; dSplit.classList.add('dragging'); dSplit.setPointerCapture(e.pointerId); });
   dSplit.addEventListener('pointermove', e => {
     if(!dDrag) return;
-    const newDockW = Math.max(300, Math.min(innerWidth - 480, innerWidth - e.clientX));
-    $('p6-3d-dock').style.width = newDockW + 'px';
-    renderGanttHeader();
-    renderGanttBody();
+    $('p6-3d-dock').style.width = Math.max(300, Math.min(innerWidth - 480, innerWidth - e.clientX)) + 'px';
+    renderGanttHeader(); renderGanttBody();
   });
   dSplit.addEventListener('pointerup', () => { dDrag = false; dSplit.classList.remove('dragging'); });
 
-  window.addEventListener('resize', () => {
-    renderGanttHeader();
-    renderGanttBody();
-  });
+  window.addEventListener('resize', () => { renderTableRows(true); renderGanttHeader(); renderGanttBody(); });
 
   window.openXerModal = function(){ $('xerModalBackdrop').style.display = 'flex'; };
   window.closeXerModal = function(){ $('xerModalBackdrop').style.display = 'none'; };
   window.uploadXerFile = async function(){
     const fi = $('xerFileInput');
-    if(!fi.files || !fi.files[0]){
-      showToast('Select a .xer file first');
-      return;
-    }
+    if(!fi.files || !fi.files[0]){ showToast('Select a .xer file first'); return; }
+    const slot = $('xerSlotSel')?.value || '1';
+    const label = ($('xerLabelInput')?.value || '').trim();
     const fd = new FormData();
     fd.append('file', fi.files[0]);
-    showToast('Importing XER schedule…');
+    fd.append('slot', slot);
+    if(label) fd.append('label', label);
+    showToast(`Importing XER into Updated Schedule ${slot} (reading Data Date)…`);
     try{
       const r = await fetch('/api/p6/import-xer', {method: 'POST', body: fd});
       const res = await r.json();
       if(res.ok){
         closeXerModal();
-        showToast(`Imported XER: updated ${res.updated_activities} structural activities`);
-        initTracker();
+        selectedSlot = 'active';
+        if($('xerLabelInput')) $('xerLabelInput').value = '';
+        fi.value = '';
+        showToast(`Imported into Slot ${res.slot} (${res.data_date}) · ${res.updated_activities} activities (${res.completed_count} done, ${res.in_progress_count} active)`);
+        await initTracker();
+        if(scopeMode === 'full_xer') loadFullXerPage();
+      } else {
+        showToast('XER import error: ' + (res.error || 'Invalid file'));
       }
     }catch(e){
       showToast('XER import failed');

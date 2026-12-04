@@ -286,6 +286,8 @@ def main():
             "i": i,
             "code": w["wbs_code"],
             "name": w["wbs_name"],
+            "path": w["wbs_path"] or w["wbs_name"],
+            "seq": w["xer_seq_order"],
             "level": w["wbs_level"],
             "blk": w["block_villa"],
             "floor": w["floor"],
@@ -298,6 +300,9 @@ def main():
             "flt": w["total_float"],
             "crit": bool(w["is_critical"]),
             "ifc_cnt": w["ifc_elements_count"],
+            "ifc_m3": round(float(w["ifc_conc_m3"] or 0.0), 2),
+            "xer_m3": round(float(w["xer_conc_m3"] or 0.0), 2),
+            "cost": round(float(w["budgeted_cost"] or 0.0), 2),
         })
 
     acts_payload = []
@@ -325,11 +330,18 @@ def main():
             "bl_f": a["bl_finish"],
             "act_s": a["actual_start"],
             "act_f": a["actual_finish"],
+            "fc_s": (a["forecast_start"] if "forecast_start" in a.keys() else None) or a["bl_start"],
+            "fc_f": (a["forecast_finish"] if "forecast_finish" in a.keys() else None) or a["bl_finish"],
             "dur": a["original_duration"],
             "rem": a["remaining_d"],
             "flt": a["total_float"],
             "crit": bool(a["is_critical"]),
             "pct": a["pct_physical"] or 0.0,
+            "pqty": round(float(a["planned_qty"] or 0.0), 2),
+            "aqty": round(float(a["actual_qty"] or 0.0), 2),
+            "unit": a["qty_unit"] or "m3",
+            "cost": round(float(a["budgeted_cost"] or 0.0), 2),
+            "acost": round(float(a["actual_cost"] or 0.0), 2),
             "is_sum": is_sum,
         })
 

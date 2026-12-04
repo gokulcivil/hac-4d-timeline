@@ -13,44 +13,122 @@
   --focus:#171c21; --side-w:420px;
   --disp:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0e1216; --panel:#151a1f; --panel2:#1c2228; --ink:#e8ecef; --muted:#8c97a1; --line:#2b333b; --soft:#232a31;
-  --scene:#10151a; --grid:#222b33; --focus:#e8ecef; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1216; --panel:#151a1f; --panel2:#1c2228; --ink:#e8ecef; --muted:#8c97a1; --line:#2b333b; --soft:#232a31;
-  --scene:#10151a; --grid:#222b33; --focus:#e8ecef; color-scheme:dark}
+  --scene:#10151a; --grid:#222b33; --focus:#e8ecef; color-scheme:dark;
+}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font:13.5px/1.4 var(--body)}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
-#app{position:fixed;top:40px;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(240px,1fr) 6px var(--side-w);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head head" "stage resizer side" "dock dock dock"}
+/* Full-height 4D Control Room (#side) + Inline Date & Floor Progress Strip (#progressStrip) + Bottom Track (#dock) */
+#app{
+  position:fixed; top:40px; left:0; right:0; bottom:0;
+  display:grid;
+  grid-template-columns:minmax(240px,1fr) 6px var(--side-w);
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  grid-template-areas:
+    "head head head"
+    "prog prog prog"
+    "stage resizer side"
+    "dock resizer side";
+}
 #app.side-hidden{grid-template-columns:minmax(0,1fr) 0px 0px}
 #app.side-hidden #resizer,#app.side-hidden #side{display:none}
+#app.dock-hidden #dock{display:none}
 
-header{grid-area:head;display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header{grid-area:head;display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
 .brand{display:flex;flex-direction:column;min-width:0}
-.brand b{font:600 12px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.brand span{font:600 20px/1.1 var(--disp);letter-spacing:.02em}
-.head-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dateblock{margin-left:auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-#dateBig{font:600 36px/1 var(--disp);letter-spacing:.01em;font-variant-numeric:tabular-nums}
-#dateSub{font:400 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.brand b{font:600 11px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand span{font:600 17px/1.1 var(--disp);letter-spacing:.02em}
+.head-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+
+/* Inline Progress Strip Directly Below Header — Same Line as Simulation Date! */
+#progressStrip{
+  grid-area:prog;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:5px 14px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel2);
+  overflow-x:auto;
+  min-height:44px;
+}
+.dateblock{display:flex;flex-direction:column;justify-content:center;flex:none;padding-right:10px;border-right:1px solid var(--line)}
+#dateBig{font:600 22px/1 var(--disp);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dateSub{font:400 10.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog-metric-box{display:flex;align-items:center;gap:8px;flex:none;padding-right:10px;border-right:1px solid var(--line)}
+.prog-metric-box select{font-size:11.5px;padding:3px 6px;max-width:195px}
+.prog-total-inline{display:flex;flex-direction:column;line-height:1.1}
+.prog-total-inline strong{font:700 20px/1 var(--disp);color:var(--ink)}
+.prog-total-inline span{font:400 10px var(--mono);color:var(--muted);white-space:nowrap}
+#bars{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow-x:auto;
+}
+.fbar{
+  flex:1 0 56px;
+  min-width:52px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:2px 4px;
+  border-radius:4px;
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+.fbar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;line-height:1}
+.fbar-top span{font-weight:700;color:var(--ink)}
+.fbar-top b{font:600 10px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.fbar .t{height:6px;background:var(--soft);border-radius:2px;position:relative;overflow:hidden}
+.fbar .t i{position:absolute;left:0;top:0;bottom:0;display:block}
+.fbar .done{background:var(--pour)}
+.fbar .wip{background:repeating-linear-gradient(135deg,var(--form) 0 3px,transparent 3px 6px)}
 
 /* 3D Stage */
 #stage{grid-area:stage;position:relative;min-height:0;background:var(--scene);overflow:hidden}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#loadingOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--scene) 85%,transparent);font:600 18px var(--disp);letter-spacing:.06em;z-index:10;padding:20px;text-align:center}
-#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px var(--mono);padding:4px 8px;border-radius:3px;white-space:nowrap;transform:translate(12px,12px);z-index:3}
-.hud{position:absolute;left:12px;top:12px;max-height:calc(100% - 24px);display:flex;flex-direction:column;gap:6px;z-index:2}
-.legend{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);padding:8px 10px;border-radius:4px;font-size:12px;backdrop-filter:blur(6px)}
-.legend div{display:flex;align-items:center;gap:8px}
+#loadingOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--scene) 88%,transparent);font:600 18px var(--disp);letter-spacing:.06em;z-index:10;padding:20px;text-align:center}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px var(--mono);padding:4px 8px;border-radius:3px;white-space:nowrap;transform:translate(12px,12px);z-index:5}
+.hud{position:absolute;left:12px;top:12px;max-height:calc(100% - 24px);display:flex;flex-direction:column;gap:6px;z-index:3}
+.hud.legend-hidden{display:none}
+.legend{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);padding:8px 10px;border-radius:6px;font-size:12px;backdrop-filter:blur(6px)}
+.legend-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:2px}
+.legend-close{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:0 4px;line-height:1}
+.legend-close:hover{color:var(--ink)}
+.legend div.lrow{display:flex;align-items:center;gap:8px}
 .legend i{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none}
 .legend em{font:400 11px var(--mono);color:var(--muted);margin-left:auto;padding-left:14px;font-style:normal;font-variant-numeric:tabular-nums}
-.views{position:absolute;right:12px;top:12px;display:flex;gap:4px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:75%}
+.views{position:absolute;right:12px;top:12px;display:flex;gap:4px;z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:78%}
 #reopenSideBtn{display:none;background:var(--form);color:#fff;border-color:var(--form);font-weight:700}
 #app.side-hidden #reopenSideBtn{display:inline-flex}
+#reopenDockBtn{
+  position:absolute; left:12px; bottom:10px; z-index:4;
+  display:none; background:var(--rebar); color:#fff; border-color:var(--rebar); font-weight:700;
+}
+#app.dock-hidden #reopenDockBtn{display:inline-flex}
+
+/* Dual-Camera Split Compare Overlay */
+#splitDivider{
+  position:absolute; top:0; bottom:0; left:50%; width:2px;
+  background:var(--rebar); z-index:2; pointer-events:none; display:none;
+}
+#splitBadgeL, #splitBadgeR{
+  position:absolute; bottom:12px; z-index:3; display:none;
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
+  border:1px solid var(--line); border-radius:6px; padding:5px 10px;
+  font:600 12px var(--mono); pointer-events:none; backdrop-filter:blur(6px);
+}
+#splitBadgeL{ left:12px; border-left:4px solid var(--rebar); }
+#splitBadgeR{ right:12px; border-left:4px solid var(--pour); }
+#stage.split-on #splitDivider, #stage.split-on #splitBadgeL, #stage.split-on #splitBadgeR{ display:block; }
 
 /* Adjustable Drag Splitter */
 #resizer{grid-area:resizer;background:var(--line);cursor:col-resize;position:relative;z-index:4;transition:background .15s}
@@ -58,47 +136,45 @@ header{grid-area:head;display:flex;align-items:center;gap:16px;padding:8px 16px;
 #resizer::after{content:"⋮";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;color:var(--muted);pointer-events:none}
 
 /* Buttons */
-.btn{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center;gap:4px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 9px;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center;gap:4px}
 .btn:hover{background:var(--panel2)}
 .btn[aria-pressed="true"],.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.prime{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .btn.accent{background:var(--rebar);color:#fff;border-color:var(--rebar);font-weight:600}
 .btn.ok{background:var(--pour);color:#fff;border-color:var(--pour);font-weight:600}
-.btn.sm{padding:3px 8px;font-size:12px}
+.btn.sm{padding:3px 7px;font-size:11.5px}
 
-/* Right Window (#side) */
-#side{grid-area:side;display:flex;flex-direction:column;background:var(--panel);min-height:0;overflow:hidden}
+/* Right Control Room (#side) — Full Height */
+#side{grid-area:side;display:flex;flex-direction:column;background:var(--panel);min-height:0;overflow:hidden;border-left:1px solid var(--line)}
 .side-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
-.side-tabs{display:flex;gap:4px;flex-wrap:wrap}
-.side-pane{display:none;flex:1;overflow:auto;min-height:0}
-.side-pane.active{display:flex;flex-direction:column}
+.side-pane{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column}
 
 details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;padding:9px 14px;font:600 13px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;user-select:none}
+summary{list-style:none;cursor:pointer;padding:8px 13px;font:600 12.5px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;user-select:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-family:var(--mono)}
 details[open] summary::after{content:"–"}
-.sec{padding:4px 14px 14px;display:flex;flex-direction:column;gap:9px}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.row>label{color:var(--muted);font-size:12px;min-width:86px}
+.sec{padding:4px 13px 12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row>label{color:var(--muted);font-size:11.5px;min-width:82px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 8px}
-.checks label{display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer}
-select,input[type=date],input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+.checks label{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+select,input[type=date],input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:3px 6px;font-size:12px}
 input[type=range]{accent-color:var(--ink);width:100%}
 
 /* Storey Progress Bars */
-.bar{display:grid;grid-template-columns:56px 1fr 40px;gap:8px;align-items:center;font-size:12px}
+.bar{display:grid;grid-template-columns:46px 1fr 44px;gap:7px;align-items:center;font-size:12px}
 .bar .t{height:9px;background:var(--soft);border-radius:2px;position:relative;overflow:hidden}
 .bar .t i{position:absolute;left:0;top:0;bottom:0;display:block}
 .bar .done{background:var(--pour)}
 .bar .wip{background:repeating-linear-gradient(135deg,var(--form) 0 3px,transparent 3px 6px)}
 .bar b{font:500 11px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
-.total{display:flex;align-items:baseline;gap:10px}
-.total strong{font:600 32px/1 var(--disp)}
-.total span{color:var(--muted);font-size:12px}
+.total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.total strong{font:600 30px/1 var(--disp)}
+.total span{color:var(--muted);font-size:11.5px}
 
 /* Active List & Selected Element Info */
-#active{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}
+#active{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto}
 .act{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:start;text-align:left;background:none;border:0;border-bottom:1px solid var(--soft);padding:5px 2px;cursor:pointer}
 .act:hover{background:var(--panel2)}
 .act i{width:10px;height:10px;border-radius:2px;margin-top:4px}
@@ -107,23 +183,34 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .empty{color:var(--muted);font-size:12px}
 #info{font-size:12px;display:flex;flex-direction:column;gap:8px}
 #info h4{margin:0;font:600 17px/1.1 var(--disp)}
-#info dl{display:grid;grid-template-columns:78px 1fr;gap:2px 8px;margin:0}
+#info dl{display:grid;grid-template-columns:82px 1fr;gap:2px 8px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;word-break:break-word}
 .db-box{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .db-box h5{margin:0;font:600 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--rebar)}
 .db-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .db-grid label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--muted)}
 
-/* Bottom Dock (#dock) */
-#dock{grid-area:dock;border-top:1px solid var(--line);background:var(--panel);padding:8px 16px 10px;display:flex;flex-direction:column;gap:6px}
-.transport{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.transport .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.transport label{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center}
-.chartwrap{position:relative;height:62px}
+/* Bottom Track (#dock) — Strictly Matches 3D Stage Width with Title & Hide Button */
+#dock{
+  grid-area:dock;
+  border-top:1px solid var(--line);
+  background:var(--panel);
+  padding:6px 12px 8px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.dock-hdr{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding-bottom:4px; border-bottom:1px solid var(--soft);
+}
+.dock-hdr b{font:600 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.transport{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.chartwrap{position:relative;height:52px}
 #chart{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 #scrubwrap{position:relative}
 #scrub{margin:0;display:block}
-#months{position:relative;height:14px;font:400 10px var(--mono);color:var(--muted)}
+#months{position:relative;height:13px;font:400 10px var(--mono);color:var(--muted)}
 #months span{position:absolute;transform:translateX(-50%)}
 .kbd{font:400 11px var(--mono);color:var(--muted)}
 #toast{position:fixed;bottom:16px;right:16px;background:var(--pour);color:#fff;font-weight:600;padding:8px 16px;border-radius:6px;display:none;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.35)}
@@ -143,7 +230,7 @@ input[type=range]{accent-color:var(--ink);width:100%}
     <div class="head-controls">
       <label style="font-size:12px;color:var(--muted)">Block:
         <select id="topBlock" onchange="setTopBlock(this.value)">
-          <option value="ALL">All Blocks (12,493 els)</option>
+          <option value="ALL">All Blocks (109,393 m³)</option>
           <option value="RMA">OR7 / RMA Foundation &amp; Basement</option>
           <option value="BA">Block A — Bank HQ</option>
           <option value="BB">Block B</option>
@@ -152,91 +239,155 @@ input[type=range]{accent-color:var(--ink);width:100%}
       </label>
       <label style="font-size:12px;color:var(--muted)">Schedule:
         <select id="schedSource" onchange="setScheduleSource(this.value)">
-          <option value="baseline">Baseline Target Dates</option>
-          <option value="actual">Actual / Forecast (Django DB)</option>
+          <option value="baseline">Baseline R3 Target Dates</option>
+          <option value="actual">Updated P6 XER (Live Active)</option>
+          <option value="slot_1">Updated Schedule 1</option>
+          <option value="slot_2">Updated Schedule 2</option>
+          <option value="slot_3">Updated Schedule 3</option>
         </select>
       </label>
+      <button class="btn sm accent" id="btnSplitCompare" aria-pressed="false" onclick="toggleSplitCompare()" title="Show Baseline R3 (Left Camera) vs Updated P6 XER Actual (Right Camera) side-by-side">⚖ Split Compare (BL vs Actual)</button>
+      <label id="cmpSlotWrap" style="display:none;font-size:12px;color:var(--muted)">Right Cam:
+        <select id="cmpRightSlot" onchange="onCompareSlotChange(this.value)">
+          <option value="active">Live Updated P6 XER</option>
+          <option value="1">Updated Schedule 1</option>
+          <option value="2">Updated Schedule 2</option>
+          <option value="3">Updated Schedule 3</option>
+        </select>
+      </label>
+      <button class="btn sm" onclick="refreshActualsFromServer()" title="Re-sync latest P6 XER updates from Django database">↻ Sync XER</button>
       <label style="font-size:12px;color:var(--muted)">Data Date:
         <input type="date" id="dataDateInput" onchange="updateDataDateDB(this.value)">
       </label>
     </div>
+  </header>
+
+  <!-- INLINE SIMULATION DATE + FLOOR PROGRESS BARS (FL ➔ URF) DIRECTLY BELOW HEADER -->
+  <section id="progressStrip" aria-label="Simulation date and floor progress">
     <div class="dateblock">
       <div id="dateBig">—</div>
       <div id="dateSub"></div>
     </div>
-  </header>
+    <div class="prog-metric-box">
+      <select id="progressMetricSel" onchange="setProgressMetric(this.value)" title="Switch 4D Progress Basis">
+        <option value="ifc_m3" selected>Element Concrete Qty (m³)</option>
+        <option value="xer_m3">P6 XER Concrete Qty (m³)</option>
+        <option value="xer_cost">P6 XER Activity Cost (USD)</option>
+      </select>
+      <div class="prog-total-inline">
+        <strong id="pctAll">0.0%</strong>
+        <span id="pctTxt">—</span>
+      </div>
+    </div>
+    <div id="bars"></div>
+  </section>
 
   <!-- 3D STAGE -->
   <section id="stage" aria-label="3D model">
     <canvas id="gl"></canvas>
+    <div id="splitDivider"></div>
+    <div id="splitBadgeL">LEFT CAMERA · BASELINE R3</div>
+    <div id="splitBadgeR">RIGHT CAMERA · UPDATED P6 XER ACTUAL</div>
     <div id="loadingOverlay">Unpacking Combined 4D Geometry &amp; Cuplock Scaffolding…</div>
     <div id="tip" hidden></div>
-    <div class="hud">
+    <div class="hud" id="hudLegend">
       <div class="legend" id="legend"></div>
     </div>
     <div class="views" id="views">
-      <button class="btn sm" id="btnHideUnassigned" aria-pressed="false" onclick="toggleHideUnassigned()" title="Hide/Show elements without a WBS assignment">Hide Unassigned WBS</button>
-      <button class="btn sm" id="btnHideGhost" aria-pressed="false" onclick="toggleHideGhost()" title="Hide/Show unbuilt ghost elements (Shortcut: G)">Hide Ghost</button>
+      <button class="btn sm" id="btnHideLegend" aria-pressed="false" onclick="toggleHideLegend()" title="Hide/Show Construction Stage Legend (Shortcut: L)">Hide Legend</button>
+      <button class="btn sm on" id="btnHideUnassigned" aria-pressed="true" onclick="toggleHideUnassigned()" title="Hide/Show elements without a WBS assignment">Unassigned WBS: Hidden</button>
+      <button class="btn sm on" id="btnHideGhost" aria-pressed="true" onclick="toggleHideGhost()" title="Hide/Show unbuilt ghost elements (Shortcut: G)">Ghost: Hidden</button>
       <button class="btn sm" data-v="iso">Iso</button>
       <button class="btn sm" data-v="top">Plan</button>
       <button class="btn sm" data-v="front">Front</button>
       <button class="btn sm" data-v="side">Side</button>
       <button class="btn sm" data-v="active">Focus active</button>
       <button class="btn sm" id="spin" aria-pressed="false">Orbit</button>
-      <button class="btn sm" id="reopenSideBtn" onclick="toggleSideWindow(true)" title="Reopen Right Control Window">◂ Reopen Panel</button>
+      <button class="btn sm" id="reopenSideBtn" onclick="toggleSideWindow(true)" title="Reopen 4D Control Room">◂ Reopen Panel</button>
     </div>
+    <button class="btn sm" id="reopenDockBtn" onclick="toggleBottomTrack(true)" title="Show 4D Timeline Track">▲ Show Track</button>
   </section>
 
-  <!-- DRAGGABLE VERTICAL SPLITTER -->
-  <div id="resizer" title="Drag to resize 3D Stage & Right Window (Double-click to reset)"></div>
+  <!-- DRAGGABLE VERTICAL SPLITTER (Full Height) -->
+  <div id="resizer" title="Drag to resize 3D Stage & 4D Control Room (Double-click to reset)"></div>
 
-  <!-- RIGHT CONTROL WINDOW (#side) — Clean 4D Control Only (Stage Gantt & WBS tabs removed) -->
+  <!-- RIGHT CONTROL ROOM (#side) — FULL HEIGHT -->
   <aside id="side">
     <div class="side-top">
-      <div class="side-tabs">
-        <span style="font:600 13px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)">🎬 4D Control Room</span>
-      </div>
+      <span style="font:600 13px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)">🎬 4D Control Room</span>
       <div style="display:flex;gap:4px">
-        <button class="btn sm" id="wideSideBtn" onclick="toggleWideSide()" title="Toggle Wide / Compact Right Window">⤢ Wide</button>
-        <button class="btn sm" id="hideSideBtn" onclick="toggleSideWindow(false)" title="Hide Right Window to maximize 3D Stage">Hide ▸</button>
+        <button class="btn sm" id="wideSideBtn" onclick="toggleWideSide()" title="Toggle Wide / Compact Control Room">⤢ Wide</button>
+        <button class="btn sm" id="hideSideBtn" onclick="toggleSideWindow(false)" title="Hide Control Room to maximize 3D Stage">Hide ▸</button>
       </div>
     </div>
 
-    <div id="pane4d" class="side-pane active">
-      <details open><summary>Progress (FL ➔ B2 ➔ B1 ➔ GF ➔ 1F..URF)</summary><div class="sec">
-        <div class="total"><strong id="pctAll">0%</strong><span id="pctTxt"></span></div>
-        <div id="bars" style="display:flex;flex-direction:column;gap:5px"></div>
+    <div id="pane4d" class="side-pane">
+      <!-- 1. TIMELINE CONTROLS & PAUSED-DATE EXCEL SYNC (TOP OF CONTROL ROOM ABOVE ACTIVE NOW) -->
+      <details open><summary>Timeline Controls &amp; Paused-Date Excel Sync</summary><div class="sec">
+        <div class="row">
+          <span style="display:inline-flex;gap:0" role="group">
+            <button class="btn sm" id="mStage" aria-pressed="true" style="border-radius:4px 0 0 4px">Stage colours</button>
+            <button class="btn sm" id="mPour" aria-pressed="false" style="border-radius:0;margin-left:-1px">Pour dates</button>
+            <button class="btn sm" id="mTraffic" aria-pressed="false" style="border-radius:0 4px 4px 0;margin-left:-1px" title="Traffic Signal Status: Completed, In Progress/Active, Forecasted (After Data Date), Not Started">🚦 Traffic Signal</button>
+          </span>
+          <select id="pal2" disabled><option value="vivid">Vivid colours</option><option value="cb">Colour-blind safe</option><option value="bold">High contrast</option></select>
+          <select id="bucket2" disabled><option value="7">7 days</option><option value="14">14 days</option><option value="month">Monthly</option></select>
+        </div>
+        <div class="row">
+          <label style="min-width:auto">Speed
+            <select id="speed">
+              <option value="1">1 day/s</option><option value="3.5">½ week/s</option><option value="7" selected>1 week/s</option><option value="14">2 weeks/s</option><option value="30">1 month/s</option>
+            </select>
+          </label>
+          <label style="min-width:auto;display:inline-flex;align-items:center;gap:4px"><input id="loop" type="checkbox"> Loop</label>
+          <label style="min-width:auto">Go to <input id="datePick" type="date"></label>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="svgBtn" title="Download current view as PNG">⬇ PNG</button>
+          <button class="btn sm" id="svgBoth" title="Download Stage + Pour Date PNGs">⬇ Both</button>
+          <select id="excelScopeSel" title="Excel export scope at paused date" style="margin-left:auto">
+            <option value="due">Due by Paused Date</option>
+            <option value="active">Active @ Paused Date</option>
+            <option value="all">All 1,764 Activities</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="btn sm accent" onclick="exportPausedExcel()" style="flex:1;justify-content:center" title="Export activity progress at current paused date to Excel (.xlsx)">⬇ Export Excel (Paused Date)</button>
+          <button class="btn sm ok" onclick="$('excelImportInput').click()" style="flex:1;justify-content:center" title="Import updated activity progress & actual qty from Excel (.xlsx)">⬆ Import Excel Progress</button>
+          <input type="file" id="excelImportInput" accept=".xlsx" style="display:none" onchange="importPausedExcel(this)">
+        </div>
       </div></details>
 
+      <!-- 3. ACTIVE NOW -->
       <details open><summary>Active now <span id="nAct" style="letter-spacing:0;font-family:var(--mono)"></span></summary><div class="sec">
         <div id="active"></div>
         <div class="row" id="isoRow" hidden><span class="empty" id="isoTxt"></span><button class="btn sm" id="isoClear">Show all</button></div>
       </div></details>
 
-      <details open><summary>Selected Element &amp; Actuals Tracker</summary><div class="sec">
-        <div id="info"><span class="empty">Click an element in the 3D model or an activity to inspect &amp; update actuals.</span></div>
+      <!-- 4. SELECTED ELEMENT & ACTUAL QTY TRACKER -->
+      <details open><summary>Selected Element &amp; Actual Qty Tracker</summary><div class="sec">
+        <div id="info"><span class="empty">Click an element in the 3D model or an activity to inspect &amp; update actuals &amp; qty.</span></div>
       </div></details>
 
+      <!-- 5. DISPLAY -->
       <details><summary>Display</summary><div class="sec">
         <div class="row"><label for="unbuilt">Not yet built</label>
-          <select id="unbuilt"><option value="ghost">Ghost</option><option value="hide">Hidden</option></select></div>
-        <div class="row"><label for="ghostA">Ghost opacity</label><input id="ghostA" type="range" min="0.03" max="0.5" step="0.01" value="0.12" style="flex:1"></div>
+          <select id="unbuilt"><option value="ghost">Ghost</option><option value="hide" selected>Hidden</option></select></div>
+        <div class="row"><label for="ghostA">Ghost opacity</label><input id="ghostA" type="range" min="0.03" max="0.5" step="0.01" value="0.12" style="flex:1" disabled></div>
         <div class="row"><label for="done">Completed as</label>
           <select id="done"><option value="concrete">Concrete grey</option><option value="type">Element type</option><option value="floor">Floor</option><option value="block">Block</option></select></div>
         <div class="row"><label for="colmode">Colour by</label>
-          <select id="colmode"><option value="stage">Construction stage</option><option value="pour">Concrete pour date</option></select></div>
+          <select id="colmode"><option value="stage">Construction stage</option><option value="pour">Concrete pour date</option><option value="traffic">Traffic signal (Status)</option></select></div>
         <div class="row"><label for="bucket">Pour legend</label>
           <select id="bucket" disabled><option value="7">Every 7 days</option><option value="14">Every 14 days</option><option value="month">Monthly</option></select></div>
         <div class="row"><label for="pal">Colours</label>
           <select id="pal" disabled><option value="vivid">Vivid (20 distinct)</option><option value="cb">Colour-blind safe (8)</option><option value="bold">High contrast (6)</option></select></div>
-        <div class="row"><label></label><button class="btn sm" id="svgBtn2">⬇ Download Snapshot</button></div>
-        <div class="row"><label for="bgsel">Background</label>
-          <select id="bgsel"><option value="auto">Match theme</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
         <div class="row"><label for="clipOn">Section cut</label><input id="clipOn" type="checkbox">
           <input id="clipY" type="range" min="-13" max="29" step="0.2" value="29" style="flex:1" disabled></div>
         <div class="row"><label></label><span class="kbd" id="clipTxt"></span></div>
       </div></details>
 
+      <!-- 6. FILTER MODEL -->
       <details><summary>Filter model</summary><div class="sec">
         <div class="row"><b style="font-size:12px;color:var(--muted)">Blocks</b></div>
         <div class="checks" id="fBlocks"></div>
@@ -246,41 +397,31 @@ input[type=range]{accent-color:var(--ink);width:100%}
         <div class="checks" id="fTypes"></div>
       </div></details>
 
+      <!-- 7. KEYS -->
       <details><summary>Keys</summary><div class="sec kbd" style="line-height:1.8">
-        Space play/pause · ← → day · Shift+← → week · Home/End start/end · , . previous/next event · G ghost · C section cut · 1–4 views · Esc clear selection
+        Space play/pause · ← → day · Shift+← → week · Home/End start/end · , . prev/next event · L legend · G ghost · C section cut · 1–4 views · Esc clear
       </div></details>
     </div>
   </aside>
 
-  <!-- BOTTOM TRANSPORT & S-CURVE DOCK -->
+  <!-- BOTTOM TRACK (#dock) — SAME WIDTH AS 3D STAGE, WITH TITLE & HIDE BUTTON -->
   <footer id="dock">
-    <div class="transport">
-      <button class="btn" id="toStart" title="Start">⏮</button>
-      <button class="btn" id="wkBack" title="Back one week">−7d</button>
-      <button class="btn" id="dBack" title="Back one day">−1d</button>
-      <button class="btn prime" id="play" style="min-width:76px">Play</button>
-      <button class="btn" id="dFwd" title="Forward one day">+1d</button>
-      <button class="btn" id="wkFwd" title="Forward one week">+7d</button>
-      <button class="btn" id="toEnd" title="End">⏭</button>
-      <button class="btn" id="evBack" title="Previous activity start/finish">◂ event</button>
-      <button class="btn" id="evFwd" title="Next activity start/finish">event ▸</button>
-      <div class="sp">
-        <span style="display:inline-flex;gap:0" role="group">
-          <button class="btn" id="mStage" aria-pressed="true" style="border-radius:4px 0 0 4px">Stage colours</button>
-          <button class="btn" id="mPour" aria-pressed="false" style="border-radius:0 4px 4px 0;margin-left:-1px">Pour dates</button>
-        </span>
-        <select id="pal2" disabled><option value="vivid">Vivid colours</option><option value="cb">Colour-blind safe</option><option value="bold">High contrast</option></select>
-        <select id="bucket2" disabled><option value="7">7 days</option><option value="14">14 days</option><option value="month">Monthly</option></select>
-        <button class="btn" id="svgBtn" title="Download current view">⬇ PNG</button>
-        <button class="btn" id="svgBoth" title="Download Stage + Pour Date views">⬇ Both</button>
-        <label for="speed">Speed <select id="speed">
-          <option value="1">1 day/s</option><option value="3.5">½ week/s</option><option value="7" selected>1 week/s</option><option value="14">2 weeks/s</option><option value="30">1 month/s</option>
-        </select></label>
-        <label><input id="loop" type="checkbox"> Loop</label>
-        <label for="datePick">Go to <input id="datePick" type="date"></label>
+    <div class="dock-hdr">
+      <b>4D Timeline Track · <span id="dockMetricLbl" style="color:var(--ink)">Element Concrete Qty (m³)</span></b>
+      <div class="transport">
+        <button class="btn sm" id="toStart" title="Start">⏮</button>
+        <button class="btn sm" id="wkBack" title="Back one week">−7d</button>
+        <button class="btn sm" id="dBack" title="Back one day">−1d</button>
+        <button class="btn sm prime" id="play" style="min-width:64px;justify-content:center">Play</button>
+        <button class="btn sm" id="dFwd" title="Forward one day">+1d</button>
+        <button class="btn sm" id="wkFwd" title="Forward one week">+7d</button>
+        <button class="btn sm" id="toEnd" title="End">⏭</button>
+        <button class="btn sm" id="evBack" title="Previous activity event">◂ event</button>
+        <button class="btn sm" id="evFwd" title="Next activity event">event ▸</button>
+        <button class="btn sm" onclick="toggleBottomTrack(false)" title="Hide Bottom Track to enlarge 3D Viewport">Hide ▾</button>
       </div>
     </div>
-    <div class="chartwrap"><svg id="chart" viewBox="0 0 1000 64" preserveAspectRatio="none"></svg></div>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 1000 54" preserveAspectRatio="none"></svg></div>
     <div id="scrubwrap"><input id="scrub" type="range" min="0" max="100" step="0.05" value="0"></div>
     <div id="months"></div>
   </footer>
@@ -291,7 +432,7 @@ input[type=range]{accent-color:var(--ink);width:100%}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
-<script src="/static/viewer/combined_4d_payload.js"></script>
+<script src="/static/viewer/combined_4d_payload.js?v=20261203"></script>
 <script>
 (async function(){
 "use strict";
@@ -308,13 +449,10 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const hex2rgb = h => { h = h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; };
 const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u.buffer; };
 
-// Robust cross-browser gunzip with DecompressionStream + pako fallback so no browser hangs on loadingOverlay
 async function gunzip(b64str){
   const buf = b64(b64str);
   if(typeof DecompressionStream !== 'undefined'){
-    try{
-      return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    }catch(err){}
+    try{ return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }catch(err){}
   }
   if(window.pako && window.pako.ungzip){
     return window.pako.ungzip(new Uint8Array(buf)).buffer;
@@ -325,14 +463,14 @@ async function gunzip(b64str){
 function showToast(msg){
   const t = $('toast'); if(!t) return;
   t.textContent = msg; t.style.display = 'block';
-  clearTimeout(showToast._t); showToast._t = setTimeout(() => t.style.display = 'none', 2600);
+  clearTimeout(showToast._t); showToast._t = setTimeout(() => t.style.display = 'none', 2800);
 }
 
 try {
-/* ---------- 1. Adjustable Drag Splitter & Hide/Reopen Right Window ---------- */
+/* ---------- 1. Resizable Splitter, Hide/Reopen Control Room, Bottom Track & Legend ---------- */
 let sideWidth = parseInt(localStorage.getItem('hac_4d_side_w') || '420', 10);
 function applySideWidth(w){
-  sideWidth = Math.max(270, Math.min(Math.round(innerWidth * 0.72), w));
+  sideWidth = Math.max(280, Math.min(Math.round(innerWidth * 0.72), w));
   document.documentElement.style.setProperty('--side-w', sideWidth + 'px');
   try{ localStorage.setItem('hac_4d_side_w', String(sideWidth)); }catch(e){}
   window.dispatchEvent(new Event('resize'));
@@ -344,10 +482,7 @@ let isResizing = false;
 resizer.addEventListener('pointerdown', e => {
   isResizing = true; resizer.classList.add('dragging'); resizer.setPointerCapture(e.pointerId); e.preventDefault();
 });
-resizer.addEventListener('pointermove', e => {
-  if(!isResizing) return;
-  applySideWidth(innerWidth - e.clientX);
-});
+resizer.addEventListener('pointermove', e => { if(isResizing) applySideWidth(innerWidth - e.clientX); });
 resizer.addEventListener('pointerup', () => { isResizing = false; resizer.classList.remove('dragging'); });
 resizer.addEventListener('dblclick', () => applySideWidth(420));
 
@@ -355,31 +490,109 @@ window.toggleSideWindow = function(show){
   $('app').classList.toggle('side-hidden', !show);
   window.dispatchEvent(new Event('resize'));
 };
+window.toggleBottomTrack = function(show){
+  $('app').classList.toggle('dock-hidden', !show);
+  window.dispatchEvent(new Event('resize'));
+};
 window.toggleWideSide = function(){
-  const target = sideWidth < 620 ? Math.round(innerWidth * 0.56) : 420;
+  const target = sideWidth < 620 ? Math.round(innerWidth * 0.54) : 420;
   applySideWidth(target);
   $('wideSideBtn').textContent = target > 500 ? '⤡ Compact' : '⤢ Wide';
 };
 
-/* ---------- 2. Unpack Combined Geometry & WBS Data ---------- */
+let legendHidden = localStorage.getItem('hac_4d_legend_hidden') === '1';
+function syncLegendBtn(){
+  $('hudLegend').classList.toggle('legend-hidden', legendHidden);
+  const b = $('btnHideLegend');
+  if(b){
+    b.setAttribute('aria-pressed', legendHidden ? 'true' : 'false');
+    b.classList.toggle('on', legendHidden);
+    b.textContent = legendHidden ? 'Show Legend' : 'Hide Legend';
+  }
+}
+window.toggleHideLegend = function(){
+  legendHidden = !legendHidden;
+  try{ localStorage.setItem('hac_4d_legend_hidden', legendHidden ? '1' : '0'); }catch(e){}
+  syncLegendBtn();
+};
+syncLegendBtn();
+
+/* ---------- 2. Unpack Combined Geometry & Sync Live Actuals from Django DB ---------- */
 const D = window.__COMBINED_4D_DATA__;
 if(!D) throw new Error("4D Payload (/static/viewer/combined_4d_payload.js) failed to load.");
 
-try{
-  const savedLocal = JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{}');
-  if(savedLocal.data_date) D.data_date = savedLocal.data_date;
-  if(savedLocal.acts){
-    D.acts.forEach(a => {
-      const ov = savedLocal.acts[a.id];
-      if(ov){
-        if(ov.act_s !== undefined) a.act_s = ov.act_s;
-        if(ov.act_f !== undefined) a.act_f = ov.act_f;
-        if(ov.pct !== undefined) a.pct = ov.pct;
-        if(ov.rem !== undefined) a.rem = ov.rem;
-      }
-    });
+let activeCompareSlot = 'active';
+let activeCompareLabel = 'UPDATED P6 XER ACTUAL';
+let storedSnapshots = [];
+
+function populateTimelineSlotSelectors(snapshots){
+  storedSnapshots = snapshots || [];
+  const ss = $('schedSource');
+  if(ss){
+    const prev = ss.value || 'baseline';
+    ss.innerHTML =
+      `<option value="baseline">Baseline R3 Target Dates</option>` +
+      `<option value="actual">Updated P6 XER (Live Active)</option>` +
+      storedSnapshots.map(s => `<option value="slot_${s.slot}">${esc(s.name)}</option>`).join('');
+    if([...ss.options].some(o => o.value === prev)) ss.value = prev;
   }
-}catch(e){}
+  const cs = $('cmpRightSlot');
+  if(cs){
+    const prev = cs.value || activeCompareSlot || 'active';
+    cs.innerHTML =
+      `<option value="active">Live Updated P6 XER</option>` +
+      storedSnapshots.map(s => `<option value="${s.slot}">${esc(s.name)}</option>`).join('');
+    if([...cs.options].some(o => o.value === prev)) cs.value = prev;
+  }
+}
+
+async function syncActualsFromServer(slotParam){
+  const qSlot = slotParam || activeCompareSlot || 'active';
+  try{
+    const r = await fetch(`/api/4d/actuals?slot=${encodeURIComponent(qSlot)}&_ts=${Date.now()}`);
+    const res = await r.json();
+    if(res.ok){
+      if(res.data_date) D.data_date = res.data_date;
+      if(res.slot_name) activeCompareLabel = res.slot_name;
+      if(res.snapshots) populateTimelineSlotSelectors(res.snapshots);
+
+      // Patch live WBS Concrete m3 & Cost (USD) directly from SQLite so Concrete Qty % NEVER stalls on cached JS!
+      if(res.wbs_metrics){
+        D.groups.forEach(g => {
+          const wm = res.wbs_metrics[g.code];
+          if(wm){
+            g.ifc_m3 = wm.ifc_m3;
+            g.xer_m3 = wm.xer_m3;
+            g.cost = wm.cost;
+          }
+        });
+      }
+
+      if(res.acts){
+        D.acts.forEach(a => {
+          const ov = res.acts[a.id];
+          if(ov){
+            a.act_s = ov.act_s;
+            a.act_f = ov.act_f;
+            a.fc_s = ov.fc_s || a.bl_s;
+            a.fc_f = ov.fc_f || a.bl_f;
+            a.pct = ov.pct || 0;
+            a.sched_pct = ov.sched_pct || 0;
+            a.rem = ov.rem;
+            a.pqty = ov.pqty != null ? ov.pqty : a.pqty;
+            a.aqty = ov.aqty != null ? ov.aqty : a.aqty;
+            a.unit = ov.unit || a.unit || 'm3';
+            a.cost = ov.cost != null ? ov.cost : a.cost;
+            a.acost = ov.acost != null ? ov.acost : a.acost;
+            a.status = ov.status || (a.pct >= 100 ? 'TK_Complete' : (a.pct > 0 || a.act_s ? 'TK_Active' : 'TK_NotStart'));
+          }
+        });
+      }
+      if($('dataDateInput')) $('dataDateInput').value = D.data_date || '2025-11-24';
+    }
+  }catch(e){}
+}
+await syncActualsFromServer('active');
 $('dataDateInput').value = D.data_date || '2025-11-24';
 
 const [pb, ib, nb, mb, eb] = await Promise.all(['positions','indices','instances','manifest','elements'].map(k => gunzip(D[k])));
@@ -394,39 +607,80 @@ D.groups.forEach((g, i) => { wbsIndexByCode[g.code] = i; });
 
 const toMs = s => s ? Date.parse(s + "T00:00:00Z") : null;
 let schedMode = 'baseline';
+let splitCompare = false;
+let progressMetric = 'ifc_m3'; // 'ifc_m3' | 'xer_m3' | 'xer_cost'
 
-function buildActiveSchedule(){
-  const acts = D.acts.map(a => {
-    const useActual = schedMode === 'actual';
-    const sStr = (useActual && a.act_s) ? a.act_s : a.bl_s;
-    const fStr = (useActual && a.act_f) ? a.act_f : a.bl_f;
-    const sMs = toMs(sStr);
-    const fMs = (toMs(fStr) || sMs || 0) + DAY;
-    return {...a, s: sMs, f: fMs};
+function buildSchedule(mode){
+  const ddMs = toMs(D.data_date) || Date.UTC(2026, 10, 30);
+  return D.acts.map(a => {
+    const useAct = mode === 'actual';
+    const blS = toMs(a.bl_s);
+    const blF = (toMs(a.bl_f) || blS || 0) + DAY;
+    if(!useAct){
+      return {...a, s: blS, f: blF};
+    }
+    const isComp = a.status === 'TK_Complete' || (a.pct || 0) >= 100 || !!a.act_f;
+    const isActive = !isComp && (a.status === 'TK_Active' || (a.pct || 0) > 0 || !!a.act_s);
+    let sMs, fMs;
+    if(isComp){
+      sMs = toMs(a.act_s || a.fc_s || a.bl_s) || blS;
+      fMs = (toMs(a.act_f || a.fc_f || a.bl_f) || sMs) + DAY;
+      if(fMs <= sMs) fMs = sMs + DAY;
+    } else if(isActive){
+      sMs = toMs(a.act_s || a.fc_s || a.bl_s) || blS;
+      const remDays = Math.max(1, Number(a.rem != null ? a.rem : (a.dur || 1)));
+      const fcFMs = (toMs(a.fc_f || a.bl_f) || (ddMs + remDays * DAY)) + DAY;
+      fMs = Math.max(ddMs + remDays * DAY, fcFMs);
+      if(fMs <= sMs) fMs = sMs + DAY;
+    } else {
+      // Not started in updated XER -> cannot start before Data Date!
+      const rawFcS = toMs(a.fc_s || a.bl_s) || blS;
+      const rawFcF = (toMs(a.fc_f || a.bl_f) || rawFcS) + DAY;
+      const durMs = Math.max(DAY, rawFcF - rawFcS);
+      sMs = Math.max(ddMs + DAY, rawFcS);
+      fMs = Math.max(sMs + durMs, rawFcF);
+    }
+    return {...a, s: sMs, f: fMs, _isComp: isComp, _isActive: isActive};
   }).filter(a => a.s && a.f);
-  return acts;
 }
 
-let acts = buildActiveSchedule();
-let leafActs = acts.filter(a => !a.is_sum);
-let T0 = Math.min(...leafActs.map(a => a.s)), T1 = Math.max(...leafActs.map(a => a.f));
-let SPAN = Math.max(1, (T1 - T0) / DAY);
-let grp = [];
-let events = [];
+let acts = [], leafActs = [], grp = [], events = [];
+let actsAct = [], leafActsAct = [], grpAct = [];
+let T0 = 0, T1 = 0, SPAN = 1;
 
-function rebuildGroups(){
-  acts = buildActiveSchedule();
-  leafActs = acts.filter(a => !a.is_sum);
-  T0 = Math.min(...leafActs.map(a => a.s));
-  T1 = Math.max(...leafActs.map(a => a.f));
-  SPAN = Math.max(1, (T1 - T0) / DAY);
-  grp = D.groups.map((g, i) => {
-    const as = leafActs.filter(a => a.g === i);
-    const allAs = acts.filter(a => a.g === i);
+function buildGroupsFor(actList, leafList){
+  return D.groups.map((g, i) => {
+    const as = leafList.filter(a => a.g === i);
+    const allAs = actList.filter(a => a.g === i);
     const s = as.length ? Math.min(...as.map(a => a.s)) : (toMs(g.bl_s) || T0);
     const f = as.length ? Math.max(...as.map(a => a.f)) : ((toMs(g.bl_f) || T1) + DAY);
-    return {...g, i, storey: g.floor, acts: as, allActs: allAs, s, f};
+    const pctAvg = as.length ? as.reduce((acc, x) => acc + (x.pct || 0), 0) / as.length : 0;
+    const acostSum = allAs.reduce((acc, x) => acc + (x.acost || 0), 0);
+    const bcostSum = g.cost || allAs.reduce((acc, x) => acc + (x.cost || 0), 0);
+    return {
+      ...g, i, storey: g.floor, acts: as, allActs: allAs, s, f,
+      pctAvg, acostSum, bcostSum
+    };
   });
+}
+
+function rebuildGroups(){
+  const blActs = buildSchedule('baseline');
+  const blLeaf = blActs.filter(a => !a.is_sum);
+  actsAct = buildSchedule('actual');
+  leafActsAct = actsAct.filter(a => !a.is_sum);
+
+  acts = schedMode === 'actual' ? actsAct : blActs;
+  leafActs = schedMode === 'actual' ? leafActsAct : blLeaf;
+
+  const allStarts = [...blLeaf.map(a => a.s), ...leafActsAct.map(a => a.s)].filter(Boolean);
+  const allFinishes = [...blLeaf.map(a => a.f), ...leafActsAct.map(a => a.f)].filter(Boolean);
+  T0 = Math.min(...allStarts);
+  T1 = Math.max(...allFinishes);
+  SPAN = Math.max(1, (T1 - T0) / DAY);
+
+  grp = buildGroupsFor(blActs, blLeaf);
+  grpAct = buildGroupsFor(actsAct, leafActsAct);
   events = [...new Set(leafActs.flatMap(a => [a.s, a.f]))].sort((a,b) => a - b);
 }
 rebuildGroups();
@@ -457,15 +711,9 @@ const triToEl = new Int32Array(totalTris);
 const eMin = new Float32Array(NEL * 3).fill(1e9), eMax = new Float32Array(NEL * 3).fill(-1e9);
 
 const E = {
-  cls: new Array(NEL),
-  typeIdx: new Uint8Array(NEL),
-  st: new Int16Array(NEL),
-  blk: new Array(NEL),
-  g: new Int16Array(NEL),
-  name: new Array(NEL),
-  guid: new Array(NEL),
-  zid: new Array(NEL),
-  wbs: new Array(NEL)
+  cls: new Array(NEL), typeIdx: new Uint8Array(NEL), st: new Int16Array(NEL),
+  blk: new Array(NEL), g: new Int16Array(NEL), name: new Array(NEL),
+  guid: new Array(NEL), zid: new Array(NEL), wbs: new Array(NEL)
 };
 
 const gCount = new Array(NG).fill(0);
@@ -524,10 +772,86 @@ for(let eIdx = 0; eIdx < NEL; eIdx++){
   }
 }
 
-/* ---------- 3. Group State Machine gState(G, t) ---------- */
-function gState(G, t){
-  if(t < G.s) return {s: 0, k: -1, sc: false, act: null};
-  if(t >= G.f) return {s: 2, k: -1, sc: false, act: null};
+/* ---------- 3. Time-Synced Group State Machine gState(G, t, isActualMode) ---------- */
+function actProgressAt(a, t, isActualMode, ddMs){
+  if(!isActualMode){
+    if(t < a.s) return 0;
+    if(t >= a.f) return 1;
+    return Math.max(0, Math.min(1, (t - a.s) / Math.max(DAY, a.f - a.s)));
+  }
+  if(a._isComp){
+    if(t < a.s) return 0;
+    if(t >= a.f) return 1;
+    return Math.max(0, Math.min(1, (t - a.s) / Math.max(DAY, a.f - a.s)));
+  }
+  if(a._isActive){
+    if(t < a.s) return 0;
+    if(t >= a.f) return 1;
+    const pFrac = Math.max(0.01, Math.min(0.99, (a.pct || 0) / 100));
+    if(t <= ddMs){
+      const spanToDD = Math.max(DAY, ddMs - a.s);
+      return pFrac * Math.max(0, Math.min(1, (t - a.s) / spanToDD));
+    }
+    const remSpan = Math.max(DAY, a.f - ddMs);
+    return pFrac + (1 - pFrac) * Math.max(0, Math.min(1, (t - ddMs) / remSpan));
+  }
+  // Not started in updated XER: strictly 0 on or before Data Date, animates on forecast dates after Data Date
+  if(t <= ddMs || t < a.s) return 0;
+  if(t >= a.f) return 1;
+  return Math.max(0, Math.min(1, (t - a.s) / Math.max(DAY, a.f - a.s)));
+}
+
+function gState(G, t, isActualMode){
+  if(!G.acts.length) return {s: 0, k: -1, sc: false, act: null, frac: 0};
+  const ddMs = toMs(D.data_date) || Date.UTC(2026, 10, 30);
+
+  if(isActualMode){
+    let wtDone = 0, wtTot = 0, anyStarted = false, allDone = true, best = null;
+    let anyActualOnOrBeforeDD = false, anyForecastAfterDD = false;
+    for(const a of G.acts){
+      const p = actProgressAt(a, t, true, ddMs);
+      const w = Math.max(1, Number(a.cost || a.dur || 1));
+      wtDone += w * p;
+      wtTot += w;
+      if(p > 0.001){
+        anyStarted = true;
+        if(a._isComp || a._isActive) anyActualOnOrBeforeDD = true;
+        else if(t > ddMs) anyForecastAfterDD = true;
+      }
+      if(p < 0.999) allDone = false;
+      if(p > 0.001 && p < 0.999){
+        if(!best || a.rank > best.rank) best = a;
+      }
+    }
+    const frac = wtTot > 0 ? (wtDone / wtTot) : 0;
+    if(!anyStarted) return {s: 0, k: -1, sc: false, act: null, frac: 0, ts: 'none'};
+    // Determine Traffic Signal state:
+    // Completed (Green) if all done on/before DD (or all activities were actualized complete);
+    // Forecasted (Blue) if work is occurring purely after Data Date from Updated Schedule;
+    // In Progress / Active (Amber) if started & active!
+    const allActualComp = G.acts.every(a => a._isComp);
+    if(allDone){
+      const ts = (t > ddMs && !allActualComp) ? 'forecast' : 'done';
+      return {s: 2, k: -1, sc: false, act: null, frac: 1, ts};
+    }
+    if(!best){
+      for(const a of G.acts){
+        if(actProgressAt(a, t, true, ddMs) >= 0.999 && (!best || a.rank > best.rank)) best = a;
+      }
+    }
+    const ts = (t > ddMs && !anyActualOnOrBeforeDD && anyForecastAfterDD) ? 'forecast' : 'active';
+    return {
+      s: 1,
+      k: best ? best.st : 0,
+      sc: !!best && best.scode === 'SCAF' && G.el === 'Slab',
+      act: best,
+      frac,
+      ts
+    };
+  }
+
+  if(t < G.s) return {s: 0, k: -1, sc: false, act: null, frac: 0, ts: 'none'};
+  if(t >= G.f) return {s: 2, k: -1, sc: false, act: null, frac: 1, ts: t > ddMs ? 'forecast' : 'done'};
   let best = null;
   for(const a of G.acts){
     if(a.s <= t && t < a.f && (!best || a.rank > best.rank)) best = a;
@@ -537,15 +861,18 @@ function gState(G, t){
       if(a.f <= t && (!best || a.f > best.f)) best = a;
     }
   }
+  const frac = Math.max(0, Math.min(1, (t - G.s) / Math.max(DAY, G.f - G.s)));
   return {
     s: 1,
     k: best ? best.st : 0,
     sc: !!best && best.scode === 'SCAF' && G.el === 'Slab',
-    act: best
+    act: best,
+    frac,
+    ts: t > ddMs ? 'forecast' : 'active'
   };
 }
 
-/* ---------- 4. Three.js 2-Pass 2D DataTexture Shader ---------- */
+/* ---------- 4. Three.js 2-Pass Dual-State DataTexture Shader (Supports Dual-Camera Split Compare) ---------- */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -563,6 +890,10 @@ const TW = 4096, TH = 4;
 const stateBuf = new Uint8Array(TW * TH * 4);
 const stateTex = new THREE.DataTexture(stateBuf, TW, TH, THREE.RGBAFormat, THREE.UnsignedByteType);
 stateTex.minFilter = stateTex.magFilter = THREE.NearestFilter; stateTex.generateMipmaps = false;
+
+const stateBufAct = new Uint8Array(TW * TH * 4);
+const stateTexAct = new THREE.DataTexture(stateBufAct, TW, TH, THREE.RGBAFormat, THREE.UnsignedByteType);
+stateTexAct.minFilter = stateTexAct.magFilter = THREE.NearestFilter; stateTexAct.generateMipmaps = false;
 
 const U = {
   uState: {value: stateTex}, uTexW: {value: TW}, uTexH: {value: TH},
@@ -613,7 +944,7 @@ meshG.onBeforeRender = () => { U.uPass.value = 1; };
 meshS.frustumCulled = meshG.frustumCulled = false;
 scene.add(meshS, meshG);
 
-/* ---------- 5. Instanced Cuplock Slab Scaffolding (B1, GF, 1F..URF Slabs, 75 Groups) ---------- */
+/* ---------- 5. Instanced Cuplock Slab Scaffolding (B1, GF, 1F..URF) ---------- */
 const SC = D.scaf || {g:[], n:[], step:[], base:[], top:[], x:"", z:"", f:""};
 const N_SCAF_G = Math.max(80, SC.g.length + 1);
 const scafU = {
@@ -624,10 +955,10 @@ const scafU = {
   uClipOn: U.uClipOn, uClipY: U.uClipY, uSun: U.uSun
 };
 
-let scafTime = [];
-function rebuildScafTimes(){
-  scafTime = SC.g.map(gIdx => {
-    const G = grp[gIdx];
+let scafTime = [], scafTimeBl = [], scafTimeAct = [];
+function buildScafFor(groupArr){
+  return SC.g.map(gIdx => {
+    const G = groupArr[gIdx];
     if(!G) return null;
     const sc = G.acts.filter(a => a.scode === 'SCAF');
     const ds = G.acts.filter(a => a.scode === 'DS');
@@ -638,9 +969,14 @@ function rebuildScafTimes(){
     return [(bs - T0) / DAY, (be - T0) / DAY, (rs - T0) / DAY, (re - T0) / DAY];
   });
 }
+function rebuildScafTimes(){
+  scafTimeBl = buildScafFor(grp);
+  scafTimeAct = buildScafFor(grpAct);
+  scafTime = schedMode === 'actual' ? scafTimeAct : scafTimeBl;
+}
 rebuildScafTimes();
 
-let scafMesh = null, scafInst = null;
+let scafMesh = null;
 (function(){
   if(!SC.g.length) return;
   const qx = new Uint16Array(b64(SC.x)), qz = new Uint16Array(b64(SC.z)), fl = new Uint8Array(b64(SC.f));
@@ -672,7 +1008,6 @@ let scafMesh = null, scafInst = null;
     }
     o += n;
   });
-  scafInst = {P, Z, GI, K};
   const box = new THREE.BoxBufferGeometry(1, 1, 1), bg = new THREE.InstancedBufferGeometry();
   bg.index = box.index; bg.setAttribute('position', box.getAttribute('position'));
   bg.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(P), 3));
@@ -703,7 +1038,7 @@ void main(){
   scene.add(scafMesh);
 })();
 
-/* ---------- 6. View State, Filters, Legend & Pour Buckets ---------- */
+/* ---------- 6. View State (Default: Unassigned WBS Hidden + Ghost Hidden), Concrete/Cost Metrics ---------- */
 const CEN = [0,1,2].map(k => (D.min[k] + D.max[k]) / 2);
 const S = {
   t: 0, playing: false,
@@ -711,28 +1046,64 @@ const S = {
     blocks: new Set(BLOCKS),
     floors: new Set(D.storeys.map((_, i) => i)),
     types: new Set([0, 1, 2, 3]),
-    exist: true, scaf: true
+    exist: false,  // DEFAULT HIDDEN: Unassigned WBS
+    scaf: true
   },
-  unbuilt: 'ghost', done: 'concrete', mode: 'stage', bucket: 7, palette: 'vivid',
+  unbuilt: 'hide', // DEFAULT HIDDEN: Ghost elements
+  done: 'concrete', mode: 'stage', bucket: 7, palette: 'vivid',
   iso: -1, sel: -1, clip: false, clipY: 29
 };
-let dirty = true, lastStats = null, postsUp = 0;
+let dirty = true, lastStats = null, lastStatsAct = null, postsUp = 0;
 const clamp01 = v => Math.max(0, Math.min(1, v));
 
-function updateScaf(){
-  const t = S.t; postsUp = 0;
+function metricWeight(G){
+  if(progressMetric === 'xer_m3') return Number(G.xer_m3 || G.ifc_m3 || 0);
+  if(progressMetric === 'xer_cost') return Number(G.bcostSum || G.cost || 0);
+  return Number(G.ifc_m3 || G.xer_m3 || 0); // Default: Element Concrete Qty (m³)
+}
+function metricUnit(){
+  return progressMetric === 'xer_cost' ? 'USD' : 'm³';
+}
+function fmtMetric(v){
+  if(progressMetric === 'xer_cost'){
+    if(v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M USD';
+    return '$' + Math.round(v).toLocaleString() + ' USD';
+  }
+  return Math.round(v).toLocaleString() + ' m³';
+}
+
+window.setProgressMetric = function(m){
+  progressMetric = m;
+  const labels = {
+    ifc_m3: 'Element Concrete Qty (m³)',
+    xer_m3: 'P6 XER Concrete Qty (m³)',
+    xer_cost: 'P6 XER Activity Cost (USD)'
+  };
+  if($('dockMetricLbl')) $('dockMetricLbl').textContent = labels[m] || m;
+  buildChart();
+  updateState();
+};
+
+function applyScafUniforms(arr){
+  const t = S.t;
+  let up = 0;
   for(let gi = 0; gi < SC.g.length; gi++){
-    const gIdx = SC.g[gi], T = scafTime[gi];
+    const gIdx = SC.g[gi], T = arr[gi];
     if(!T){ scafU.uGS.value[gi].set(1e9,1e9,1e9,1e9); scafU.uGV.value[gi] = 0; continue; }
     scafU.uGS.value[gi].set(T[0], T[1], T[2], T[3]);
     const G = grp[gIdx];
     const on = S.filt.scaf && S.filt.blocks.has(G.blk) && S.filt.floors.has(D.storeys.indexOf(G.storey)) && (S.iso < 0 || S.iso === gIdx);
     scafU.uGV.value[gi] = on ? 1 : 0;
     if(on){
-      postsUp += Math.round(SC.n[gi] * Math.max(0, clamp01((t - T[0]) / Math.max(0.01, T[1] - T[0])) - clamp01((t - T[2]) / Math.max(0.01, T[3] - T[2]))));
+      up += Math.round(SC.n[gi] * Math.max(0, clamp01((t - T[0]) / Math.max(0.01, T[1] - T[0])) - clamp01((t - T[2]) / Math.max(0.01, T[3] - T[2]))));
     }
   }
-  scafU.uT.value = t; dirty = true;
+  scafU.uT.value = t;
+  return up;
+}
+function updateScaf(){
+  postsUp = applyScafUniforms(scafTime);
+  dirty = true;
 }
 
 let gridLines = null;
@@ -753,7 +1124,7 @@ const FLOOR_COL = ["#7b6fd6","#2fa8b5","#d6c35a","#c9915a","#5fb381","#5aa9e6","
 const BLOCK_COL = {RMA:[111,191,134], BA:[176,122,200], BB:[216,111,154], BC:[224,162,74]};
 
 function doneColour(e){
-  const dark = U.uGhostCol.value.r < 0.5;
+  const dark = document.documentElement.dataset.theme === 'dark';
   if(S.done === 'type') return TYPE_COL[E.typeIdx[e]] || CONC_L;
   if(S.done === 'floor') return FLOOR_COL[E.st[e] % FLOOR_COL.length];
   if(S.done === 'block') return BLOCK_COL[E.blk[e]] || CONC_L;
@@ -765,13 +1136,14 @@ const PALS = {
   cb: {c:['E69F00','56B4E9','009E73','F0E442','0072B2','D55E00','CC79A7','222222'].map(hex2rgb)},
   bold: {c:['ff0000','0057ff','00b140','ffd400','b300ff','00d5d5'].map(hex2rgb)}
 };
-let stageRGB = [], pourS = [], pourB = [], bucketRGB = [], bucketLab = [], bucketGroups = [];
+let stageRGB = [], pourS = [], pourB = [], bucketRGB = [], bucketLab = [];
 
 const fmtD = ms => new Date(ms).toLocaleDateString('en-GB', {weekday:'short', day:'2-digit', month:'short', year:'numeric', timeZone:'UTC'});
 const fmtS = ms => new Date(ms).toLocaleDateString('en-GB', {day:'2-digit', month:'short', timeZone:'UTC'});
 
 function computePour(){
-  pourS = grp.map((G, g) => {
+  const activeGrp = schedMode === 'actual' ? grpAct : grp;
+  pourS = activeGrp.map((G, g) => {
     const p = G.acts.filter(a => a.scode === 'POUR');
     return p.length && gCount[g] ? Math.min(...p.map(a => a.s)) : null;
   });
@@ -787,12 +1159,27 @@ function computePour(){
   });
   bucketRGB = keys.map((_, i) => { const p = PALS[S.palette].c; return p[i % p.length]; });
   pourB = pourS.map(x => x == null ? -1 : keys.indexOf(key(x)));
-  bucketGroups = keys.map((_, i) => grp.filter((_, g) => pourB[g] === i).map(G => G.i));
 }
+
+const TRAFFIC_RGB = {
+  done:     [34, 197, 94],   // 🟢 Green: Completed
+  active:   [245, 158, 11],  // 🟡 Amber: In Progress / Active
+  forecast: [56, 189, 248],  // 🔵 Sky Blue: Forecasted (After Data Date)
+  none:     [239, 68, 68]    // 🔴 Red: Not Started
+};
 
 function legendRows(){
   const rgb = a => `rgb(${a.join(',')})`, rows = [];
-  if(S.mode === 'pour'){
+  if(S.mode === 'traffic'){
+    rows.push(
+      {c:'#22c55e', l:'Completed', id:'lgTsDone'},
+      {c:'#f59e0b', l:'In Progress / Active', id:'lgTsActive'}
+    );
+    if(schedMode !== 'baseline'){
+      rows.push({c:'#38bdf8', l:'Forecasted (After Data Date)', id:'lgTsForecast'});
+    }
+    rows.push({c:'#ef4444', l:'Not Started', id:'lgTsNone'});
+  } else if(S.mode === 'pour'){
     bucketLab.slice(0, 18).forEach((l, i) => rows.push({c: rgb(bucketRGB[i]), l, id: 'lgB'+i}));
     rows.push({c:'ghost', l:'Not yet poured', id:'lgNone'}, {c:rgb(doneColour(0)), l:'Completed / no pour', id:'lgDone'});
   } else {
@@ -801,12 +1188,28 @@ function legendRows(){
   }
   return rows;
 }
-function legendTitle(){ return S.mode === 'pour' ? 'Concrete pour date · ' + (S.bucket === 'month' ? 'monthly' : 'every ' + S.bucket + ' days') : 'Construction stage'; }
+function legendTitle(){
+  if(S.mode === 'traffic'){
+    return schedMode === 'baseline' ? '🚦 Baseline R3 Status' : ('🚦 Traffic Signal Status (DD: ' + (D.data_date || '—') + ')');
+  }
+  return S.mode === 'pour' ? 'Concrete pour date · ' + (S.bucket === 'month' ? 'monthly' : 'every ' + S.bucket + ' days') : 'Construction stage';
+}
 function paintLegend(){
   stageRGB = STAGES.map(s => hex2rgb(css(s.v)));
-  $('legend').innerHTML = `<div style="font-weight:600;margin-bottom:2px">${legendTitle()}</div>` +
-    legendRows().map(r => `<div><i style="${r.c==='ghost'?'background:transparent;border:1px dashed var(--muted)':'background:'+r.c}"></i>${r.l}<em id="${r.id}">0</em></div>`).join('');
-  if(lastStats) paintStats(lastStats);
+  let extraTraffic = '';
+  if(S.mode !== 'traffic'){
+    const isBl = schedMode === 'baseline';
+    const hdr = isBl ? '🚦 Baseline R3 Status' : `🚦 Traffic Signal (Updated XER · DD ${esc(D.data_date || '')})`;
+    extraTraffic = `<div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--line);font-weight:700;font-size:11px;color:var(--muted)">${hdr}</div>` +
+      `<div class="lrow"><i style="background:#22c55e"></i>Completed<em id="lgTsDone">0</em></div>` +
+      `<div class="lrow"><i style="background:#f59e0b"></i>In Progress / Active<em id="lgTsActive">0</em></div>` +
+      (isBl ? '' : `<div class="lrow"><i style="background:#38bdf8"></i>Forecasted (After DD)<em id="lgTsForecast">0</em></div>`) +
+      `<div class="lrow"><i style="background:#ef4444"></i>Not Started<em id="lgTsNone">0</em></div>`;
+  }
+  $('legend').innerHTML = `<div class="legend-hdr"><span>${legendTitle()}</span><button class="legend-close" onclick="toggleHideLegend()" title="Hide Legend (L)">✕</button></div>` +
+    legendRows().map(r => `<div class="lrow"><i style="${r.c==='ghost'?'background:transparent;border:1px dashed var(--muted)':'background:'+r.c}"></i>${r.l}<em id="${r.id}">0</em></div>`).join('') +
+    extraTraffic;
+  if(lastStats) paintStats(lastStats, lastStatsAct);
 }
 
 function visible(e){
@@ -815,31 +1218,62 @@ function visible(e){
   return S.filt.blocks.has(E.blk[e]) && S.filt.floors.has(E.st[e]) && S.filt.types.has(E.typeIdx[e]);
 }
 
-function stats(t){
-  const gs = grp.map(G => gState(G, t));
-  const c = [0,0,0,0]; let none = 0, done = 0, wip = 0, totalSched = 0;
+function computeStatsFor(groupArr, t, isActualMode){
+  const gs = groupArr.map(G => gState(G, t, isActualMode));
+  const c = [0,0,0,0]; let none = 0, done = 0, wip = 0, totalMetric = 0;
+  let tsDone = 0, tsActive = 0, tsForecast = 0, tsNone = 0;
+  const pbTotals = new Array(bucketLab.length).fill(0);
   const byStorey = D.storeys.map(() => ({d:0, w:0, tot:0}));
   gs.forEach((s, i) => {
-    const G = grp[i];
+    const G = groupArr[i];
     if(!S.filt.blocks.has(G.blk)) return;
-    const n = gCount[i], si = D.storeys.indexOf(G.storey);
+    const si = D.storeys.indexOf(G.storey);
     if(si < 0 || !S.filt.floors.has(si)) return;
-    totalSched += n;
-    byStorey[si].tot += n;
-    if(s.s === 2){ done += n; byStorey[si].d += n; }
-    else if(s.s === 1){ if(!s.sc) c[s.k] += n; wip += n; byStorey[si].w += n; }
-    else none += n;
+    const w = metricWeight(G);
+    totalMetric += w;
+    byStorey[si].tot += w;
+    if(pourB[i] >= 0 && pourB[i] < pbTotals.length && pourS[i] != null && t >= pourS[i]){
+      pbTotals[pourB[i]] += w;
+    }
+    const tsKey = (!isActualMode && s.ts === 'forecast') ? 'active' : s.ts;
+    if(tsKey === 'done') tsDone += w;
+    else if(tsKey === 'active') tsActive += w;
+    else if(tsKey === 'forecast') tsForecast += w;
+    else tsNone += w;
+
+    if(isActualMode){
+      const frac = Math.max(0, Math.min(1, s.frac || 0));
+      const dVal = w * frac;
+      const wVal = (s.s === 1 && frac < 1) ? w * (1 - frac) : 0;
+      done += dVal; byStorey[si].d += dVal;
+      if(s.s === 1){ if(!s.sc) c[s.k] += w; wip += wVal; byStorey[si].w += wVal; }
+      else if(s.s === 0) none += Math.max(0, w - dVal);
+    } else {
+      if(s.s === 2){ done += w; byStorey[si].d += w; }
+      else if(s.s === 1){
+        const frac = Math.max(0, Math.min(1, s.frac || 0));
+        if(!s.sc) c[s.k] += w;
+        done += w * frac; byStorey[si].d += w * frac;
+        wip += w * (1 - frac); byStorey[si].w += w * (1 - frac);
+      }
+      else none += w;
+    }
   });
-  return {gs, c, none, done, wip, totalSched: Math.max(1, totalSched), byStorey};
+  return {gs, c, none, done, wip, tsDone, tsActive, tsForecast, tsNone, pbTotals, totalMetric: Math.max(1e-6, totalMetric), byStorey};
 }
 
-function updateState(){
-  const st = stats(T0 + S.t * DAY); lastStats = st;
+function fillStateBuffer(buf, st){
   for(let e = 0; e < NEL; e++){
     const g = E.g[e]; let r, gr, b, a;
     if(!visible(e)){ a = 0; r = gr = b = 0; }
     else if(g < 0){ [r, gr, b] = doneColour(e); a = 255; }
-    else if(S.mode === 'pour'){
+    else if(S.mode === 'traffic'){
+      const s = st.gs[g];
+      if(s.ts === 'done'){ [r, gr, b] = TRAFFIC_RGB.done; a = 255; }
+      else if(s.ts === 'active'){ [r, gr, b] = TRAFFIC_RGB.active; a = 255; }
+      else if(s.ts === 'forecast'){ [r, gr, b] = TRAFFIC_RGB.forecast; a = 255; }
+      else { [r, gr, b] = TRAFFIC_RGB.none; a = S.unbuilt === 'ghost' ? 128 : 0; }
+    } else if(S.mode === 'pour'){
       const s = st.gs[g], pb = pourB[g];
       if(pb >= 0 && T0 + S.t * DAY >= pourS[g]){ [r, gr, b] = bucketRGB[pb]; a = 255; }
       else if(pb < 0 && s.s === 2){ [r, gr, b] = doneColour(e); a = 255; }
@@ -850,24 +1284,60 @@ function updateState(){
       else if(s.s === 1 && !s.sc){ [r, gr, b] = stageRGB[s.k]; a = 255; }
       else { r = gr = b = 0; a = S.unbuilt === 'ghost' ? 128 : 0; }
     }
-    const o = e * 4; stateBuf[o] = r; stateBuf[o+1] = gr; stateBuf[o+2] = b; stateBuf[o+3] = a;
+    const o = e * 4; buf[o] = r; buf[o+1] = gr; buf[o+2] = b; buf[o+3] = a;
   }
-  stateTex.needsUpdate = true; dirty = true;
-  updateScaf(); paintStats(st);
 }
 
-function paintStats(st){
+function updateState(){
+  const tMs = T0 + S.t * DAY;
+  const stBl = computeStatsFor(grp, tMs, false);
+  const stAc = computeStatsFor(grpAct, tMs, true);
+  lastStats = schedMode === 'actual' ? stAc : stBl;
+  lastStatsAct = stAc;
+
+  if(splitCompare){
+    fillStateBuffer(stateBuf, stBl);
+    fillStateBuffer(stateBufAct, stAc);
+    stateTex.needsUpdate = true;
+    stateTexAct.needsUpdate = true;
+    const pBl = Math.round(stBl.done / stBl.totalMetric * 10000) / 100;
+    const pAc = Math.round(stAc.done / stAc.totalMetric * 10000) / 100;
+    const diff = Math.round((pAc - pBl) * 100) / 100;
+    $('splitBadgeL').textContent = `LEFT · BASELINE R3: ${pBl.toFixed(2)}% (${fmtMetric(stBl.done)})`;
+    $('splitBadgeR').textContent = `RIGHT · ${activeCompareLabel}: ${pAc.toFixed(2)}% (${fmtMetric(stAc.done)} · Δ ${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%)`;
+  } else {
+    fillStateBuffer(stateBuf, lastStats);
+    stateTex.needsUpdate = true;
+  }
+  dirty = true;
+  updateScaf();
+  paintStats(lastStats, stAc);
+}
+
+function paintStats(st, stAc){
   const set = (id, v) => { const n = $(id); if(n) n.textContent = v; };
-  st.c.forEach((v, i) => set('lg'+i, v.toLocaleString()));
-  set('lgDone', st.done.toLocaleString());
+  st.c.forEach((v, i) => set('lg'+i, fmtMetric(v)));
+  if(st.pbTotals){
+    for(let i = 0; i < Math.min(18, st.pbTotals.length); i++) set('lgB'+i, fmtMetric(st.pbTotals[i]));
+  }
+  set('lgDone', fmtMetric(st.done));
   set('lgScaf', postsUp.toLocaleString() + ' posts');
-  set('lgNone', st.none.toLocaleString());
-  const pct = Math.round(st.done / st.totalSched * 100);
-  $('pctAll').textContent = pct + '%';
-  $('pctTxt').textContent = `${st.done.toLocaleString()} of ${st.totalSched.toLocaleString()} scheduled elements complete · ${st.wip.toLocaleString()} in progress`;
+  set('lgNone', fmtMetric(st.none));
+
+  const tsSrc = (schedMode === 'baseline') ? st : (stAc || st);
+  set('lgTsDone', fmtMetric(tsSrc.tsDone || 0));
+  set('lgTsActive', fmtMetric(tsSrc.tsActive || 0));
+  set('lgTsForecast', fmtMetric(tsSrc.tsForecast || 0));
+  set('lgTsNone', fmtMetric(tsSrc.tsNone || 0));
+
+  const pct = Math.round((st.done / st.totalMetric) * 10000) / 100;
+  $('pctAll').textContent = pct.toFixed(2) + '%';
+  $('pctTxt').textContent = `${fmtMetric(st.done)} / ${fmtMetric(st.totalMetric)}`;
   $('bars').innerHTML = D.storeys.map((s, i) => {
-    const b = st.byStorey[i]; if(!b.tot) return '';
-    return `<div class="bar"><span><b>${s}</b></span><div class="t"><i class="done" style="width:${b.d/b.tot*100}%"></i><i class="wip" style="left:${b.d/b.tot*100}%;width:${b.w/b.tot*100}%"></i></div><b>${Math.round(b.d/b.tot*100)}%</b></div>`;
+    const b = st.byStorey[i]; if(!b.tot || b.tot <= 0.01) return '';
+    const dPct = Math.min(100, b.d / b.tot * 100);
+    const wPct = Math.min(100 - dPct, b.w / b.tot * 100);
+    return `<div class="fbar" title="${s}: ${fmtMetric(b.d)} done / ${fmtMetric(b.tot)} total (${dPct.toFixed(2)}%)"><div class="fbar-top"><span>${s}</span><b>${dPct.toFixed(2)}%</b></div><div class="t"><i class="done" style="width:${dPct}%"></i><i class="wip" style="left:${dPct}%;width:${wPct}%"></i></div></div>`;
   }).join('');
 
   const t = T0 + S.t * DAY;
@@ -878,22 +1348,23 @@ function paintStats(st){
   ).join('') : '<span class="empty">No activities running on this date.</span>';
 }
 
-/* ---------- 7. Time & S-Curve Dock ---------- */
+/* ---------- 7. Bottom Track S-Curve (Based on Active Metric: Concrete m³ or Cost USD) ---------- */
 let cursor = null;
 function buildChart(){
-  const W = 1000, H = 64, N = 140, pd = [], ps = [];
+  const W = 1000, H = 54, N = 120, pd = [], ps = [];
+  const activeGrp = schedMode === 'actual' ? grpAct : grp;
   for(let i = 0; i <= N; i++){
     const d = (i / N) * SPAN;
-    const st = stats(T0 + d * DAY);
-    pd.push(st.done / st.totalSched);
-    ps.push((st.done + st.wip) / st.totalSched);
+    const st = computeStatsFor(activeGrp, T0 + d * DAY, schedMode === 'actual');
+    pd.push(st.done / st.totalMetric);
+    ps.push(Math.min(1, (st.done + st.wip) / st.totalMetric));
   }
   const X = i => (i / N) * W, Y = v => H - 2 - v * (H - 6);
   const area = a => `M0,${H} ` + a.map((v, i) => `L${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ') + ` L${W},${H} Z`;
   const line = a => a.map((v, i) => `${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
   let g = '';
   for(const p of [0.25, 0.5, 0.75]) g += `<line x1="0" x2="${W}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 4"/>`;
-  $('chart').innerHTML = g + `<path d="${area(ps)}" fill="var(--form)" opacity=".18"/><path d="${area(pd)}" fill="var(--pour)" opacity=".2"/><path d="${line(pd)}" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line id="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--sel)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $('chart').innerHTML = g + `<path d="${area(ps)}" fill="var(--form)" opacity=".18"/><path d="${area(pd)}" fill="var(--pour)" opacity=".22"/><path d="${line(pd)}" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line id="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--sel)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   cursor = $('cur');
 
   let html = ''; const d0 = new Date(T0);
@@ -905,6 +1376,10 @@ function buildChart(){
   $('months').innerHTML = html;
 }
 function moveCursor(){ if(cursor){ const x = (S.t / SPAN) * 1000; cursor.setAttribute('x1', x); cursor.setAttribute('x2', x); } }
+
+function currentPausedIso(){
+  return new Date(T0 + S.t * DAY).toISOString().slice(0, 10);
+}
 
 function setT(d, fromScrub){
   S.t = Math.max(0, Math.min(SPAN, d));
@@ -937,7 +1412,77 @@ function play(){ if(S.t >= SPAN) setT(0); S.playing = true; $('play').textConten
 function pause(){ S.playing = false; $('play').textContent = 'Play'; }
 $('play').onclick = () => S.playing ? pause() : play();
 
-/* ---------- 8. Camera & Views ---------- */
+/* ---------- 8. Paused-Date Excel Export & Import + Dual-Camera Split Compare ---------- */
+window.exportPausedExcel = function(){
+  pause();
+  const iso = currentPausedIso();
+  const scope = $('excelScopeSel').value || 'due';
+  const blk = $('topBlock').value || 'ALL';
+  window.location.href = `/api/progress/export-excel?date=${encodeURIComponent(iso)}&scope=${encodeURIComponent(scope)}&block=${encodeURIComponent(blk)}`;
+  showToast(`Exporting Excel progress snapshot for ${iso} (${scope})…`);
+};
+
+window.importPausedExcel = async function(inputEl){
+  if(!inputEl.files || !inputEl.files[0]) return;
+  pause();
+  const fd = new FormData();
+  fd.append('file', inputEl.files[0]);
+  fd.append('data_date', currentPausedIso());
+  showToast('Importing Excel activity progress…');
+  try{
+    const r = await fetch('/api/progress/import-excel', {method: 'POST', body: fd});
+    const res = await r.json();
+    inputEl.value = '';
+    if(res.ok){
+      await syncActualsFromServer();
+      rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
+      showToast(`Imported ${res.updated_activities} activities (${res.updated_elements} BIM elements synced)`);
+    } else {
+      showToast('Import error: ' + (res.error || 'Invalid file'));
+    }
+  }catch(e){
+    showToast('Excel import failed');
+  }
+};
+
+window.toggleSplitCompare = async function(){
+  splitCompare = !splitCompare;
+  $('stage').classList.toggle('split-on', splitCompare);
+  const b = $('btnSplitCompare');
+  b.setAttribute('aria-pressed', splitCompare ? 'true' : 'false');
+  b.classList.toggle('on', splitCompare);
+  if($('cmpSlotWrap')) $('cmpSlotWrap').style.display = splitCompare ? 'inline-flex' : 'none';
+  if(splitCompare){
+    await syncActualsFromServer(activeCompareSlot);
+    rebuildGroups(); rebuildScafTimes(); computePour(); buildChart();
+  }
+  updateState();
+  resize();
+  showToast(splitCompare ? `Split Dual-Camera ON: Baseline R3 (Left) vs ${activeCompareLabel} (Right)` : 'Single Camera 4D Mode');
+};
+
+window.onCompareSlotChange = async function(slotVal){
+  activeCompareSlot = slotVal || 'active';
+  await syncActualsFromServer(activeCompareSlot);
+  rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
+  showToast(`Right Camera synced to ${activeCompareLabel} (DD: ${D.data_date})`);
+};
+
+window.refreshActualsFromServer = async function(){
+  await syncActualsFromServer(activeCompareSlot);
+  rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
+  showToast(`Synced latest P6 XER update (${activeCompareLabel} · DD: ${D.data_date})`);
+};
+
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden){
+    syncActualsFromServer(activeCompareSlot).then(() => {
+      rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
+    });
+  }
+});
+
+/* ---------- 9. Camera, Views & Dual-Camera Scissor Render ---------- */
 let tw = null, last = 0;
 const V3 = THREE.Vector3;
 function fitTo(min, max, dir){
@@ -966,7 +1511,7 @@ function view(name){
   if(name === 'active'){
     const t = T0 + S.t * DAY; let mn = [1e9,1e9,1e9], mx = [-1e9,-1e9,-1e9], n = 0;
     grp.forEach((G, i) => {
-      if(S.filt.blocks.has(G.blk) && gBox[i].min[0] < 1e8 && gState(G, t).s === 1){
+      if(S.filt.blocks.has(G.blk) && gBox[i].min[0] < 1e8 && gState(G, t, false).s === 1){
         n++; for(let k=0;k<3;k++){ mn[k] = Math.min(mn[k], gBox[i].min[k]); mx[k] = Math.max(mx[k], gBox[i].max[k]); }
       }
     });
@@ -981,17 +1526,27 @@ controls.addEventListener('start', () => { tw = null; });
 controls.addEventListener('change', () => { dirty = true; });
 function flash(msg){ const t = $('tip'); t.hidden = false; t.textContent = msg; t.style.left = '50%'; t.style.top = '60px'; clearTimeout(flash.h); flash.h = setTimeout(() => t.hidden = true, 2200); }
 
+let stageW = 800, stageH = 600;
 function resize(){
   const r = $('stage').getBoundingClientRect(); if(!r.width || !r.height) return;
-  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = true;
+  stageW = r.width; stageH = r.height;
+  renderer.setSize(stageW, stageH, false);
+  camera.aspect = (splitCompare ? stageW / 2 : stageW) / stageH;
+  camera.updateProjectionMatrix();
+  dirty = true;
 }
 new ResizeObserver(resize).observe($('stage'));
 
-/* ---------- 9. 3D Picking & Live Django DB Element/Activity Actuals Editor ---------- */
+/* ---------- 10. 3D Picking & Selected Element Actual Qty Editor ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(ev){
   const r = canvas.getBoundingClientRect();
-  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  let rx = ev.clientX - r.left, rw = r.width;
+  if(splitCompare){
+    rw = r.width / 2;
+    if(rx > rw) rx -= rw;
+  }
+  ndc.set((rx / rw) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObject(meshS);
   for(const h of hits){
@@ -1020,62 +1575,83 @@ canvas.addEventListener('pointerleave', () => { $('tip').hidden = true; if(U.uHo
 
 function select(e){
   S.sel = e; U.uSel.value = e; dirty = true;
-  if(e < 0) $('info').innerHTML = '<span class="empty">Click an element in the 3D model or an activity to inspect &amp; update actuals.</span>';
+  if(e < 0) $('info').innerHTML = '<span class="empty">Click an element in the 3D model or an activity to inspect &amp; update actuals &amp; qty.</span>';
   else showInfo(e);
 }
 
 function showInfo(e){
   const g = E.g[e], t = T0 + S.t * DAY;
   let status = 'Existing / unmapped', listHtml = '', activeAct = null;
-  if(g >= 0){
-    const G = grp[g], s = gState(G, t);
+  const G = g >= 0 ? grp[g] : null;
+  if(G){
+    const s = gState(G, t, schedMode === 'actual');
     activeAct = s.act || G.acts[0] || null;
     status = s.s === 0 ? 'Not started' : s.s === 2 ? 'Complete' : 'In progress · ' + STAGES[s.k].n;
     listHtml = G.acts.map(a => {
       const on = a.s <= t && t < a.f;
       return `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 4px;border-radius:3px;cursor:pointer;${on?'background:var(--panel2);font-weight:600':'color:var(--muted)'}" onclick="loadActIntoEditor('${a.id}')">
         <span>${on?'▸ ':''}[${a.scode}] ${esc(a.name)}</span>
-        <small class="kbd">${fmtS(a.s)}–${fmtS(a.f)} (${a.pct||0}%)</small>
+        <small class="kbd">${Math.round(a.aqty||0)}/${Math.round(a.pqty||0)} ${esc(a.unit||'m3')} (${Number(a.pct||0).toFixed(2)}%)</small>
       </div>`;
     }).join('');
   }
-  const G = g >= 0 ? grp[g] : null;
   $('info').innerHTML = `
     <h4>${E.cls[e].replace('Ifc','')} · ${esc(E.name[e].split(':').slice(-1)[0])}</h4>
     <dl>
       <dt>GlobalId</dt><dd class="kbd">${esc(E.guid[e])}</dd>
-      <dt>Block / Floor</dt><dd><b>${BLOCK_LABELS[E.blk[e]] || E.blk[e]}</b> · Storey <b>${D.storeys[E.st[e]]}</b> ${E.zid[e]?'· Zone '+esc(E.zid[e]):''}</dd>
-      <dt>WBS Package</dt><dd class="kbd">${G ? `<b>${esc(G.code)}</b> (${esc(G.name)} · ${G.ifc_cnt} true IFC els)` : 'Not mapped'}</dd>
+      <dt>WBS ID</dt><dd class="kbd">${G ? esc(G.code) : 'Not mapped'}</dd>
+      <dt>WBS Name</dt><dd>${G ? esc(G.name) : '—'}</dd>
+      <dt>Concrete Qty</dt><dd><b>${G ? `${G.ifc_m3.toLocaleString()} m³` : '—'}</b> ${G && G.xer_m3 ? `(XER: ${G.xer_m3.toLocaleString()} m³)` : ''}</dd>
+      <dt>XER Cost</dt><dd>${G && G.cost ? `<b>$${Math.round(G.cost).toLocaleString()} USD</b>` : '—'}</dd>
       <dt>4D Status</dt><dd><b>${status}</b></dd>
-      ${g >= 0 && pourS[g] != null ? `<dt>Pour Start</dt><dd>${fmtD(pourS[g])}</dd>` : ''}
     </dl>
-    ${g >= 0 ? `
+    ${G ? `
       <div class="row">
         <button class="btn sm" id="isoG">Isolate WBS</button>
         <button class="btn sm" id="goS">Go to start</button>
         <button class="btn sm" id="goF">Go to finish</button>
-        <a class="btn sm accent" href="/?act=${encodeURIComponent(activeAct ? activeAct.id : '')}" style="text-decoration:none">📋 Open in P6 Tracker</a>
+        <a class="btn sm accent" href="/?act=${encodeURIComponent(activeAct ? activeAct.id : '')}&wbs=${encodeURIComponent(G.code)}" style="text-decoration:none">📋 Open in P6 Tracker</a>
       </div>
-      <div style="display:flex;flex-direction:column;gap:2px;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:4px">${listHtml}</div>
+      <div style="display:flex;flex-direction:column;gap:2px;max-height:130px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:4px">${listHtml}</div>
       <div class="db-box">
-        <h5>💾 Update Actuals in Django DB (${activeAct ? activeAct.id : G.code})</h5>
+        <h5>💾 Update Actuals &amp; Qty (${activeAct ? activeAct.id : G.code})</h5>
         <input type="hidden" id="edActId" value="${activeAct ? activeAct.id : ''}">
         <div class="db-grid">
           <label>Actual Start<input type="date" id="edActS" value="${activeAct && activeAct.act_s ? activeAct.act_s : (activeAct ? activeAct.bl_s : '')}"></label>
           <label>Actual Finish<input type="date" id="edActF" value="${activeAct && activeAct.act_f ? activeAct.act_f : ''}"></label>
-          <label>Physical %<input type="number" id="edPct" min="0" max="100" step="5" value="${activeAct ? (activeAct.pct || 0) : 0}"></label>
+          <label>Planned Qty (${esc(activeAct ? activeAct.unit : 'm3')})<input type="number" id="edPlanQty" value="${activeAct ? (activeAct.pqty || 0) : 0}" readonly></label>
+          <label>Actual Qty (${esc(activeAct ? activeAct.unit : 'm3')})<input type="number" id="edActQty" min="0" step="0.5" value="${activeAct ? (activeAct.aqty || 0) : 0}" oninput="onEdActQtyInput(this.value)"></label>
+          <label>Physical %<input type="number" id="edPct" min="0" max="100" step="0.01" value="${activeAct ? Number(activeAct.pct || 0).toFixed(2) : '0.00'}" oninput="onEdPctInput(this.value)"></label>
           <label>Remaining Dur (d)<input type="number" id="edRem" min="0" step="0.5" value="${activeAct && activeAct.rem != null ? activeAct.rem : (activeAct ? activeAct.dur : 0)}"></label>
         </div>
-        <button class="btn ok sm" onclick="saveSelectedElementActuals()" style="justify-content:center;padding:5px">Save Actuals to Django DB</button>
+        <button class="btn ok sm" onclick="saveSelectedElementActuals()" style="justify-content:center;padding:5px">Save Actuals &amp; Qty to Django DB</button>
       </div>
     ` : ''}
   `;
-  if(g >= 0){
+  if(G){
     $('isoG').onclick = () => isolate(g);
     $('goS').onclick = () => { pause(); setT((grp[g].s - T0) / DAY + 0.01); };
     $('goF').onclick = () => { pause(); setT((grp[g].f - T0) / DAY - 0.01); };
   }
 }
+
+window.onEdActQtyInput = function(val){
+  const pq = parseFloat($('edPlanQty')?.value || '0');
+  const aq = Math.max(0, parseFloat(val || '0'));
+  if(pq > 0){
+    const pct = Math.min(100, Math.round((aq / pq) * 1000) / 10);
+    if($('edPct')) $('edPct').value = pct;
+    const a = D.acts.find(x => x.id === $('edActId')?.value);
+    if(a && $('edRem')) $('edRem').value = Math.max(0, Math.round(a.dur * (1 - pct / 100) * 10) / 10);
+  }
+};
+window.onEdPctInput = function(val){
+  const pct = Math.max(0, Math.min(100, parseFloat(val || '0')));
+  const pq = parseFloat($('edPlanQty')?.value || '0');
+  if(pq > 0 && $('edActQty')) $('edActQty').value = Math.round(pq * (pct / 100) * 100) / 100;
+  const a = D.acts.find(x => x.id === $('edActId')?.value);
+  if(a && $('edRem')) $('edRem').value = Math.max(0, Math.round(a.dur * (1 - pct / 100) * 10) / 10);
+};
 
 window.loadActIntoEditor = function(actId){
   const a = D.acts.find(x => x.id === actId);
@@ -1083,9 +1659,11 @@ window.loadActIntoEditor = function(actId){
   if($('edActId')) $('edActId').value = a.id;
   if($('edActS')) $('edActS').value = a.act_s || a.bl_s || '';
   if($('edActF')) $('edActF').value = a.act_f || '';
+  if($('edPlanQty')) $('edPlanQty').value = a.pqty || 0;
+  if($('edActQty')) $('edActQty').value = a.aqty || 0;
   if($('edPct')) $('edPct').value = a.pct || 0;
   if($('edRem')) $('edRem').value = a.rem != null ? a.rem : a.dur;
-  showToast(`Loaded stage ${a.id} (${a.slabel}) into editor`);
+  showToast(`Loaded stage ${a.id} (${a.slabel})`);
 };
 
 window.saveSelectedElementActuals = async function(){
@@ -1095,50 +1673,24 @@ window.saveSelectedElementActuals = async function(){
     activity_ids: [aid],
     actual_start: $('edActS').value || null,
     actual_finish: $('edActF').value || null,
+    actual_qty: parseFloat($('edActQty').value || '0'),
     pct_physical: parseFloat($('edPct').value || '0'),
     remaining_d: parseFloat($('edRem').value || '0'),
     data_date: $('dataDateInput').value || undefined
   };
-  await postActualsToDjango(payload, [aid]);
-};
-
-async function postActualsToDjango(payload, updatedAids){
-  let savedLocal = {acts: {}, data_date: D.data_date};
-  try{ savedLocal = Object.assign(savedLocal, JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{}')); }catch(e){}
-  updatedAids.forEach(aid => {
-    const a = D.acts.find(x => x.id === aid);
-    if(a){
-      if(payload.actual_start) a.act_s = payload.actual_start;
-      if(payload.actual_finish) a.act_f = payload.actual_finish;
-      if(payload.pct_physical != null && !isNaN(payload.pct_physical)) a.pct = payload.pct_physical;
-      if(payload.remaining_d != null && !isNaN(payload.remaining_d)) a.rem = payload.remaining_d;
-      savedLocal.acts[aid] = {act_s: a.act_s, act_f: a.act_f, pct: a.pct, rem: a.rem};
-    }
+  const r = await fetch('/api/progress/bulk', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
   });
-  if(payload.data_date) savedLocal.data_date = payload.data_date;
-  try{ localStorage.setItem('hac_4d_actuals_v1', JSON.stringify(savedLocal)); }catch(e){}
-
-  let dbMsg = '';
-  try{
-    const r = await fetch('/api/progress/bulk', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
-    });
-    const res = await r.json();
-    if(res.ok) dbMsg = ` (${res.updated_elements} element-stages, ${res.updated_activities} activities)`;
-  }catch(e){}
+  const res = await r.json();
+  await syncActualsFromServer();
   rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
-  showToast(`Saved actuals to Django DB${dbMsg}`);
-}
+  showToast(`Saved ${aid} (${res.updated_elements || 0} BIM elements updated)`);
+};
 
 window.updateDataDateDB = async function(val){
   if(!val) return;
   D.data_date = val;
-  try{
-    const savedLocal = JSON.parse(localStorage.getItem('hac_4d_actuals_v1') || '{"acts":{}}');
-    savedLocal.data_date = val;
-    localStorage.setItem('hac_4d_actuals_v1', JSON.stringify(savedLocal));
-  }catch(e){}
-  try{ await fetch('/api/progress/bulk', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data_date: val})}); }catch(e){}
+  await fetch('/api/progress/bulk', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data_date: val})});
   showToast(`Data Date updated to ${val}`);
 };
 
@@ -1159,11 +1711,11 @@ $('active').addEventListener('click', e => {
   const firstEl = E.g.indexOf(gIdx); if(firstEl >= 0) select(firstEl);
 });
 
-/* ---------- 10. Filters, Display & Theme ---------- */
+/* ---------- 11. Filters, Visibility Defaults & Suite Theme Sync ---------- */
 $('fBlocks').innerHTML = BLOCKS.map(b => `<label><input type="checkbox" data-f="block" value="${b}" checked> ${BLOCK_LABELS[b]}</label>`).join('');
 $('fFloors').innerHTML = D.storeys.map((s, i) => `<label><input type="checkbox" data-f="floor" value="${i}" checked> ${s}</label>`).join('');
 $('fTypes').innerHTML = ELT_NAMES.map((s, i) => `<label><input type="checkbox" data-f="type" value="${i}" checked> ${s}</label>`).join('') +
-  `<label><input type="checkbox" data-f="exist" checked> Unmapped / Existing</label><label><input type="checkbox" data-f="scaf" checked> Cuplock scaffold (B1/GF/1F..URF)</label>`;
+  `<label><input type="checkbox" data-f="exist"> Unmapped / Existing</label><label><input type="checkbox" data-f="scaf" checked> Cuplock scaffold (B1/GF/1F..URF)</label>`;
 
 function syncVisibilityButtons(){
   const hideUnassigned = !S.filt.exist;
@@ -1186,18 +1738,16 @@ function syncVisibilityButtons(){
   if($('unbuilt')) $('unbuilt').value = S.unbuilt;
   if($('ghostA')) $('ghostA').disabled = hideGhost;
 }
+syncVisibilityButtons();
 
 window.toggleHideUnassigned = function(){
   S.filt.exist = !S.filt.exist;
-  syncVisibilityButtons();
-  updateState();
+  syncVisibilityButtons(); updateState();
   showToast(S.filt.exist ? 'Unassigned WBS elements shown' : 'Unassigned WBS elements hidden');
 };
-
 window.toggleHideGhost = function(){
   S.unbuilt = S.unbuilt === 'ghost' ? 'hide' : 'ghost';
-  syncVisibilityButtons();
-  updateState();
+  syncVisibilityButtons(); updateState();
   showToast(S.unbuilt === 'hide' ? 'Ghost elements hidden' : 'Ghost elements shown');
 };
 
@@ -1216,11 +1766,19 @@ window.setTopBlock = function(blk){
   document.querySelectorAll('[data-f=block]').forEach(cb => { cb.checked = S.filt.blocks.has(cb.value); });
   buildChart(); updateState();
 };
-
-window.setScheduleSource = function(mode){
-  schedMode = mode;
-  rebuildGroups(); rebuildScafTimes(); computePour(); buildChart(); updateState();
-  showToast(`Switched 4D Timeline to ${mode === 'actual' ? 'Actual / Forecast Dates (Django DB)' : 'Baseline Target Dates'}`);
+window.setScheduleSource = async function(mode){
+  if(mode === 'baseline'){
+    schedMode = 'baseline';
+    rebuildGroups(); rebuildScafTimes(); computePour(); paintLegend(); buildChart(); updateState();
+    showToast('Switched 4D Timeline to Baseline R3 Target Dates');
+    return;
+  }
+  schedMode = 'actual';
+  activeCompareSlot = mode === 'actual' ? 'active' : mode.replace('slot_', '');
+  if($('cmpRightSlot')) $('cmpRightSlot').value = activeCompareSlot;
+  await syncActualsFromServer(activeCompareSlot);
+  rebuildGroups(); rebuildScafTimes(); computePour(); paintLegend(); buildChart(); updateState();
+  showToast(`Switched 4D Timeline to ${activeCompareLabel} (DD: ${D.data_date})`);
 };
 
 const allFloors = on => {
@@ -1233,17 +1791,15 @@ $('unbuilt').onchange = e => { S.unbuilt = e.target.value; syncVisibilityButtons
 $('ghostA').oninput = e => { U.uGhostA.value = +e.target.value; dirty = true; };
 $('done').onchange = e => { S.done = e.target.value; paintLegend(); updateState(); };
 
-let bgMode = 'auto';
-function applyTheme(){
-  const dark = bgMode === 'dark' || (bgMode === 'auto' && (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches)));
-  if(bgMode !== 'auto') document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+function apply3dTheme(){
+  const dark = document.documentElement.dataset.theme === 'dark';
   scene.background = new THREE.Color(dark ? '#10151a' : '#dfe4e8');
   U.uGhostCol.value.set(dark ? 0x7c8893 : 0x8d99a3);
   if(gridLines) gridLines.material.color.set(dark ? '#222b33' : '#c3cbd2');
   scafU.uScafCol.value.set(css('--scaf'));
   paintLegend(); updateState(); dirty = true;
 }
-$('bgsel').onchange = e => { bgMode = e.target.value; applyTheme(); };
+window.addEventListener('suite-theme-change', apply3dTheme);
 
 function clipTxt(){ $('clipTxt').textContent = S.clip ? `Showing below ${S.clipY.toFixed(1)} m elevation` : 'Off'; }
 $('clipOn').onchange = e => { S.clip = e.target.checked; $('clipY').disabled = !S.clip; clipTxt(); dirty = true; };
@@ -1253,29 +1809,33 @@ clipTxt();
 function setMode(m){
   S.mode = m; $('colmode').value = m;
   $('bucket').disabled = $('bucket2').disabled = $('pal').disabled = $('pal2').disabled = m !== 'pour';
-  $('mStage').setAttribute('aria-pressed', m === 'stage'); $('mPour').setAttribute('aria-pressed', m === 'pour');
+  $('mStage').setAttribute('aria-pressed', m === 'stage');
+  $('mPour').setAttribute('aria-pressed', m === 'pour');
+  if($('mTraffic')) $('mTraffic').setAttribute('aria-pressed', m === 'traffic');
   paintLegend(); updateState();
 }
 function setBucket(v){ S.bucket = v === 'month' ? 'month' : +v; $('bucket').value = $('bucket2').value = v; computePour(); paintLegend(); updateState(); }
 function setPal(v){ S.palette = v; $('pal').value = $('pal2').value = v; computePour(); paintLegend(); updateState(); }
-$('colmode').onchange = e => setMode(e.target.value); $('mStage').onclick = () => setMode('stage'); $('mPour').onclick = () => setMode('pour');
+$('colmode').onchange = e => setMode(e.target.value);
+$('mStage').onclick = () => setMode('stage');
+$('mPour').onclick = () => setMode('pour');
+if($('mTraffic')) $('mTraffic').onclick = () => setMode('traffic');
 $('pal').onchange = e => setPal(e.target.value); $('pal2').onchange = e => setPal(e.target.value);
 $('bucket').onchange = e => setBucket(e.target.value); $('bucket2').onchange = e => setBucket(e.target.value);
 
-/* ---------- 11. Snapshot Export & Keyboard Shortcuts ---------- */
-async function exportSVG(force){
+async function exportPNG(force){
   const prevMode = S.mode; if(force && force !== prevMode){ S.mode = force; paintLegend(); updateState(); }
-  renderer.render(scene, camera);
+  renderFrame();
   const a = document.createElement('a');
-  const iso = new Date(T0 + S.t * DAY).toISOString().slice(0, 10);
+  const iso = currentPausedIso();
   a.href = canvas.toDataURL('image/png');
   a.download = `4D_Combined_${iso}_${S.mode}.png`;
   a.click();
   if(S.mode !== prevMode){ S.mode = prevMode; paintLegend(); updateState(); }
   flash(`Snapshot saved for ${iso}`);
 }
-$('svgBtn').onclick = () => exportSVG(); $('svgBtn2').onclick = () => exportSVG();
-$('svgBoth').onclick = async () => { await exportSVG('stage'); await exportSVG('pour'); };
+$('svgBtn').onclick = () => exportPNG();
+$('svgBoth').onclick = async () => { await exportPNG('stage'); await exportPNG('pour'); };
 
 addEventListener('keydown', e => {
   const tag = e.target.tagName;
@@ -1287,13 +1847,48 @@ addEventListener('keydown', e => {
   else if(k === 'ArrowRight' && tag !== 'INPUT') step(e.shiftKey ? 7 : 1);
   else if(k === 'Home'){ pause(); setT(0); } else if(k === 'End'){ pause(); setT(SPAN); }
   else if(k === ',') $('evBack').click(); else if(k === '.') $('evFwd').click();
-  else if(k === 'g' || k === 'G'){ toggleHideGhost(); }
+  else if(k === 'l' || k === 'L') toggleHideLegend();
+  else if(k === 'g' || k === 'G') toggleHideGhost();
   else if(k === 'c' || k === 'C'){ $('clipOn').checked = !$('clipOn').checked; $('clipOn').onchange({target: $('clipOn')}); }
   else if(k >= '1' && k <= '4') view(['iso','top','front','side'][+k - 1]);
   else if(k === 'Escape'){ select(-1); isolate(-1); }
   else used = false;
   if(used && k === ' ') e.preventDefault();
 });
+
+function renderFrame(){
+  U.uClipOn.value = S.clip ? 1 : 0; U.uClipY.value = S.clipY;
+  if(splitCompare){
+    const hw = Math.floor(stageW / 2);
+    renderer.setScissorTest(true);
+    // LEFT CAMERA: Baseline R3
+    U.uState.value = stateTex;
+    applyScafUniforms(scafTimeBl);
+    renderer.setViewport(0, 0, hw, stageH);
+    renderer.setScissor(0, 0, hw, stageH);
+    camera.aspect = hw / stageH;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+
+    // RIGHT CAMERA: Updated P6 XER Actual
+    U.uState.value = stateTexAct;
+    applyScafUniforms(scafTimeAct);
+    renderer.setViewport(hw, 0, stageW - hw, stageH);
+    renderer.setScissor(hw, 0, stageW - hw, stageH);
+    camera.aspect = (stageW - hw) / stageH;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+
+    renderer.setScissorTest(false);
+    U.uState.value = stateTex;
+    applyScafUniforms(scafTime);
+  } else {
+    U.uState.value = stateTex;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, stageW, stageH);
+    renderer.render(scene, camera);
+  }
+}
 
 function tick(now){
   requestAnimationFrame(tick);
@@ -1306,22 +1901,19 @@ function tick(now){
   if(tw) stepTween(now);
   controls.update();
   if(dirty){
-    U.uClipOn.value = S.clip ? 1 : 0; U.uClipY.value = S.clipY;
-    renderer.render(scene, camera);
+    renderFrame();
     dirty = false;
   }
 }
 
-/* ---------- 12. Boot & Deep-Link Handling (?wbs=... & ?date=...) ---------- */
-computePour(); buildGrid(); paintLegend(); applyTheme(); buildChart(); resize();
+/* ---------- 12. Boot & Deep-Link Handling ---------- */
+computePour(); buildGrid(); paintLegend(); apply3dTheme(); buildChart(); resize();
 { const f = fitTo(D.min, D.max, DIRS.iso); camera.position.copy(f.pos); controls.target.copy(f.target); camera.lookAt(f.target); }
 setT(Math.min(SPAN * 0.35, 180));
 
 const qParams = new URLSearchParams(window.location.search);
 const qDate = qParams.get('date');
-if(qDate && toMs(qDate)){
-  setT((toMs(qDate) - T0) / DAY + 0.5);
-}
+if(qDate && toMs(qDate)) setT((toMs(qDate) - T0) / DAY + 0.5);
 const qWbs = qParams.get('wbs');
 if(qWbs && qWbs in wbsIndexByCode){
   const gIdx = wbsIndexByCode[qWbs];
@@ -1331,7 +1923,7 @@ if(qWbs && qWbs in wbsIndexByCode){
 }
 
 requestAnimationFrame(tick);
-window.__4d = {setT, view, S, select, isolate, stats, SPAN};
+window.__4d = {setT, view, S, select, isolate, SPAN};
 } catch (err) {
   console.error("4D Timeline Boot Error:", err);
   const ov = $('loadingOverlay');

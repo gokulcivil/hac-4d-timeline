@@ -5,38 +5,379 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D BIM Structural Viewer · Afreximbank HQ (PAFBN0327-R.03)</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #14181f; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14181f; font-family: "Segoe UI", system-ui, sans-serif; }
+  :root[data-theme="light"] body { background: #eef2f6; }
+
+  /* Floating Top-Right Compare Toggle & 3-Schedule Selector Bar */
+  #viewer-compare-bar {
+    position: fixed;
+    top: {% if embed_mode %}8px{% else %}48px{% endif %};
+    right: 14px;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    color: #e2e8f0;
+    font-size: 11.5px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.32);
+  }
+  :root[data-theme="light"] #viewer-compare-bar {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  #viewer-compare-bar button {
+    border: 1px solid #3b82f6;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font: 600 11.5px "Segoe UI", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  #viewer-compare-bar button:hover { background: #2563eb; }
+  #viewer-compare-bar button.active { background: #0f766e; border-color: #2dd4bf; }
+  #viewer-compare-bar button.sec { background: #334155; border-color: #475569; }
+  #viewer-compare-bar button.sec:hover { background: #475569; }
+  #cmpControls {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  body.split-compare #cmpControls { display: inline-flex; }
+  #cmpControls select, #cmpControls input[type=date] {
+    background: #0b1220;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 11.5px;
+  }
+  :root[data-theme="light"] #cmpControls select,
+  :root[data-theme="light"] #cmpControls input[type=date] {
+    background: #fff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+
+  /* Split Layout: Left is ALWAYS #viewer-iframe (3D BIM Viewer), Right is selectable Baseline / Updated Schedule 1-3 */
   #viewer-frame-wrap {
     position: fixed;
     top: {% if embed_mode %}0px{% else %}40px{% endif %};
     left: 0;
     right: 0;
     bottom: 0;
+    display: flex;
   }
   #viewer-iframe {
     width: 100%;
     height: 100%;
     border: 0;
     display: block;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .cmp-divider {
+    display: none;
+    width: 3px;
+    flex: none;
+    background: #3b82f6;
+    box-shadow: 0 0 8px rgba(59,130,246,0.6);
+  }
+  #cmp-right {
+    display: none;
+    height: 100%;
+    border: 0;
+    flex: 1 1 50%;
+    min-width: 0;
+  }
+  body.split-compare #viewer-iframe { flex: 1 1 50%; }
+  body.split-compare .cmp-divider { display: block; }
+  body.split-compare #cmp-right { display: block; }
+
+  #leftViewerBadge {
+    display: none;
+    position: fixed;
+    top: {% if embed_mode %}10px{% else %}50px{% endif %};
+    left: 12px;
+    z-index: 9400;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #60a5fa;
+    color: #fff;
+    font: 700 11px/1.2 "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+  body.split-compare #leftViewerBadge { display: block; }
+
+  /* Quick XER Upload Modal for 3 Updated Schedule Slots */
+  #vXerModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: none; align-items: center; justify-content: center; z-index: 9999;
+  }
+  .vx-card {
+    width: 440px; max-width: 92vw;
+    background: #1e293b; color: #f8fafc;
+    border: 1px solid #475569; border-radius: 8px;
+    padding: 16px 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    font-size: 12.5px;
+  }
+  :root[data-theme="light"] .vx-card { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+  .vx-card h3 { margin: 0 0 8px; font-size: 14.5px; }
+  .vx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .vx-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; }
+  .vx-grid select, .vx-grid input {
+    padding: 4px 7px; border-radius: 4px; border: 1px solid #475569;
+    background: #0f172a; color: #f8fafc; font-size: 12px;
+  }
+  :root[data-theme="light"] .vx-grid select, :root[data-theme="light"] .vx-grid input {
+    background: #fff; color: #0f172a; border-color: #cbd5e1;
+  }
+  .vx-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .vx-actions button {
+    padding: 5px 12px; border-radius: 5px; border: 1px solid #475569;
+    background: #334155; color: #fff; cursor: pointer; font-weight: 600; font-size: 12px;
+  }
+  .vx-actions button.pri { background: #2563eb; border-color: #3b82f6; }
+  #vxToast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 9999;
+    display: none; padding: 8px 14px; border-radius: 6px;
+    background: #16a34a; color: #fff; font-weight: 600; font-size: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
   }
 </style>
 </head>
 <body class="{% if embed_mode %}embed-mode{% endif %}">
   {% if not embed_mode %}{% include "partials/suite_navbar.html" %}{% endif %}
-  <div id="viewer-frame-wrap">
-    <iframe id="viewer-iframe" title="Combined Structural 3D Lean Viewer" src="/static/viewer/lean_viewer_view.html{% if query_string %}?{{ query_string }}{% endif %}"></iframe>
+
+  {% if not embed_mode %}
+  <div id="leftViewerBadge">LEFT · 3D BIM STRUCTURAL VIEWER</div>
+  <div id="viewer-compare-bar">
+    <button id="btnToggleCompare" type="button" onclick="toggleViewerSplitCompare()" title="Split Window: Left = 3D BIM Viewer, Right = Baseline R.03 or Updated Schedules 1–3">
+      ⚖ Split Compare (Viewer | Schedule)
+    </button>
+    <button type="button" class="sec" onclick="openViewerXerModal()" title="Upload an Updated Primavera P6 .xer into Updated Schedule Slot 1, 2, or 3">📥 Import XER</button>
+    <span id="cmpControls">
+      <label style="display:inline-flex;align-items:center;gap:4px">Right Window:
+        <select id="cmpRightSource" onchange="onRightScheduleChange(this.value)">
+          <option value="baseline">Baseline R.03</option>
+          <option value="1" selected>Updated Schedule 1</option>
+          <option value="2">Updated Schedule 2</option>
+          <option value="3">Updated Schedule 3</option>
+        </select>
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px">Date:
+        <input type="date" id="cmpDateInput" value="2026-11-30" oninput="updateCompareRightFrame()" onchange="updateCompareRightFrame()">
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+        <input type="checkbox" id="cmpHideUnstarted" checked onchange="updateCompareRightFrame()"> Hide Not-Started
+      </label>
+    </span>
   </div>
+
+  <!-- Quick XER Import Modal for Storing up to 3 Updated Schedules -->
+  <div id="vXerModal">
+    <div class="vx-card">
+      <h3>📥 Store Updated Primavera P6 Schedule (.xer)</h3>
+      <p style="margin:0 0 10px;opacity:.82;font-size:11.5px">
+        Store up to 3 updated P6 schedules. Automatically reads the XER <b>Data Date</b> (<code>last_recalc_date</code>) and refreshes the Right Compare Camera immediately.
+      </p>
+      <div class="vx-grid">
+        <label>Target Schedule Slot
+          <select id="vxSlotSel">
+            <option value="1">Updated Schedule 1</option>
+            <option value="2">Updated Schedule 2</option>
+            <option value="3">Updated Schedule 3</option>
+          </select>
+        </label>
+        <label>Label (Optional)
+          <input type="text" id="vxLabelInput" placeholder="Auto from XER &amp; Data Date">
+        </label>
+      </div>
+      <input type="file" id="vxFileInput" accept=".xer" style="width:100%">
+      <div class="vx-actions">
+        <button type="button" onclick="closeViewerXerModal()">Cancel</button>
+        <button type="button" class="pri" onclick="uploadViewerXer()">Upload &amp; Compare</button>
+      </div>
+    </div>
+  </div>
+  <div id="vxToast"></div>
+  {% endif %}
+
+  <div id="viewer-frame-wrap">
+    <!-- LEFT SIDE IS ALWAYS THE 3D BIM VIEWER -->
+    <iframe id="viewer-iframe" title="Combined Structural 3D Lean Viewer" src="/static/viewer/lean_viewer_view.html?v=20261211{% if query_string %}&amp;{{ query_string }}{% endif %}"></iframe>
+    <div class="cmp-divider"></div>
+    <!-- RIGHT SIDE: SELECTABLE BASELINE OR UPDATED SCHEDULE 1 / 2 / 3 -->
+    <iframe id="cmp-right" title="Schedule Comparison Camera" src="about:blank"></iframe>
+  </div>
+
   <script>
     (function(){
-      var ifr = document.getElementById('viewer-iframe');
+      var mainIfr = document.getElementById('viewer-iframe');
+      var rightIfr = document.getElementById('cmp-right');
+      var compareLoaded = false;
+      var snapshotsBySlot = {};
+
+      function showVxToast(msg){
+        var el = document.getElementById('vxToast');
+        if(!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(showVxToast._t);
+        showVxToast._t = setTimeout(function(){ el.style.display = 'none'; }, 2800);
+      }
+
+      async function loadScheduleSlots(){
+        try{
+          var r = await fetch('/api/schedules?_ts=' + Date.now());
+          var d = await r.json();
+          if(!d || !d.ok) return;
+          snapshotsBySlot = {};
+          var sel = document.getElementById('cmpRightSource');
+          var modSel = document.getElementById('vxSlotSel');
+          var prevVal = sel ? sel.value : '1';
+          if(sel){
+            var opts = '<option value="baseline">Baseline R.03 (Original)</option>';
+            (d.snapshots || []).forEach(function(s){
+              snapshotsBySlot[String(s.slot)] = s;
+              opts += '<option value="' + s.slot + '">' + s.name + (s.populated ? '' : '') + '</option>';
+            });
+            sel.innerHTML = opts;
+            if(Array.prototype.some.call(sel.options, function(o){ return o.value === prevVal; })){
+              sel.value = prevVal;
+            }
+          }
+          if(modSel){
+            var mprev = modSel.value || '1';
+            modSel.innerHTML = (d.snapshots || []).map(function(s){
+              return '<option value="' + s.slot + '">Slot ' + s.slot + ': ' + s.name + '</option>';
+            }).join('');
+            modSel.value = mprev;
+          }
+          var dtEl = document.getElementById('cmpDateInput');
+          if(dtEl && d.data_date){
+            dtEl.value = d.data_date;
+          }
+        }catch(e){}
+      }
+      loadScheduleSlots();
+
+      window.onRightScheduleChange = function(val){
+        var snap = snapshotsBySlot[String(val)];
+        var dtEl = document.getElementById('cmpDateInput');
+        if(snap && snap.data_date && dtEl){
+          dtEl.value = snap.data_date;
+        }
+        updateCompareRightFrame();
+      };
+
+      window.toggleViewerSplitCompare = function(){
+        var on = !document.body.classList.contains('split-compare');
+        document.body.classList.toggle('split-compare', on);
+        var btn = document.getElementById('btnToggleCompare');
+        if(btn){
+          btn.classList.toggle('active', on);
+          btn.textContent = on ? '✕ Exit Split Compare' : '⚖ Split Compare (Viewer | Schedule)';
+        }
+        if(on){
+          loadScheduleSlots().then(function(){
+            var slotVal = (document.getElementById('cmpRightSource') && document.getElementById('cmpRightSource').value) || '1';
+            var dt = (document.getElementById('cmpDateInput') && document.getElementById('cmpDateInput').value) || '2026-11-30';
+            var hu = (document.getElementById('cmpHideUnstarted') && document.getElementById('cmpHideUnstarted').checked) ? '1' : '0';
+            if(!compareLoaded){
+              rightIfr.src = '/static/viewer/lean_viewer_view.html?v=20261211&compare=schedule&slot=' + encodeURIComponent(slotVal) + '&date=' + encodeURIComponent(dt) + '&hide_unstarted=' + hu;
+              compareLoaded = true;
+            } else {
+              updateCompareRightFrame();
+            }
+          });
+        }
+      };
+
+      window.updateCompareRightFrame = function(){
+        var slotVal = (document.getElementById('cmpRightSource') && document.getElementById('cmpRightSource').value) || '1';
+        var dt = (document.getElementById('cmpDateInput') && document.getElementById('cmpDateInput').value) || '2026-11-30';
+        var hu = !!(document.getElementById('cmpHideUnstarted') && document.getElementById('cmpHideUnstarted').checked);
+        try{
+          if(rightIfr && rightIfr.contentWindow){
+            rightIfr.contentWindow.postMessage({type:'viewer:compare_update', slot:slotVal, date:dt, hideUnstarted:hu}, '*');
+          }
+        }catch(e){}
+      };
+
+      window.openViewerXerModal = function(){
+        var m = document.getElementById('vXerModal');
+        if(m) m.style.display = 'flex';
+      };
+      window.closeViewerXerModal = function(){
+        var m = document.getElementById('vXerModal');
+        if(m) m.style.display = 'none';
+      };
+      window.uploadViewerXer = async function(){
+        var fi = document.getElementById('vxFileInput');
+        if(!fi || !fi.files || !fi.files[0]){ showVxToast('Select a .xer file first'); return; }
+        var slot = (document.getElementById('vxSlotSel') && document.getElementById('vxSlotSel').value) || '1';
+        var label = (document.getElementById('vxLabelInput') && document.getElementById('vxLabelInput').value.trim()) || '';
+        var fd = new FormData();
+        fd.append('file', fi.files[0]);
+        fd.append('slot', slot);
+        if(label) fd.append('label', label);
+        showVxToast('Importing XER into Updated Schedule ' + slot + '…');
+        try{
+          var r = await fetch('/api/p6/import-xer', {method:'POST', body:fd});
+          var res = await r.json();
+          if(res.ok){
+            closeViewerXerModal();
+            fi.value = '';
+            if(document.getElementById('vxLabelInput')) document.getElementById('vxLabelInput').value = '';
+            await loadScheduleSlots();
+            var sel = document.getElementById('cmpRightSource');
+            if(sel) sel.value = String(res.slot);
+            var dtEl = document.getElementById('cmpDateInput');
+            if(dtEl && res.data_date) dtEl.value = res.data_date;
+            updateCompareRightFrame();
+            showVxToast('Stored Slot ' + res.slot + ' (DD: ' + res.data_date + ') · ' + res.updated_activities + ' acts');
+          } else {
+            showVxToast('Error: ' + (res.error || 'Import failed'));
+          }
+        }catch(e){
+          showVxToast('XER import failed');
+        }
+      };
+
       window.addEventListener('message', function(ev){
-        if(ev.source === ifr.contentWindow){
+        var d = ev.data;
+        if(!d || !d.type) return;
+
+        // Dual-camera synchronized OrbitControls mirror between Left Viewer (#viewer-iframe) & Right Schedule (#cmp-right)
+        if(d.type === 'viewer:cam'){
+          if(!document.body.classList.contains('split-compare')) return;
+          if(ev.source === mainIfr.contentWindow && rightIfr && rightIfr.contentWindow){
+            rightIfr.contentWindow.postMessage({type:'viewer:sync_cam', p:d.p, t:d.t}, '*');
+          } else if(ev.source === rightIfr.contentWindow && mainIfr && mainIfr.contentWindow){
+            mainIfr.contentWindow.postMessage({type:'viewer:sync_cam', p:d.p, t:d.t}, '*');
+          }
+          return;
+        }
+
+        // Standard parent <-> embedded iframe bridge
+        if(ev.source === mainIfr.contentWindow){
           if(window.parent && window.parent !== window){
-            window.parent.postMessage(ev.data, '*');
+            window.parent.postMessage(d, '*');
           }
         } else if(ev.source === window.parent){
-          if(ifr && ifr.contentWindow){
-            ifr.contentWindow.postMessage(ev.data, '*');
+          if(mainIfr && mainIfr.contentWindow){
+            mainIfr.contentWindow.postMessage(d, '*');
           }
         }
       });

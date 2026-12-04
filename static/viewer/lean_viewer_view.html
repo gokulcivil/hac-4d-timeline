@@ -82,7 +82,7 @@
 </style>
 
 <style>
-  #right { width: 345px !important; }
+  #right { width: 355px !important; max-height: calc(100vh - 76px) !important; overflow-y: auto !important; }
   .p6-dyn-box {
     margin-top: 10px;
     padding-top: 8px;
@@ -119,17 +119,46 @@
     border-radius: 5px;
     padding: 4px 6px;
     font-size: 11.5px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .p6-dyn-grid input[readonly] {
+    opacity: 0.72;
   }
   .p6-save-btn {
     margin-top: 8px;
     width: 100%;
     background: #2563eb !important;
-    border-color: #3b82f6 !important;
+    border: 1px solid #3b82f6 !important;
     color: #fff !important;
     font-weight: 600 !important;
     padding: 6px 10px !important;
+    border-radius: 5px;
+    cursor: pointer;
   }
   .p6-save-btn:hover { background: #1d4ed8 !important; }
+  .p6-xl-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .p6-xl-btn {
+    background: #15803d !important;
+    border: 1px solid #22c55e !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    padding: 5px 6px !important;
+    font-size: 10.5px !important;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .p6-xl-btn.imp {
+    background: #0f766e !important;
+    border-color: #14b8a6 !important;
+  }
+  .p6-xl-btn:hover { filter: brightness(1.12); }
   .p6-jump-row {
     display: flex;
     gap: 6px;
@@ -147,6 +176,134 @@
     border: 1px solid #2b3340;
   }
   .p6-jump-row a:hover { background: #2b3a55; color: #fff; }
+  .wbs-clean-val {
+    word-break: break-word;
+    line-height: 1.3;
+  }
+  :root[data-theme="light"] .p6-dyn-box { border-top-color: #cbd5e1; }
+  :root[data-theme="light"] .p6-dyn-box h4 { color: #1d4ed8; }
+  :root[data-theme="light"] .p6-dyn-grid label { color: #475569; }
+  :root[data-theme="light"] .p6-dyn-grid input,
+  :root[data-theme="light"] .p6-dyn-box select {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  :root[data-theme="light"] .p6-jump-row a {
+    background: #e2e8f0;
+    color: #1d4ed8;
+    border-color: #cbd5e1;
+  }
+  #cmpRoleBadge {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99990;
+    display: none;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font: 700 11.5px/1.2 "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #cmpRoleBadge.bl { background: rgba(30, 58, 138, 0.94); border: 1px solid #60a5fa; }
+  #cmpRoleBadge.act { background: rgba(15, 118, 110, 0.94); border: 1px solid #2dd4bf; }
+  #cmpLegendBox {
+    position: fixed;
+    bottom: 68px;
+    left: 14px;
+    z-index: 99990;
+    display: none;
+    min-width: 215px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    font: 11px/1.45 "Segoe UI", system-ui, sans-serif;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.38);
+    backdrop-filter: blur(6px);
+  }
+  :root[data-theme="light"] #cmpLegendBox {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  .cmp-leg-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 11px;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(148,163,184,0.3);
+  }
+  .cmp-leg-btn {
+    border: 1px solid #3b82f6;
+    background: #1e3a8a;
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cmp-leg-btn.on { background: #15803d; border-color: #22c55e; }
+  .cmp-leg-close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .cmp-leg-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 0;
+  }
+  .cmp-leg-row em {
+    margin-left: auto;
+    font-style: normal;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px;
+    opacity: 0.85;
+  }
+  .cmp-dot { display:inline-block; width:10px; height:10px; border-radius:2px; flex:none; }
+  #cmpLegendReopen {
+    position: fixed;
+    bottom: 68px;
+    left: 14px;
+    z-index: 99989;
+    display: none;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.90);
+    border: 1px solid #3b82f6;
+    color: #fff;
+    font: 600 11px "Segoe UI", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .ts-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .ts-pill.done { background: #16a34a; }
+  .ts-pill.active { background: #d97706; }
+  .ts-pill.forecast { background: #0284c7; }
+  .ts-pill.none { background: #dc2626; }
 </style>
 </head>
 <body class="loading">
@@ -4439,13 +4596,13 @@ void main() {
     <label>Width <select id="mkW"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="8">8</option></select></label></div>
     <div class="mkrow1"><button id="mkUndo">Undo</button><button id="mkRedo">Redo</button><button id="mkDel">Delete</button><button id="mkClear">Clear all</button><button id="mkEye">Hide</button><button id="mkClose">Close \u2715</button></div>`;let vt=()=>{_e.querySelectorAll("[data-mt]").forEach(T=>T.classList.toggle("on",T.dataset.mt===m)),_e.querySelectorAll("[data-mc]").forEach(T=>T.classList.toggle("on",T.dataset.mc===y.col)),i("mkCol").value=y.col,i("mkFill").checked=y.fill,i("mkPat").value=y.pat,i("mkPat").disabled=!y.fill,i("mkOp").value=Math.round(y.op*100),i("mkW").value=String(y.w),i("mkEye").textContent=x?"Show":"Hide"},Re=()=>{let T=d&&l.find(D=>D.id===d);T&&m==="select"&&(Y(),Object.assign(T,{col:y.col,w:y.w,fill:y.fill,op:y.op,pat:y.pat}),it())};_e.addEventListener("click",T=>{let D=T.target.closest("[data-mt]"),F=T.target.closest("[data-mc]");D?(h=null,Te(!1),m=D.dataset.mt,vt(),Lt()):F&&(y.col=F.dataset.mc,vt(),Re())}),i("mkCol").oninput=T=>{y.col=T.target.value,vt(),Re()},i("mkFill").onchange=T=>{y.fill=T.target.checked,vt(),Re()},i("mkPat").onchange=T=>{y.pat=T.target.value,Re()},i("mkOp").oninput=T=>{y.op=T.target.value/100,Re()},i("mkW").onchange=T=>{y.w=+T.target.value,Re()},i("mkUndo").onclick=H,i("mkRedo").onclick=et;let jt=()=>{if(!d)return r("Select a markup first (Select tool)");Y(),l=l.filter(T=>T.id!==d),d=null,it()};i("mkDel").onclick=jt;let te=()=>{l.length&&(Y(),l=[],d=null,it(),r("All markups removed (Undo brings them back)"))};i("mkClear").onclick=te,i("mkEye").onclick=()=>{x=!x,vt(),K(),Lt()},i("mkClose").onclick=()=>L(!1);function L(T){T!==p&&(T&&s.viewOnly||(Te(!1),T?(s.enter(),x=!1,_e.style.display="flex",i("bMark").classList.add("on"),n.mouseButtons={LEFT:-1,MIDDLE:t.MOUSE.DOLLY,RIGHT:t.MOUSE.ROTATE},e.style.cursor="crosshair",r("Markup: draw with the left mouse; rotate with the right mouse; M or Close to finish",5e3)):(h=null,f=null,_e.style.display="none",i("bMark").classList.remove("on"),n.mouseButtons=s.mouseButtons,e.style.cursor="",s.exit()),p=T,vt(),Lt()))}i("bMark").onclick=()=>L(!p),addEventListener("keydown",T=>{let D=T.target;if(D.tagName==="TEXTAREA"||D.tagName==="SELECT"||D.tagName==="INPUT"&&!["checkbox","radio","range","button","color"].includes(D.type))return;let F=T.key.toLowerCase(),Z=T.ctrlKey||T.metaKey;if(F==="m"&&!Z&&!T.shiftKey&&!T.altKey){s.walkOn()||(L(!p),T.preventDefault(),T.stopImmediatePropagation());return}if(p)if(Z&&F==="z")T.preventDefault(),T.stopImmediatePropagation(),T.shiftKey?et():H();else if(Z&&F==="y")T.preventDefault(),T.stopImmediatePropagation(),et();else if(F==="escape")T.stopImmediatePropagation(),h?(h=null,Lt()):m!=="select"?(m="select",vt()):d?(d=null,K(),Lt()):L(!1);else if(F==="enter"){if(h)T.stopImmediatePropagation(),be();else if(d){let lt=l.find($=>$.id===d);if(lt&&lt.type==="text"){T.stopImmediatePropagation();let $=mt(lt);V(lt,$.x,$.y+$.h)}}}else(F==="delete"||F==="backspace")&&!Z&&(T.stopImmediatePropagation(),T.preventDefault(),jt())},!0);let E=i("mkList");function K(){E&&(i("mkCount").textContent=l.length?` (${l.length})`:"",E.innerHTML=`<div class="mini"><a id="mkHideAll">${x?"Show all":"Hide all"}</a><a id="mkExp">Export</a><a id="mkXls">Excel</a><a id="mkImp">Import</a>${s.viewOnly?"":'<a id="mkClr">Clear</a>'}</div>`+(l.length?l.map((T,D)=>`<div class="mkitem${T.id===d?" sel":""}" data-id="${T.id}"><i style="background:${T.col}"></i><span class="n">${D+1}. ${v[T.type]||T.type}${T.text?": "+B(T.text.slice(0,24)):""}</span><a data-go title="Go to the view it was drawn in">\u2316</a><a data-eye title="Show / hide">${T.hide?"\u25CB":"\u25CF"}</a>${s.viewOnly?"":'<a data-x title="Delete">\u2715</a>'}</div>`).join(""):'<div class="muted2">No markups yet - press M or the Markup button to draw.</div>'))}E.addEventListener("click",T=>{let D=T.target.closest("a"),F=T.target.closest(".mkitem");if(D){if(D.id==="mkHideAll")x=!x,vt(),K(),Lt();else if(D.id==="mkExp")At();else if(D.id==="mkXls")ft();else if(D.id==="mkImp")i("mkFile").click();else if(D.id==="mkClr")te();else if(F){let Z=l.find(lt=>lt.id===F.dataset.id);if(!Z)return;D.hasAttribute("data-go")?(Z.view&&s.setView(Z.view),d=Z.id,K(),Lt()):D.hasAttribute("data-eye")?(Z.hide=!Z.hide,it()):D.hasAttribute("data-x")&&(Y(),l=l.filter(lt=>lt.id!==Z.id),d===Z.id&&(d=null),it())}}});let At=()=>{let T=new Blob([JSON.stringify({version:1,title:s.title||"",marks:l},null,1)],{type:"application/json"}),D=document.createElement("a");D.href=URL.createObjectURL(T),D.download="markups.json",D.click(),r(`${l.length} markup(s) exported`)};i("mkFile").onchange=T=>{let D=T.target.files[0];D&&D.text().then(F=>{try{let Z=JSON.parse(F),lt=(Z.marks||Z).filter($=>$&&$.type&&Array.isArray($.P));s.viewOnly||Y();for(let $ of lt)$.id=U(),l.push($);it(),r(`${lt.length} markup(s) imported`)}catch{r("Not a markup file")}T.target.value=""})};let pt=(()=>{let T=[];for(let D=0;D<256;D++){let F=D;for(let Z=0;Z<8;Z++)F=F&1?3988292384^F>>>1:F>>>1;T[D]=F>>>0}return T})(),Rt=T=>{let D=4294967295;for(let F=0;F<T.length;F++)D=pt[(D^T[F])&255]^D>>>8;return(D^4294967295)>>>0},ht=T=>{let D=new TextEncoder,F=[],Z=[],lt=0,$=ct=>[ct&255,ct>>8&255],St=ct=>[ct&255,ct>>>8&255,ct>>>16&255,ct>>>24&255];for(let[ct,le]of T){let re=D.encode(ct),De=D.encode(le),cn=Rt(De),hn=new Uint8Array([80,75,3,4,20,0,0,8,0,0,0,0,33,0,...St(cn),...St(De.length),...St(De.length),...$(re.length),0,0]);F.push(hn,re,De),Z.push(new Uint8Array([80,75,1,2,20,0,20,0,0,8,0,0,0,0,33,0,...St(cn),...St(De.length),...St(De.length),...$(re.length),0,0,0,0,0,0,0,0,0,0,0,0,...St(lt)]),re),lt+=hn.length+re.length+De.length}let wt=Z.reduce((ct,le)=>ct+le.length,0);return F.push(...Z,new Uint8Array([80,75,5,6,0,0,0,0,...$(T.length),...$(T.length),...St(wt),...St(lt),0,0])),new Blob(F,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})},ut=T=>{let D="";for(T++;T>0;T=Math.floor((T-1)/26))D=String.fromCharCode(65+(T-1)%26)+D;return D},at=(T,D)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${D.map((F,Z)=>`<col min="${Z+1}" max="${Z+1}" width="${F}" customWidth="1"/>`).join("")}</cols><sheetData>${T.map((F,Z)=>`<row r="${Z+1}">${F.map((lt,$)=>{let St=ut($)+(Z+1),wt=Z===0?' s="1"':"";return lt===""||lt==null?"":typeof lt=="number"?`<c r="${St}"${wt}><v>${lt}</v></c>`:`<c r="${St}" t="inlineStr"${wt}><is><t xml:space="preserve">${B(lt)}</t></is></c>`}).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${ut(T[0].length-1)}${T.length}"/></worksheet>`,gt=T=>{let D=0;for(let F=1;F<T.length;F++)D+=Math.hypot(T[F][0]-T[F-1][0],T[F][1]-T[F-1][1],T[F][2]-T[F-1][2]);return D},z=T=>{let D=F=>Math.round(F*1e3)/1e3;if(T.type==="rect"||T.type==="cloud"||T.type==="ellipse"){let F=[0,1,2].map($=>T.P[1][$]-T.P[0][$]),Z=Math.abs(Pt(F,T.u)),lt=Math.abs(Pt(F,T.v));return{len:"",w:D(Z),h:D(lt),area:D(T.type==="ellipse"?Math.PI*Z*lt/4:Z*lt)}}if(T.type==="cloudp"){let F=new a;for(let Z=0;Z<T.P.length;Z++)F.add(new a().crossVectors(new a(...T.P[Z]),new a(...T.P[(Z+1)%T.P.length])));return{len:D(gt(T.P)+gt([T.P[T.P.length-1],T.P[0]])),w:"",h:"",area:D(F.length()/2)}}return T.type==="text"?{len:"",w:"",h:"",area:""}:{len:D(gt(T.P)),w:"",h:"",area:""}};function ft(){if(!l.length)return r("No markups to export");let T=re=>Math.round(re*1e3)/1e3,D=Object.fromEntries(M),Z=[["No","Type","Text","Colour","Fill","Pattern","Opacity %","Line width","Visible","Revit ID","IFC class","Element name","GlobalId","Floor group","Block","WBS ID","X (m)","Y (m)","Elevation (m)","Length (m)","Width (m)","Height (m)","Area (m2)","Camera","Cam X","Cam Y","Cam Z","Target X","Target Y","Target Z"]];l.forEach((re,De)=>{let cn=z(re),hn=re.el||{},js=re.P[0],ns=re.view||{},We=ns.p||[],Qn=ns.t||[],ti=["rect","cloud","ellipse","cloudp"].includes(re.type);Z.push([De+1,v[re.type]||re.type,re.text||"",re.col,ti||re.type==="text"?re.fill?"Yes":"No":"",re.fill&&ti?D[re.pat||"solid"]:"",Math.round(re.op*100),re.w,re.hide?"No":"Yes",hn.id??"",hn.cls||"",hn.name||"",hn.guid||"",hn.fg||"",hn.blk||"",hn.wbs||"",T(js[0]),T(-js[2]),T(js[1]),cn.len,cn.w,cn.h,cn.area,ns.o?"Orthographic":ns.p?"Perspective":"",...[0,1,2].map(Ui=>We[Ui]==null?"":T(We[Ui])),...[0,1,2].map(Ui=>Qn[Ui]==null?"":T(Qn[Ui]))])});let lt=[["Item","Value"],["Model",s.title||""],["Exported",new Date().toLocaleString()],["Markups",l.length],["Coordinates","X, Y = model plan coordinates (m); Elevation = height (m). Element columns = the model element under the first point."]],$=[5,12,30,10,6,16,10,10,8,12,22,28,26,12,10,28,12,12,12,11,10,10,10,13,10,10,10,10,10,10],St='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',wt='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',ct=[["[Content_Types].xml",`${St}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],["_rels/.rels",`${St}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],["xl/workbook.xml",`${St}<workbook ${wt} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Markups" sheetId="1" r:id="rId1"/><sheet name="Info" sheetId="2" r:id="rId2"/></sheets></workbook>`],["xl/_rels/workbook.xml.rels",`${St}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],["xl/styles.xml",`${St}<styleSheet ${wt}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],["xl/worksheets/sheet1.xml",at(Z,$)],["xl/worksheets/sheet2.xml",at(lt,[16,90])]],le=document.createElement("a");le.href=URL.createObjectURL(ht(ct)),le.download="markups.xlsx",le.click(),r(`${l.length} markup(s) exported to Excel`)}function ot(T){return new Promise(D=>{let F=document.createElement("canvas");if(F.width=T.width,F.height=T.height,F.getContext("2d").drawImage(T,0,0),!l.length||x)return D(F);let Z=d;d=null,Lt();let lt=o.innerHTML;d=Z,Lt();let $=innerWidth,St=innerHeight,wt=`<svg xmlns="http://www.w3.org/2000/svg" width="${$}" height="${St}" viewBox="0 0 ${$} ${St}">${lt}</svg>`,ct=new Image;ct.onload=()=>{F.getContext("2d").drawImage(ct,0,0,F.width,F.height),D(F)},ct.onerror=()=>D(F),ct.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(wt)})}return K(),vt(),{draw:Lt,composite:ot,isActive:()=>p}}var q=s=>document.getElementById(s),Ee=s=>String(s??"").replace(/[&<>"]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[t]),uE=["FL","B2","SOG","B1","GF","1F","2F","3F","4F","5F","6F","7F","8F","9F","RF","URF"],ts=s=>{let t=uE.indexOf(s);return t<0?99:t},wn=s=>String(s||"").replace(/\/[A-Za-z0-9]+$/,""),dE=["IfcColumn","IfcBeam","IfcWall","IfcWallStandardCase","IfcSlab","IfcFooting","IfcPile","IfcStair","IfcStairFlight","IfcRamp","IfcRampFlight","IfcMember","IfcPlate","IfcRailing","IfcElementAssembly","IfcBuildingElementProxy","IfcCovering"],fE={IfcColumn:"#ff8a5b",IfcBeam:"#4ea1ff",IfcWall:"#e5d27a",IfcWallStandardCase:"#c9a77c",IfcSlab:"#9aa5b1",IfcBuildingElementProxy:"#8a8f98",IfcStairFlight:"#c678dd",IfcStair:"#e3a8f2",IfcRamp:"#56d4dd",IfcRampFlight:"#3fb8c2",IfcFooting:"#d08770",IfcMember:"#6fcf97",IfcPlate:"#98c379"},t_=["#4ea1ff","#ff8a5b","#6fcf97","#e5d27a","#c678dd","#56d4dd","#e06c75","#98c379","#f5a97f","#8bd5ca","#b7bdf8","#eed49f","#f5bde6","#a6da95"],es=s=>{let t=0;for(let e of String(s))t=t*31+e.charCodeAt(0)>>>0;return t_[t%t_.length]},Bp=s=>fE[s]||es(s),Cd=s=>{let t=parseInt(s.slice(1),16);return[t>>16&255,t>>8&255,t&255]},e_=Cd("#ffb000");async function pE(s){let t=Uint8Array.from(atob(s),e=>e.charCodeAt(0));return new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}var $e=(s,t=3500)=>{let e=q("toast");e.textContent=s,e.style.display="block",clearTimeout($e.h),$e.h=setTimeout(()=>e.style.display="none",t)};async function mE(){if(typeof DecompressionStream>"u")throw new Error("Use a current Chrome or Edge (DecompressionStream missing).");let s=JSON.parse(q("data").textContent),[t,e,n,i,r]=await Promise.all(["positions","indices","instances","manifest","elements"].map(_=>pE(s[_]))),a=new Uint16Array(t),o=new Uint16Array(e),l=new Float32Array(n),c=new TextDecoder,u=JSON.parse(c.decode(i)),d=JSON.parse(c.decode(r));q("title").textContent=s.title||"Combined Structural";let h=d.filter(_=>_.geom!==!1&&!_.vp),f=0;for(let _ of h)f+=u.meshes[_.mesh].ni/3;let p=new Float32Array(f*9),x=new Int32Array(f),m=new Int32Array(d.length),g=new Int32Array(d.length),y=new Float32Array(d.length*6),M=new Ke,S=0;for(let _ of h){let b=u.meshes[_.mesh],C=l.subarray(_.i*12,_.i*12+12),N=new Float32Array(b.nv*3);for(let kt=0;kt<b.nv;kt++){let zt=(b.v+kt)*3,ae=b.min[0]+a[zt]/65535*b.size[0],oe=b.min[1]+a[zt+1]/65535*b.size[1],ve=b.min[2]+a[zt+2]/65535*b.size[2];N[kt*3]=C[0]*ae+C[1]*oe+C[2]*ve+C[3],N[kt*3+1]=C[8]*ae+C[9]*oe+C[10]*ve+C[11],N[kt*3+2]=-(C[4]*ae+C[5]*oe+C[6]*ve+C[7])}let O=b.ni/3;m[_.i]=S,g[_.i]=O;let X=1e9,G=1e9,Mt=1e9,Et=-1e9,Yt=-1e9,Ft=-1e9;for(let kt=0;kt<O;kt++)for(let zt=0;zt<3;zt++){let ae=o[b.i+kt*3+zt]*3,oe=((S+kt)*3+zt)*3,ve=N[ae],_n=N[ae+1],An=N[ae+2];p[oe]=ve,p[oe+1]=_n,p[oe+2]=An,ve<X&&(X=ve),ve>Et&&(Et=ve),_n<G&&(G=_n),_n>Yt&&(Yt=_n),An<Mt&&(Mt=An),An>Ft&&(Ft=An)}for(let kt=0;kt<O;kt++)x[S+kt]=_.i;S+=O,y.set([X,G,Mt,Et,Yt,Ft],_.i*6),M.min.set(Math.min(M.min.x,X),Math.min(M.min.y,G),Math.min(M.min.z,Mt)),M.max.set(Math.max(M.max.x,Et),Math.max(M.max.y,Yt),Math.max(M.max.z,Ft))}let P=new pe;P.setAttribute("position",new Ne(p,3));let R=new Uint8Array(f*9);P.setAttribute("color",new Ne(R,3,!0));let v=new Uint32Array(f*3),w=new Ne(v,1);w.setUsage(Gc),P.setIndex(w),P.computeBoundingSphere();let B=q("c"),U=new qc({canvas:B,antialias:!0,preserveDrawingBuffer:!0});U.setPixelRatio(Math.min(devicePixelRatio,2)),U.localClippingEnabled=!0;let k=new Sr,Y=new Ir("#ffffff","#3a4250",1.1);k.add(Y);let nt=new Nr("#ffffff",1.6);nt.position.set(60,120,80),k.add(nt);let H=[{n:"Dark",top:"#0c1018",bot:"#2a3140",ground:"#1d222b",sky:"#ffffff",gnd:"#3a4250",hi:1.1,sun:1.6},{n:"Dusk",top:"#1d2b4a",bot:"#c58f7a",ground:"#3b3440",sky:"#c9d6ff",gnd:"#4a4252",hi:1.15,sun:1.3},{n:"Sky",top:"#2f78cf",bot:"#cfe6fb",ground:"#8f9a86",sky:"#eaf4ff",gnd:"#8c9096",hi:1.25,sun:1.7},{n:"Light",top:"#cfd8e4",bot:"#f6f8fb",ground:"#b9bec6",sky:"#ffffff",gnd:"#b4b9c2",hi:1.3,sun:1.2},{n:"Studio",top:"#3d4552",bot:"#aab3c2",ground:"#4b525e",sky:"#ffffff",gnd:"#555c68",hi:1.2,sun:1.5}],et={top:{value:new Vt},hor:{value:new Vt},gnd:{value:new Vt}},it=new li({color:"#888888"}),tt=0;try{tt=Math.max(0,H.findIndex(_=>_.n===localStorage.getItem("lean_bg")))}catch{}let bt=null;function rt(){if(!bt)return;let _=it.color,b=.3*_.r+.59*_.g+.11*_.b,C=b>.5?0:16777215;bt.material.color.setHex(C),bt.material.opacity=b>.5?.28:.22}function xt(_){tt=_;let b=H[_];et.top.value.set(b.top),et.hor.value.set(b.bot),et.gnd.value.set(b.ground),it.color.set(b.ground),k.background=new Vt(b.bot),Y.color.set(b.sky),Y.groundColor.set(b.gnd),Y.intensity=b.hi,nt.intensity=b.sun,document.body.classList.toggle("lightbg",b.n==="Sky"||b.n==="Light");let C=document.getElementById("bBg");C&&(C.textContent="Sky: "+b.n),rt();try{localStorage.setItem("lean_bg",b.n)}catch{}try{Nt()}catch{}}xt(tt);let yt=new an(45,1,.1,5e3),It=new ys(-1,1,1,-1,.1,5e3);It.userData.H=100;let dt=yt,Q=new Rd(dt,B);Q.enableDamping=!0;let Pt=!0,Nt=()=>{Pt=!0};Q.addEventListener("change",Nt);let ne=new $i({vertexColors:!0,flatShading:!0,side:Kn,roughness:.85,metalness:.05,clippingPlanes:[]}),Bt=new Xe(P,ne);k.add(Bt);let ee=new pe;ee.setAttribute("position",P.attributes.position),ee.setAttribute("color",P.attributes.color);let ze=new Uint32Array(f*3),se=new Ne(ze,1);se.setUsage(Gc),ee.setIndex(se),ee.boundingSphere=P.boundingSphere.clone();let Se=new $i({vertexColors:!0,flatShading:!0,side:Kn,roughness:.85,metalness:.05,transparent:!0,opacity:.16,depthWrite:!1,clippingPlanes:[]}),Me=new Xe(ee,Se);Me.renderOrder=2,k.add(Me);let mt=M.getSize(new I),Dt=M.getCenter(new I),Ct=Math.max(mt.x,mt.y,mt.z);for(let _ of[yt,It])_.near=Ct/1e3,_.far=Ct*30;{let _=new Xe(new _s(Ct*12,40,20),new Jn({uniforms:et,side:bn,depthWrite:!1,depthTest:!1,vertexShader:"varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",fragmentShader:`uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; varying vec3 vD; void main(){ float h = vD.y; vec3 c = h > 0.0 ? mix(hor, top, pow(smoothstep(0.0, 0.85, h), 0.7)) : mix(hor, gnd, smoothstep(0.0, 0.25, -h)); gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
-}`}));_.renderOrder=-10,_.frustumCulled=!1,_.matrixAutoUpdate=!1,_.onBeforeRender=(O,X,G)=>{_.matrixWorld.makeTranslation(G.position.x,G.position.y,G.position.z)},k.add(_);let b=new Xe(new wr(Ct*9,72),it);b.rotation.x=-Math.PI/2,b.position.set(Dt.x,M.min.y-Ct*.002-.05,Dt.z),b.renderOrder=-5,k.add(b);let C=(()=>{let O=Ct/12,X=Math.pow(10,Math.floor(Math.log10(O))),G=O/X;return(G<1.5?1:G<3.5?2:G<7.5?5:10)*X})(),N=2*Math.ceil(Ct*6/C);bt=new $a(N*C,N,8947848,8947848),bt.material.transparent=!0,bt.material.depthWrite=!1,bt.renderOrder=-4,bt.visible=!1,bt.position.set(Dt.x,M.min.y-Ct*.002-.02,Dt.z),k.add(bt),rt()}xt(tt);let Lt=Math.tan(di.degToRad(yt.fov/2)),Ot=()=>{let _=innerWidth,b=innerHeight,C=_/b;yt.aspect=C,yt.updateProjectionMatrix();let N=It.userData.H;It.left=-N*C/2,It.right=N*C/2,It.top=N/2,It.bottom=-N/2,It.updateProjectionMatrix(),U.setSize(_,b,!1),Nt()};addEventListener("resize",Ot);let ce={iso:[.9,.55,1.1],plan:[0,1,1e-4],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]},Jt=(_,b)=>{let C=_.getCenter(new I),N=Math.max(_.getSize(new I).length()/2,.5),O=N/Math.sin(di.degToRad(yt.fov/2))*.8;dt.position.copy(C).add(new I(...b).normalize().multiplyScalar(O)),Q.target.copy(C),dt===It&&(It.userData.H=N*2.1,It.zoom=1,Ot()),Q.update(),Nt()};Ot(),Jt(M,ce.iso);let he=d,me={},be={},V={},Te={},ue=new Set,_e=null,vt=new Set,Re={},jt={mode:null,set:new Set},te=new Set,L=[0,229,255],E=_=>_.type||"(no type)",K="cls",At=!1,pt=!1,Rt="select",ht={fg:{},cls:{},note:{},wbs:{}},ut="lean_edits_"+(s.title||"");if(!s.viewOnly)try{let _=localStorage.getItem(ut);_&&Object.assign(ht,JSON.parse(_))}catch{}ht.wbs=ht.wbs||{};let at=s.wbs||null,gt=at?at.nodes:[],z=at?at.existing:{},ft={};for(let _ of gt)_.code&&(ft[_.code]=_.name);let ot=[["WBS ID","code"],["Trade","trade"],["Plot","plot"],["Block/Villa","blk"],["Block/Villa Name","blkName"],["Floor","floor"],["Part","part"],["Work Package","wp"],["Row Type","rowType"],["Structural Element","el"],["Sequence No","seq"]],T={};for(let _ of gt)_.code&&!T[_.code]&&(T[_.code]=_);let D=_=>ot.map(([b,C])=>[b,(T[_]||{})[C]??(C==="code"?_:"")]),F=_=>ht.wbs[_.guid]!==void 0?ht.wbs[_.guid].code:z[_.guid]||"",Z=()=>{try{localStorage.setItem(ut,JSON.stringify(ht))}catch{}},lt=_=>_.vm?_.vpg||[_.guid]:[_.pguid||_.guid],$=(_,b)=>_.vm?(_.vpi||[])[b]??_.id:_.id,St=_=>lt(_)[0],wt=_=>(ht.fg[St(_)]?ht.fg[St(_)].to:_.fg)||"(none)",ct=_=>ht.cls[St(_)]?ht.cls[St(_)].to:_.cls,le=()=>Object.keys(ht.fg).length+Object.keys(ht.cls).length+Object.keys(ht.note).length+Object.keys(ht.wbs).length,re=_=>te.has(_.i)?L:Cd(K==="fg"?es(wt(_)):K==="blk"?es(_.blk):Bp(ct(_))),De=(_,b)=>{let C=m[_]*9,N=g[_]*9;for(let O=0;O<N;O+=3)R[C+O]=b[0],R[C+O+1]=b[1],R[C+O+2]=b[2]},cn=()=>{for(let _ of h)De(_.i,vt.has(_.i)?e_:re(_));P.attributes.color.needsUpdate=!0,Nt()},hn=_=>!ue.has(_.i)&&(!_e||_e.has(_.i))&&me[wt(_)]!==!1&&be[ct(_)]!==!1&&V[_.zid||""]!==!1&&Te[F(_)]!==!1&&Re[E(_)]!==!1,js=_=>jt.mode==="all"||jt.mode==="set"&&jt.set.has(_.i),ns=0,We=()=>{let _=0,b=0,C=0;for(let N of h)if(hn(N)){_++;let O=m[N.i]*3,X=g[N.i]*3;if(js(N))for(let G=0;G<X;G++)ze[C++]=O+G;else for(let G=0;G<X;G++)v[b++]=O+G}ns=_,w.needsUpdate=!0,se.needsUpdate=!0,P.setDrawRange(0,b),ee.setDrawRange(0,C),q("stats").textContent=`${_.toLocaleString()} / ${h.length.toLocaleString()} elements`,nh(),Qn(),Nt()};function Qn(){let _=q("left");if(!_)return;let b=_.querySelectorAll(".c[data-cn]");if(!b.length)return;let C={},N={},O={},X={},G={},Mt={},Et=0,Yt=0,Ft=(zt,ae)=>{zt[ae]=(zt[ae]||0)+1};for(let zt of h){if(ue.has(zt.i)||_e&&!_e.has(zt.i))continue;let ae=wt(zt),oe=ct(zt),ve=F(zt),_n=me[ae]!==!1,An=be[oe]!==!1,Bi=V[zt.zid||""]!==!1,si=Te[ve]!==!1;Re[E(zt)]!==!1&&(An&&Bi&&si&&Ft(C,ae),_n&&Bi&&si&&Ft(N,oe),_n&&An&&si&&(zt.zid?(Ft(X,zt.blk),Ft(G,zt.blk+"|"+(wn(zt.zset)||wn(ae)))):Et++),_n&&An&&Bi&&(ve?Ft(Mt,ve):Yt++))}let kt=zt=>Hr(+zt).reduce((ae,oe)=>ae+(Mt[oe]||0),0);b.forEach(zt=>{let ae=+zt.dataset.t,oe=zt.dataset.ck,ve;switch(zt.dataset.cn){case"fg":ve=C[oe];break;case"cls":ve=N[oe];break;case"zn":ve=Et;break;case"zb":ve=X[oe];break;case"zl":ve=G[oe];break;case"wk":ve=oe==="none"?Yt:kt(oe);break;default:return}if(ve=ve||0,!ae){zt.textContent="";return}zt.textContent=ve===ae?ae.toLocaleString():`${ve.toLocaleString()} / ${ae.toLocaleString()}`,zt.parentElement.style.opacity=ve?"":"0.45"})}let ti=["OR7","Block A","Block B","Block C"],Ui={BA:"Block A",BB:"Block B",BC:"Block C"},ho=_=>{let b=/\/([A-Za-z0-9]+)$/.exec(_||"");return b?Ui[b[1]]||b[1]:"OR7"},is=new Set,fi={},uo=(_,b)=>_.map(([C,N,O,X])=>`<label class="row"><input type="checkbox" data-k="${b}" data-v="${Ee(C)}" ${(b==="fg"?me:be)[C]!==!1?"checked":""}>${X?`<i class="sw" style="background:${X}"></i>`:""}<span class="n">${Ee(N)}</span><span class="c" data-cn="${b}" data-ck="${Ee(C)}" data-t="${O}">${O}</span><a class="only" data-only="${b}" data-v="${Ee(C)}">only</a></label>`).join(""),pi=(_,b)=>{let C=fi[_]&&fi[_].lv[b],N=new Set(C?C.zids:[]);if(s.zoneLines)for(let O of s.zoneLines.zones)ho(O.set)===_&&wn(O.set)===b&&N.add(O.id);return[...N]},Pd=(_,b)=>{let C=s.zoneLines?s.zoneLines.zones.filter(Ft=>ho(Ft.set)===_&&wn(Ft.set)===b):[];if(!C.length)return'<div class="muted2">No zone plan for this level</div>';let N=1e9,O=1e9,X=-1e9,G=-1e9;for(let Ft of C)for(let[kt,zt]of Ft.pts)N=Math.min(N,kt),X=Math.max(X,kt),O=Math.min(O,zt),G=Math.max(G,zt);let Mt=X-N,Et=G-O,Yt=Math.max(Mt,Et)/38;return`<svg viewBox="${N-2} ${-G-2} ${Mt+4} ${Et+4}" class="zmap">${C.map(Ft=>{let kt=V[Ft.id]!==!1,zt=Ft.pts.reduce((oe,ve)=>oe+ve[0],0)/Ft.pts.length,ae=Ft.pts.reduce((oe,ve)=>oe+ve[1],0)/Ft.pts.length;return`<polygon data-zid="${Ee(Ft.id)}" points="${Ft.pts.map(oe=>oe[0]+","+-oe[1]).join(" ")}" fill="${kt?es(Ft.group||Ft.id):"#3a4150"}" fill-opacity="${kt?.6:.35}" stroke="${kt?"#e6eaf0":"#667"}" stroke-width="${Yt/8}"><title>${Ee(wn(Ft.id))}${Ft.group?" \xB7 "+Ee(Ft.group):""}</title></polygon><text x="${zt}" y="${-ae}" font-size="${Yt}" text-anchor="middle" fill="#fff" pointer-events="none">${Ee(Ft.name||wn(Ft.id))}</text>`}).join("")}</svg>`},fo=_=>{let[b,C]=_.dataset.id.slice(2).split("|");_.querySelector(".map").innerHTML=Pd(b,C)},Qs=gt.map(()=>[]);gt.forEach((_,b)=>{_.parent>=0&&Qs[_.parent].push(b)});let po=[],Hr=_=>{if(po[_])return po[_];let b=[],C=[_];for(;C.length;){let N=C.pop();gt[N].code&&b.push(gt[N].code),C.push(...Qs[N])}return po[_]=b},ws=new Set,mo="",A=!1,W=()=>{if(!gt.length)return;A||(A=!0,gt.forEach((X,G)=>{Qs[G].length&&X.level<=4&&ws.add(G)}));let _={},b=0;for(let X of h){let G=F(X);G?_[G]=(_[G]||0)+1:b++}let C=mo.toLowerCase(),N=new Array(gt.length).fill(!1);C?gt.forEach((X,G)=>{if(X.code.toLowerCase().includes(C)||X.name.toLowerCase().includes(C)){let Mt=G;for(;Mt>=0&&!N[Mt];)N[Mt]=!0,Mt=gt[Mt].parent}}):gt.forEach((X,G)=>{let Mt=X.parent,Et=!0;for(;Mt>=0;){if(!ws.has(Mt)){Et=!1;break}Mt=gt[Mt].parent}N[G]=Et});let O=gt.map((X,G)=>{if(!N[G])return"";let Mt=Hr(G),Et=Mt.filter(kt=>Te[kt]!==!1).length,Yt=Mt.reduce((kt,zt)=>kt+(_[zt]||0),0),Ft=C?!0:ws.has(G);return`<label class="row wf" style="padding-left:${(X.level-1)*11}px"><span class="car" data-wcar="${G}">${Qs[G].length?Ft?"\u25BE":"\u25B8":""}</span><input type="checkbox" data-wk="${G}" ${Mt.length&&Et===Mt.length?"checked":""} ${Mt.length&&Et>0&&Et<Mt.length?'data-ind="1"':""} ${Mt.length?"":"disabled"}><span class="n" title="${Ee(X.code)}">${X.code?`<b>${Ee(X.code.split(".").pop())}</b> `:""}${Ee(X.name)}</span><span class="c" data-cn="wk" data-ck="${G}" data-t="${Yt}">${Yt||""}</span>${Mt.length?`<a class="only" data-only="wbs" data-v="${G}">only</a>`:""}</label>`}).join("");q("wfTree").innerHTML=O+`<label class="row"><input type="checkbox" data-wk="none" ${Te[""]!==!1?"checked":""}><span class="n">(no WBS)</span><span class="c" data-cn="wk" data-ck="none" data-t="${b}">${b}</span><a class="only" data-only="wbs" data-v="none">only</a></label>`,q("wfTree").querySelectorAll("[data-ind]").forEach(X=>{X.indeterminate=!0})};q("wfSearch").addEventListener("input",_=>{mo=_.target.value.trim(),W()});let st=(_,b)=>{if(_==="none")Te[""]=b;else for(let C of Hr(+_))Te[C]=b};q("wfTree").addEventListener("change",_=>{let b=_.target.dataset&&_.target.dataset.wk;b!=null&&(_.stopPropagation(),st(b,_.target.checked),j(),We())}),q("wfTree").addEventListener("click",_=>{let b=_.target.dataset&&_.target.dataset.wcar;if(b==null||b==="")return;_.preventDefault();let C=+b;ws.has(C)?ws.delete(C):ws.add(C),W()}),gt.length||(q("wfSec").style.display="none");let j=()=>{let _={},b={};fi={};let C=0;for(let O of h){let X=wt(O),G=ct(O);if(_[X]=(_[X]||0)+1,b[G]=(b[G]||0)+1,!O.zid){C++;continue}let Mt=fi[O.blk]||(fi[O.blk]={n:0,lv:{}});Mt.n++;let Et=wn(O.zset)||wn(X),Yt=Mt.lv[Et]||(Mt.lv[Et]={n:0,zids:new Set});Yt.n++,Yt.zids.add(O.zid)}q("fgList").innerHTML=uo(Object.keys(_).sort((O,X)=>ts(O)-ts(X)||O.localeCompare(X)).map(O=>[O,O,_[O],K==="fg"?es(O):null]),"fg"),q("clsList").innerHTML=uo(Object.keys(b).sort((O,X)=>b[X]-b[O]).map(O=>[O,O.replace(/^Ifc/,""),b[O],K==="cls"?Bp(O):null]),"cls");let N=Object.keys(fi).sort((O,X)=>(ti.indexOf(O)<0?9:ti.indexOf(O))-(ti.indexOf(X)<0?9:ti.indexOf(X)));q("zoneTree").innerHTML=`<label class="row"><input type="checkbox" data-k="zone" data-v="" ${V[""]!==!1?"checked":""}><i class="sw" style="background:#7b8296"></i><span class="n">(not in a zone)</span><span class="c" data-cn="zn" data-ck="" data-t="${C}">${C}</span><a class="only" data-only="nozone">only</a></label>`+N.map(O=>{let X=fi[O],G=Object.keys(X.lv).sort((Et,Yt)=>ts(Et)-ts(Yt)||Et.localeCompare(Yt)),Mt=G.flatMap(Et=>pi(O,Et));return`<details data-id="b:${Ee(O)}" ${is.has("b:"+O)?"open":""}><summary><input type="checkbox" data-zb="${Ee(O)}" ${Mt.every(Et=>V[Et]!==!1)?"checked":""}><i class="sw" style="background:${es(O)}"></i><b>${Ee(O)}</b><span class="c" data-cn="zb" data-ck="${Ee(O)}" data-t="${X.n}">${X.n.toLocaleString()}</span><a class="only" data-only="blk" data-v="${Ee(O)}">only</a></summary>${G.map(Et=>{let Yt=pi(O,Et),Ft="l:"+O+"|"+Et;return`<details class="lvl" data-id="${Ee(Ft)}" ${is.has(Ft)?"open":""}><summary><input type="checkbox" data-zl="${Ee(O+"|"+Et)}" ${Yt.every(kt=>V[kt]!==!1)?"checked":""}><span class="n">${Ee(Et)}</span><span class="c" data-cn="zl" data-ck="${Ee(O+"|"+Et)}" data-t="${X.lv[Et].n}">${X.lv[Et].n}</span><a class="only" data-only="lvl" data-v="${Ee(O+"|"+Et)}">only</a></summary><div class="map"></div></details>`}).join("")}</details>`}).join(""),q("zoneTree").querySelectorAll("details.lvl[open]").forEach(fo),W(),Qn()};q("left").addEventListener("change",_=>{let b=_.target,C=b.dataset.k;if(C==="fg")me[b.dataset.v]=b.checked;else if(C==="cls")be[b.dataset.v]=b.checked;else if(C==="zone")V[b.dataset.v]=b.checked;else if(b.dataset.zl!=null){let[N,O]=b.dataset.zl.split("|");for(let X of pi(N,O))V[X]=b.checked}else if(b.dataset.zb!=null)for(let N of Object.keys(fi[b.dataset.zb].lv))for(let O of pi(b.dataset.zb,N))V[O]=b.checked;else return;j(),We()}),q("left").addEventListener("click",_=>{let b=_.target.dataset&&_.target.dataset.only;if(b){_.preventDefault(),_.stopPropagation();let X=_.target.dataset.v;if(b==="wbs"){let G=new Set;X==="none"?G.add(""):Hr(+X).forEach(Et=>G.add(Et));let Mt=new Set([""]);for(let Et of h)Mt.add(F(Et));for(let Et of Mt)Te[Et]=G.has(Et);for(let Et of gt)Et.code&&(Te[Et.code]=G.has(Et.code))}else if(b==="fg")for(let G of h)me[wt(G)]=wt(G)===X;else if(b==="cls")for(let G of h)be[ct(G)]=ct(G)===X;else{let G=new Set;if(b==="nozone")G.add("");else if(b==="blk")for(let Et of Object.keys(fi[X].lv))pi(X,Et).forEach(Yt=>G.add(Yt));else{let[Et,Yt]=X.split("|");pi(Et,Yt).forEach(Ft=>G.add(Ft))}let Mt=new Set([""]);for(let Et of h)Mt.add(Et.zid||"");if(s.zoneLines)for(let Et of s.zoneLines.zones)Mt.add(Et.id);for(let Et of Mt)V[Et]=G.has(Et)}j(),We();return}let C=_.target.closest&&_.target.closest("[data-zid]");if(C){let X=C.dataset.zid;V[X]=V[X]===!1,j(),We();return}let N=_.target.dataset&&_.target.dataset.all;if(!N)return;let O=_.target.dataset.on==="1";if(N==="wbs"){let X=new Set([""]);for(let G of h)X.add(F(G));for(let G of gt)G.code&&X.add(G.code);for(let G of X)Te[G]=O}else if(N==="zone"){let X=new Set([""]);for(let G of h)X.add(G.zid||"");if(s.zoneLines)for(let G of s.zoneLines.zones)X.add(G.id);for(let G of X)V[G]=O}else{let X=N==="fg"?me:be;for(let G of h)X[N==="fg"?wt(G):ct(G)]=O}j(),We()}),q("left").addEventListener("toggle",_=>{let b=_.target;!b.dataset||!b.dataset.id||(b.open?(is.add(b.dataset.id),b.classList.contains("lvl")&&fo(b)):is.delete(b.dataset.id))},!0),q("colourBy").addEventListener("change",_=>{K=_.target.value,j(),cn()});let J={x:[M.min.x,M.max.x],y:[-M.max.z,-M.min.z],z:[M.min.y,M.max.y]},Tt={x:[...J.x],y:[...J.y],z:[...J.z]},$t=[new rn,new rn,new rn,new rn,new rn,new rn],Ut=new qa(new Ke,"#4ea1ff");Ut.visible=!1,k.add(Ut);let Gt=_=>_.toFixed(1),Zt=()=>{for(let _ of["x","y","z"])q("s"+_+"0").value=Math.round((Tt[_][0]-J[_][0])/(J[_][1]-J[_][0]||1)*1e3),q("s"+_+"1").value=Math.round((Tt[_][1]-J[_][0])/(J[_][1]-J[_][0]||1)*1e3),q("v"+_).textContent=`${Gt(Tt[_][0])} \u2026 ${Gt(Tt[_][1])}`;$t[0].set(new I(1,0,0),-Tt.x[0]),$t[1].set(new I(-1,0,0),Tt.x[1]),$t[2].set(new I(0,0,1),Tt.y[1]),$t[3].set(new I(0,0,-1),-Tt.y[0]),$t[4].set(new I(0,1,0),-Tt.z[0]),$t[5].set(new I(0,-1,0),Tt.z[1]),ne.clippingPlanes=At?$t:[],ne.needsUpdate=!0,Se.clippingPlanes=ne.clippingPlanes,Se.needsUpdate=!0,Ut.visible=At,Ut.box.set(new I(Tt.x[0],Tt.z[0],-Tt.y[1]),new I(Tt.x[1],Tt.z[1],-Tt.y[0])),q("bSection").classList.toggle("on",At),Nt()},xe=_=>!At||$t.every(b=>b.distanceToPoint(_)>=-1e-4);for(let _ of["x","y","z"])for(let b of[0,1])q("s"+_+b).addEventListener("input",C=>{let N=J[_][0]+C.target.value/1e3*(J[_][1]-J[_][0]);Tt[_][b]=N,Tt[_][0]>Tt[_][1]&&(Tt[_][1-b]=N),At=!0,Zt()});q("secAround").onclick=()=>{if(!vt.size)return $e("Select elements first");let _=Kt();Tt.x=[_.min.x-1,_.max.x+1],Tt.y=[-_.max.z-1,-_.min.z+1],Tt.z=[_.min.y-.5,_.max.y+.5],At=!0,Zt()},q("secReset").onclick=()=>{Tt.x=[...J.x],Tt.y=[...J.y],Tt.z=[...J.z],At=!1,Zt()};let Ce=()=>{let _={};for(let b of h){let C=wt(b),N=y[b.i*6+4];(_[C]===void 0||N>_[C])&&(_[C]=N)}return _},Kt=()=>{let _=new Ke;for(let b of vt)_.expandByPoint(new I(y[b*6],y[b*6+1],y[b*6+2])).expandByPoint(new I(y[b*6+3],y[b*6+4],y[b*6+5]));return _},de=(_,b)=>{if(!b)for(let C of vt)De(C,re(he[C]));b||vt.clear();for(let C of _)b&&vt.has(C)?(vt.delete(C),De(C,re(he[C]))):(vt.add(C),De(C,e_));P.attributes.color.needsUpdate=!0,mi(),typeof Rs=="function"&&Rs(),Nt()},Ye=new Xa,Ge=new _t,Ue=(_,b)=>{Ge.set(_/innerWidth*2-1,-(b/innerHeight)*2+1),Ye.setFromCamera(Ge,dt);for(let C of Ye.intersectObjects([Bt,Me]))if(xe(C.point)){let N=Math.floor(C.face.a/3);return{k:x[N],tri:N,p:C.point}}return null},Sn=()=>[...new Set([...dE,...h.map(_=>_.cls),...h.map(ct)])].sort(),Qt=()=>[...new Set(h.map(wt))].filter(_=>_!=="(none)").sort((_,b)=>ts(_)-ts(b)||_.localeCompare(b)),Oe=(_,b)=>`<tr><td>${Ee(_)}</td><td>${Ee(b??"")}</td></tr>`,Le=!1,ss=_=>{let b=F(_),C=ht.wbs[_.guid]?"  (was "+(z[_.guid]||"-")+")":"";return`<tr><td colspan="2" class="grp">WBS${Ee(C)}</td></tr>`+(b?D(b).map(([N,O])=>Oe(N,O===""?"\u2014":O)).join(""):Oe("WBS ID","\u2014"))},un=()=>"";function mi(){let _=q("right");if(!vt.size&&!un()){_.style.display="none",q("tabRight").style.display="none";return}if(Le){_.style.display="none",q("tabRight").style.display="block";return}_.style.display="block";let b=[...vt].map(N=>he[N]),C=`<h3>${b.length?b.length+" selected":"WBS"} <button id="hideRight" class="hidebtn">Hide \u25B8</button></h3>`+un();if(!b.length){_.innerHTML=C,q("hideRight").onclick=()=>{Le=!0,_.style.display="none",q("tabRight").style.display="block"};return}if(b.length===1){let N=b[0],O=ht.fg[St(N)],X=ht.cls[St(N)];C+=`<table>${Oe("Revit ID",N.id)}${Oe("GlobalId",N.guid)}${N.part?Oe("Parent GlobalId",N.pguid):""}${Oe("IFC class",ct(N)+(X?"  (was "+N.cls+")":""))}${Oe("Type",N.type)}${Oe("Floor group",wt(N)+(O?"  (was "+(N.fg||"-")+")":""))}${Oe("Zone",wn(N.zid)||"\u2014")}${at?ss(N):""}${Oe("Block",N.blk)}${Oe("Storey",N.storey)}${Oe("Z min / max (m)",`${(N.zmin??0).toFixed(2)} / ${(N.zmax??0).toFixed(2)}`)}${N.vm?Oe("Merged stack",`${N.vm} \xB7 ${N.vn} pieces`):""}</table>`}else{let N={};for(let X of b)N[ct(X)]=(N[ct(X)]||0)+1;let O={};for(let X of b){let G=F(X)||"(none)";O[G]=(O[G]||0)+1}C+=`<table>${Object.entries(N).map(([X,G])=>Oe(X,G)).join("")}${at?'<tr><td colspan="2" class="grp">WBS ID</td></tr>'+Object.entries(O).sort((X,G)=>G[1]-X[1]).slice(0,8).map(([X,G])=>Oe(X,G)).join(""):""}</table>`}if(pt){let N=St(b[0]),O=(ht.note[N]||{}).text||"";C+=`<div class="ed"><h4>Edit</h4>
+}`}));_.renderOrder=-10,_.frustumCulled=!1,_.matrixAutoUpdate=!1,_.onBeforeRender=(O,X,G)=>{_.matrixWorld.makeTranslation(G.position.x,G.position.y,G.position.z)},k.add(_);let b=new Xe(new wr(Ct*9,72),it);b.rotation.x=-Math.PI/2,b.position.set(Dt.x,M.min.y-Ct*.002-.05,Dt.z),b.renderOrder=-5,k.add(b);let C=(()=>{let O=Ct/12,X=Math.pow(10,Math.floor(Math.log10(O))),G=O/X;return(G<1.5?1:G<3.5?2:G<7.5?5:10)*X})(),N=2*Math.ceil(Ct*6/C);bt=new $a(N*C,N,8947848,8947848),bt.material.transparent=!0,bt.material.depthWrite=!1,bt.renderOrder=-4,bt.visible=!1,bt.position.set(Dt.x,M.min.y-Ct*.002-.02,Dt.z),k.add(bt),rt()}xt(tt);let Lt=Math.tan(di.degToRad(yt.fov/2)),Ot=()=>{let _=innerWidth,b=innerHeight,C=_/b;yt.aspect=C,yt.updateProjectionMatrix();let N=It.userData.H;It.left=-N*C/2,It.right=N*C/2,It.top=N/2,It.bottom=-N/2,It.updateProjectionMatrix(),U.setSize(_,b,!1),Nt()};addEventListener("resize",Ot);let ce={iso:[.9,.55,1.1],plan:[0,1,1e-4],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]},Jt=(_,b)=>{let C=_.getCenter(new I),N=Math.max(_.getSize(new I).length()/2,.5),O=N/Math.sin(di.degToRad(yt.fov/2))*.8;dt.position.copy(C).add(new I(...b).normalize().multiplyScalar(O)),Q.target.copy(C),dt===It&&(It.userData.H=N*2.1,It.zoom=1,Ot()),Q.update(),Nt()};Ot(),Jt(M,ce.iso);let he=d,me={},be={},V={},Te={},ue=new Set,_e=null,vt=new Set,Re={},jt={mode:null,set:new Set},te=new Set,L=[0,229,255],E=_=>_.type||"(no type)",K="cls",At=!1,pt=!1,Rt="select",ht={fg:{},cls:{},note:{},wbs:{}},ut="lean_edits_"+(s.title||"");if(!s.viewOnly)try{let _=localStorage.getItem(ut);_&&Object.assign(ht,JSON.parse(_))}catch{}ht.wbs=ht.wbs||{};let at=s.wbs||null,gt=at?at.nodes:[],z=at?at.existing:{},ft={};for(let _ of gt)_.code&&(ft[_.code]=_.name);let ot=[["WBS ID","code"],["WBS Name","name"],["WBS Path","path"]],T={};for(let _ of gt)_.code&&!T[_.code]&&(T[_.code]=_);let D=_=>ot.map(([b,C])=>[b,(T[_]||{})[C]??(C==="code"?_:"")]),F=_=>ht.wbs[_.guid]!==void 0?ht.wbs[_.guid].code:z[_.guid]||"",Z=()=>{try{localStorage.setItem(ut,JSON.stringify(ht))}catch{}},lt=_=>_.vm?_.vpg||[_.guid]:[_.pguid||_.guid],$=(_,b)=>_.vm?(_.vpi||[])[b]??_.id:_.id,St=_=>lt(_)[0],wt=_=>(ht.fg[St(_)]?ht.fg[St(_)].to:_.fg)||"(none)",ct=_=>ht.cls[St(_)]?ht.cls[St(_)].to:_.cls,le=()=>Object.keys(ht.fg).length+Object.keys(ht.cls).length+Object.keys(ht.note).length+Object.keys(ht.wbs).length,re=_=>te.has(_.i)?L:Cd(K==="fg"?es(wt(_)):K==="blk"?es(_.blk):Bp(ct(_))),De=(_,b)=>{let C=m[_]*9,N=g[_]*9;for(let O=0;O<N;O+=3)R[C+O]=b[0],R[C+O+1]=b[1],R[C+O+2]=b[2]},cn=()=>{for(let _ of h)De(_.i,vt.has(_.i)?e_:re(_));P.attributes.color.needsUpdate=!0,Nt()},hn=_=>!ue.has(_.i)&&(!_e||_e.has(_.i))&&me[wt(_)]!==!1&&be[ct(_)]!==!1&&V[_.zid||""]!==!1&&Te[F(_)]!==!1&&Re[E(_)]!==!1,js=_=>jt.mode==="all"||jt.mode==="set"&&jt.set.has(_.i),ns=0,We=()=>{let _=0,b=0,C=0;for(let N of h)if(hn(N)){_++;let O=m[N.i]*3,X=g[N.i]*3;if(js(N))for(let G=0;G<X;G++)ze[C++]=O+G;else for(let G=0;G<X;G++)v[b++]=O+G}ns=_,w.needsUpdate=!0,se.needsUpdate=!0,P.setDrawRange(0,b),ee.setDrawRange(0,C),q("stats").textContent=`${_.toLocaleString()} / ${h.length.toLocaleString()} elements`,nh(),Qn(),Nt()};function Qn(){let _=q("left");if(!_)return;let b=_.querySelectorAll(".c[data-cn]");if(!b.length)return;let C={},N={},O={},X={},G={},Mt={},Et=0,Yt=0,Ft=(zt,ae)=>{zt[ae]=(zt[ae]||0)+1};for(let zt of h){if(ue.has(zt.i)||_e&&!_e.has(zt.i))continue;let ae=wt(zt),oe=ct(zt),ve=F(zt),_n=me[ae]!==!1,An=be[oe]!==!1,Bi=V[zt.zid||""]!==!1,si=Te[ve]!==!1;Re[E(zt)]!==!1&&(An&&Bi&&si&&Ft(C,ae),_n&&Bi&&si&&Ft(N,oe),_n&&An&&si&&(zt.zid?(Ft(X,zt.blk),Ft(G,zt.blk+"|"+(wn(zt.zset)||wn(ae)))):Et++),_n&&An&&Bi&&(ve?Ft(Mt,ve):Yt++))}let kt=zt=>Hr(+zt).reduce((ae,oe)=>ae+(Mt[oe]||0),0);b.forEach(zt=>{let ae=+zt.dataset.t,oe=zt.dataset.ck,ve;switch(zt.dataset.cn){case"fg":ve=C[oe];break;case"cls":ve=N[oe];break;case"zn":ve=Et;break;case"zb":ve=X[oe];break;case"zl":ve=G[oe];break;case"wk":ve=oe==="none"?Yt:kt(oe);break;default:return}if(ve=ve||0,!ae){zt.textContent="";return}zt.textContent=ve===ae?ae.toLocaleString():`${ve.toLocaleString()} / ${ae.toLocaleString()}`,zt.parentElement.style.opacity=ve?"":"0.45"})}let ti=["OR7","Block A","Block B","Block C"],Ui={BA:"Block A",BB:"Block B",BC:"Block C"},ho=_=>{let b=/\/([A-Za-z0-9]+)$/.exec(_||"");return b?Ui[b[1]]||b[1]:"OR7"},is=new Set,fi={},uo=(_,b)=>_.map(([C,N,O,X])=>`<label class="row"><input type="checkbox" data-k="${b}" data-v="${Ee(C)}" ${(b==="fg"?me:be)[C]!==!1?"checked":""}>${X?`<i class="sw" style="background:${X}"></i>`:""}<span class="n">${Ee(N)}</span><span class="c" data-cn="${b}" data-ck="${Ee(C)}" data-t="${O}">${O}</span><a class="only" data-only="${b}" data-v="${Ee(C)}">only</a></label>`).join(""),pi=(_,b)=>{let C=fi[_]&&fi[_].lv[b],N=new Set(C?C.zids:[]);if(s.zoneLines)for(let O of s.zoneLines.zones)ho(O.set)===_&&wn(O.set)===b&&N.add(O.id);return[...N]},Pd=(_,b)=>{let C=s.zoneLines?s.zoneLines.zones.filter(Ft=>ho(Ft.set)===_&&wn(Ft.set)===b):[];if(!C.length)return'<div class="muted2">No zone plan for this level</div>';let N=1e9,O=1e9,X=-1e9,G=-1e9;for(let Ft of C)for(let[kt,zt]of Ft.pts)N=Math.min(N,kt),X=Math.max(X,kt),O=Math.min(O,zt),G=Math.max(G,zt);let Mt=X-N,Et=G-O,Yt=Math.max(Mt,Et)/38;return`<svg viewBox="${N-2} ${-G-2} ${Mt+4} ${Et+4}" class="zmap">${C.map(Ft=>{let kt=V[Ft.id]!==!1,zt=Ft.pts.reduce((oe,ve)=>oe+ve[0],0)/Ft.pts.length,ae=Ft.pts.reduce((oe,ve)=>oe+ve[1],0)/Ft.pts.length;return`<polygon data-zid="${Ee(Ft.id)}" points="${Ft.pts.map(oe=>oe[0]+","+-oe[1]).join(" ")}" fill="${kt?es(Ft.group||Ft.id):"#3a4150"}" fill-opacity="${kt?.6:.35}" stroke="${kt?"#e6eaf0":"#667"}" stroke-width="${Yt/8}"><title>${Ee(wn(Ft.id))}${Ft.group?" \xB7 "+Ee(Ft.group):""}</title></polygon><text x="${zt}" y="${-ae}" font-size="${Yt}" text-anchor="middle" fill="#fff" pointer-events="none">${Ee(Ft.name||wn(Ft.id))}</text>`}).join("")}</svg>`},fo=_=>{let[b,C]=_.dataset.id.slice(2).split("|");_.querySelector(".map").innerHTML=Pd(b,C)},Qs=gt.map(()=>[]);gt.forEach((_,b)=>{_.parent>=0&&Qs[_.parent].push(b)});let po=[],Hr=_=>{if(po[_])return po[_];let b=[],C=[_];for(;C.length;){let N=C.pop();gt[N].code&&b.push(gt[N].code),C.push(...Qs[N])}return po[_]=b},ws=new Set,mo="",A=!1,W=()=>{if(!gt.length)return;A||(A=!0,gt.forEach((X,G)=>{Qs[G].length&&X.level<=4&&ws.add(G)}));let _={},b=0;for(let X of h){let G=F(X);G?_[G]=(_[G]||0)+1:b++}let C=mo.toLowerCase(),N=new Array(gt.length).fill(!1);C?gt.forEach((X,G)=>{if(X.code.toLowerCase().includes(C)||X.name.toLowerCase().includes(C)){let Mt=G;for(;Mt>=0&&!N[Mt];)N[Mt]=!0,Mt=gt[Mt].parent}}):gt.forEach((X,G)=>{let Mt=X.parent,Et=!0;for(;Mt>=0;){if(!ws.has(Mt)){Et=!1;break}Mt=gt[Mt].parent}N[G]=Et});let O=gt.map((X,G)=>{if(!N[G])return"";let Mt=Hr(G),Et=Mt.filter(kt=>Te[kt]!==!1).length,Yt=Mt.reduce((kt,zt)=>kt+(_[zt]||0),0),Ft=C?!0:ws.has(G);return`<label class="row wf" style="padding-left:${(X.level-1)*11}px"><span class="car" data-wcar="${G}">${Qs[G].length?Ft?"\u25BE":"\u25B8":""}</span><input type="checkbox" data-wk="${G}" ${Mt.length&&Et===Mt.length?"checked":""} ${Mt.length&&Et>0&&Et<Mt.length?'data-ind="1"':""} ${Mt.length?"":"disabled"}><span class="n" title="${Ee(X.code)}">${X.code?`<b>${Ee(X.code.split(".").pop())}</b> `:""}${Ee(X.name)}</span><span class="c" data-cn="wk" data-ck="${G}" data-t="${Yt}">${Yt||""}</span>${Mt.length?`<a class="only" data-only="wbs" data-v="${G}">only</a>`:""}</label>`}).join("");q("wfTree").innerHTML=O+`<label class="row"><input type="checkbox" data-wk="none" ${Te[""]!==!1?"checked":""}><span class="n">(no WBS)</span><span class="c" data-cn="wk" data-ck="none" data-t="${b}">${b}</span><a class="only" data-only="wbs" data-v="none">only</a></label>`,q("wfTree").querySelectorAll("[data-ind]").forEach(X=>{X.indeterminate=!0})};q("wfSearch").addEventListener("input",_=>{mo=_.target.value.trim(),W()});let st=(_,b)=>{if(_==="none")Te[""]=b;else for(let C of Hr(+_))Te[C]=b};q("wfTree").addEventListener("change",_=>{let b=_.target.dataset&&_.target.dataset.wk;b!=null&&(_.stopPropagation(),st(b,_.target.checked),j(),We())}),q("wfTree").addEventListener("click",_=>{let b=_.target.dataset&&_.target.dataset.wcar;if(b==null||b==="")return;_.preventDefault();let C=+b;ws.has(C)?ws.delete(C):ws.add(C),W()}),gt.length||(q("wfSec").style.display="none");let j=()=>{let _={},b={};fi={};let C=0;for(let O of h){let X=wt(O),G=ct(O);if(_[X]=(_[X]||0)+1,b[G]=(b[G]||0)+1,!O.zid){C++;continue}let Mt=fi[O.blk]||(fi[O.blk]={n:0,lv:{}});Mt.n++;let Et=wn(O.zset)||wn(X),Yt=Mt.lv[Et]||(Mt.lv[Et]={n:0,zids:new Set});Yt.n++,Yt.zids.add(O.zid)}q("fgList").innerHTML=uo(Object.keys(_).sort((O,X)=>ts(O)-ts(X)||O.localeCompare(X)).map(O=>[O,O,_[O],K==="fg"?es(O):null]),"fg"),q("clsList").innerHTML=uo(Object.keys(b).sort((O,X)=>b[X]-b[O]).map(O=>[O,O.replace(/^Ifc/,""),b[O],K==="cls"?Bp(O):null]),"cls");let N=Object.keys(fi).sort((O,X)=>(ti.indexOf(O)<0?9:ti.indexOf(O))-(ti.indexOf(X)<0?9:ti.indexOf(X)));q("zoneTree").innerHTML=`<label class="row"><input type="checkbox" data-k="zone" data-v="" ${V[""]!==!1?"checked":""}><i class="sw" style="background:#7b8296"></i><span class="n">(not in a zone)</span><span class="c" data-cn="zn" data-ck="" data-t="${C}">${C}</span><a class="only" data-only="nozone">only</a></label>`+N.map(O=>{let X=fi[O],G=Object.keys(X.lv).sort((Et,Yt)=>ts(Et)-ts(Yt)||Et.localeCompare(Yt)),Mt=G.flatMap(Et=>pi(O,Et));return`<details data-id="b:${Ee(O)}" ${is.has("b:"+O)?"open":""}><summary><input type="checkbox" data-zb="${Ee(O)}" ${Mt.every(Et=>V[Et]!==!1)?"checked":""}><i class="sw" style="background:${es(O)}"></i><b>${Ee(O)}</b><span class="c" data-cn="zb" data-ck="${Ee(O)}" data-t="${X.n}">${X.n.toLocaleString()}</span><a class="only" data-only="blk" data-v="${Ee(O)}">only</a></summary>${G.map(Et=>{let Yt=pi(O,Et),Ft="l:"+O+"|"+Et;return`<details class="lvl" data-id="${Ee(Ft)}" ${is.has(Ft)?"open":""}><summary><input type="checkbox" data-zl="${Ee(O+"|"+Et)}" ${Yt.every(kt=>V[kt]!==!1)?"checked":""}><span class="n">${Ee(Et)}</span><span class="c" data-cn="zl" data-ck="${Ee(O+"|"+Et)}" data-t="${X.lv[Et].n}">${X.lv[Et].n}</span><a class="only" data-only="lvl" data-v="${Ee(O+"|"+Et)}">only</a></summary><div class="map"></div></details>`}).join("")}</details>`}).join(""),q("zoneTree").querySelectorAll("details.lvl[open]").forEach(fo),W(),Qn()};q("left").addEventListener("change",_=>{let b=_.target,C=b.dataset.k;if(C==="fg")me[b.dataset.v]=b.checked;else if(C==="cls")be[b.dataset.v]=b.checked;else if(C==="zone")V[b.dataset.v]=b.checked;else if(b.dataset.zl!=null){let[N,O]=b.dataset.zl.split("|");for(let X of pi(N,O))V[X]=b.checked}else if(b.dataset.zb!=null)for(let N of Object.keys(fi[b.dataset.zb].lv))for(let O of pi(b.dataset.zb,N))V[O]=b.checked;else return;j(),We()}),q("left").addEventListener("click",_=>{let b=_.target.dataset&&_.target.dataset.only;if(b){_.preventDefault(),_.stopPropagation();let X=_.target.dataset.v;if(b==="wbs"){let G=new Set;X==="none"?G.add(""):Hr(+X).forEach(Et=>G.add(Et));let Mt=new Set([""]);for(let Et of h)Mt.add(F(Et));for(let Et of Mt)Te[Et]=G.has(Et);for(let Et of gt)Et.code&&(Te[Et.code]=G.has(Et.code))}else if(b==="fg")for(let G of h)me[wt(G)]=wt(G)===X;else if(b==="cls")for(let G of h)be[ct(G)]=ct(G)===X;else{let G=new Set;if(b==="nozone")G.add("");else if(b==="blk")for(let Et of Object.keys(fi[X].lv))pi(X,Et).forEach(Yt=>G.add(Yt));else{let[Et,Yt]=X.split("|");pi(Et,Yt).forEach(Ft=>G.add(Ft))}let Mt=new Set([""]);for(let Et of h)Mt.add(Et.zid||"");if(s.zoneLines)for(let Et of s.zoneLines.zones)Mt.add(Et.id);for(let Et of Mt)V[Et]=G.has(Et)}j(),We();return}let C=_.target.closest&&_.target.closest("[data-zid]");if(C){let X=C.dataset.zid;V[X]=V[X]===!1,j(),We();return}let N=_.target.dataset&&_.target.dataset.all;if(!N)return;let O=_.target.dataset.on==="1";if(N==="wbs"){let X=new Set([""]);for(let G of h)X.add(F(G));for(let G of gt)G.code&&X.add(G.code);for(let G of X)Te[G]=O}else if(N==="zone"){let X=new Set([""]);for(let G of h)X.add(G.zid||"");if(s.zoneLines)for(let G of s.zoneLines.zones)X.add(G.id);for(let G of X)V[G]=O}else{let X=N==="fg"?me:be;for(let G of h)X[N==="fg"?wt(G):ct(G)]=O}j(),We()}),q("left").addEventListener("toggle",_=>{let b=_.target;!b.dataset||!b.dataset.id||(b.open?(is.add(b.dataset.id),b.classList.contains("lvl")&&fo(b)):is.delete(b.dataset.id))},!0),q("colourBy").addEventListener("change",_=>{K=_.target.value,j(),cn()});let J={x:[M.min.x,M.max.x],y:[-M.max.z,-M.min.z],z:[M.min.y,M.max.y]},Tt={x:[...J.x],y:[...J.y],z:[...J.z]},$t=[new rn,new rn,new rn,new rn,new rn,new rn],Ut=new qa(new Ke,"#4ea1ff");Ut.visible=!1,k.add(Ut);let Gt=_=>_.toFixed(1),Zt=()=>{for(let _ of["x","y","z"])q("s"+_+"0").value=Math.round((Tt[_][0]-J[_][0])/(J[_][1]-J[_][0]||1)*1e3),q("s"+_+"1").value=Math.round((Tt[_][1]-J[_][0])/(J[_][1]-J[_][0]||1)*1e3),q("v"+_).textContent=`${Gt(Tt[_][0])} \u2026 ${Gt(Tt[_][1])}`;$t[0].set(new I(1,0,0),-Tt.x[0]),$t[1].set(new I(-1,0,0),Tt.x[1]),$t[2].set(new I(0,0,1),Tt.y[1]),$t[3].set(new I(0,0,-1),-Tt.y[0]),$t[4].set(new I(0,1,0),-Tt.z[0]),$t[5].set(new I(0,-1,0),Tt.z[1]),ne.clippingPlanes=At?$t:[],ne.needsUpdate=!0,Se.clippingPlanes=ne.clippingPlanes,Se.needsUpdate=!0,Ut.visible=At,Ut.box.set(new I(Tt.x[0],Tt.z[0],-Tt.y[1]),new I(Tt.x[1],Tt.z[1],-Tt.y[0])),q("bSection").classList.toggle("on",At),Nt()},xe=_=>!At||$t.every(b=>b.distanceToPoint(_)>=-1e-4);for(let _ of["x","y","z"])for(let b of[0,1])q("s"+_+b).addEventListener("input",C=>{let N=J[_][0]+C.target.value/1e3*(J[_][1]-J[_][0]);Tt[_][b]=N,Tt[_][0]>Tt[_][1]&&(Tt[_][1-b]=N),At=!0,Zt()});q("secAround").onclick=()=>{if(!vt.size)return $e("Select elements first");let _=Kt();Tt.x=[_.min.x-1,_.max.x+1],Tt.y=[-_.max.z-1,-_.min.z+1],Tt.z=[_.min.y-.5,_.max.y+.5],At=!0,Zt()},q("secReset").onclick=()=>{Tt.x=[...J.x],Tt.y=[...J.y],Tt.z=[...J.z],At=!1,Zt()};let Ce=()=>{let _={};for(let b of h){let C=wt(b),N=y[b.i*6+4];(_[C]===void 0||N>_[C])&&(_[C]=N)}return _},Kt=()=>{let _=new Ke;for(let b of vt)_.expandByPoint(new I(y[b*6],y[b*6+1],y[b*6+2])).expandByPoint(new I(y[b*6+3],y[b*6+4],y[b*6+5]));return _},de=(_,b)=>{if(!b)for(let C of vt)De(C,re(he[C]));b||vt.clear();for(let C of _)b&&vt.has(C)?(vt.delete(C),De(C,re(he[C]))):(vt.add(C),De(C,e_));P.attributes.color.needsUpdate=!0,mi(),typeof Rs=="function"&&Rs(),Nt()},Ye=new Xa,Ge=new _t,Ue=(_,b)=>{Ge.set(_/innerWidth*2-1,-(b/innerHeight)*2+1),Ye.setFromCamera(Ge,dt);for(let C of Ye.intersectObjects([Bt,Me]))if(xe(C.point)){let N=Math.floor(C.face.a/3);return{k:x[N],tri:N,p:C.point}}return null},Sn=()=>[...new Set([...dE,...h.map(_=>_.cls),...h.map(ct)])].sort(),Qt=()=>[...new Set(h.map(wt))].filter(_=>_!=="(none)").sort((_,b)=>ts(_)-ts(b)||_.localeCompare(b)),Oe=(_,b)=>`<tr><td>${Ee(_)}</td><td>${Ee(b??"")}</td></tr>`,Le=!1,ss=_=>{let b=F(_),C=ht.wbs[_.guid]?"  (was "+(z[_.guid]||"-")+")":"";return`<tr><td colspan="2" class="grp">WBS${Ee(C)}</td></tr>`+(b?D(b).map(([N,O])=>Oe(N,O===""?"\u2014":O)).join(""):Oe("WBS ID","\u2014"))},un=()=>"";function mi(){let _=q("right");if(!vt.size&&!un()){_.style.display="none",q("tabRight").style.display="none";return}if(Le){_.style.display="none",q("tabRight").style.display="block";return}_.style.display="block";let b=[...vt].map(N=>he[N]),C=`<h3>${b.length?b.length+" selected":"WBS"} <button id="hideRight" class="hidebtn">Hide \u25B8</button></h3>`+un();if(!b.length){_.innerHTML=C,q("hideRight").onclick=()=>{Le=!0,_.style.display="none",q("tabRight").style.display="block"};return}if(b.length===1){let N=b[0],O=ht.fg[St(N)],X=ht.cls[St(N)];C+=`<table>${Oe("Revit ID",N.id)}${Oe("GlobalId",N.guid)}${N.part?Oe("Parent GlobalId",N.pguid):""}${Oe("IFC class",ct(N)+(X?"  (was "+N.cls+")":""))}${Oe("Type",N.type)}${Oe("Floor group",wt(N)+(O?"  (was "+(N.fg||"-")+")":""))}${Oe("Zone",wn(N.zid)||"\u2014")}${at?ss(N):""}${N.vm?Oe("Merged stack",`${N.vm} \xB7 ${N.vn} pieces`):""}</table>`}else{let N={};for(let X of b)N[ct(X)]=(N[ct(X)]||0)+1;let O={};for(let X of b){let G=F(X)||"(none)";O[G]=(O[G]||0)+1}C+=`<table>${Object.entries(N).map(([X,G])=>Oe(X,G)).join("")}${at?'<tr><td colspan="2" class="grp">WBS ID</td></tr>'+Object.entries(O).sort((X,G)=>G[1]-X[1]).slice(0,8).map(([X,G])=>Oe(X,G)).join(""):""}</table>`}if(pt){let N=St(b[0]),O=(ht.note[N]||{}).text||"";C+=`<div class="ed"><h4>Edit</h4>
       <label>Floor group</label><div class="r"><select id="edFg">${Qt().map(X=>`<option>${Ee(X)}</option>`).join("")}</select><button id="edFgGo">Apply</button></div>
       <label>IFC class</label><div class="r"><select id="edCls">${Sn().map(X=>`<option>${Ee(X)}</option>`).join("")}</select></div>
       <div class="r"><input id="edPt" placeholder="Predefined type (blank keeps old)"><button id="edClsGo">Apply</button></div>
       <label>Note (model reference)</label><textarea id="edNote" rows="2" placeholder="Note on the selected element(s)">${Ee(O)}</textarea><div class="r"><button id="edNoteGo">Save note</button><button id="edUndo">Revert edits</button></div></div>`}_.innerHTML=C,q("hideRight").onclick=()=>{Le=!0,_.style.display="none",q("tabRight").style.display="block"},pt&&(q("edFg").value=wt(b[0]),q("edCls").value=ct(b[0]),q("edFgGo").onclick=()=>ei("fg"),q("edClsGo").onclick=()=>ei("cls"),q("edNoteGo").onclick=()=>ei("note"),q("edUndo").onclick=()=>ei("undo"))}function ei(_){let b=[...vt].map(N=>he[N]);if(!b.length)return;let C=_==="fg"?q("edFg").value:_==="cls"?q("edCls").value:null;for(let N of b)lt(N).forEach((O,X)=>{let G=$(N,X);if(_==="fg")C===(N.fg||"")?delete ht.fg[O]:ht.fg[O]={to:C,from:N.fg||"",id:G};else if(_==="cls")C===N.cls&&!q("edPt").value?delete ht.cls[O]:ht.cls[O]={to:C,from:N.cls,pt:q("edPt").value.trim(),id:G};else if(_==="note"){let Mt=q("edNote").value.trim();Mt?ht.note[O]={text:Mt,id:G,model:N.blk,storey:N.storey,cls:ct(N),fg:wt(N),zid:wn(N.zid)}:delete ht.note[O]}else delete ht.fg[O],delete ht.cls[O],delete ht.note[O],delete ht.wbs[N.guid]});Z(),j(),We(),cn(),mi(),ni(),$e(`${_==="undo"?"Reverted":"Saved"} for ${b.length} element(s)`)}let ni=()=>{let _=le();q("bExport").dataset.n=_||"",q("bEdit").classList.toggle("on",pt)},Ae=_=>"\uFEFF"+_.map(b=>b.map(C=>{let N=String(C??"");return/[",\n]/.test(N)?'"'+N.replace(/"/g,'""')+'"':N}).join(",")).join(`\r
 `)+`\r
-`,je=(_,b)=>ht.note[_]?ht.note[_].text:b;function Gn(){let _=[["GlobalId","Revit ID","Target Floor Group","Note"]],b=[["GlobalId","New IFC Class","New Predefined Type","New Type Name","Note"]],C=[["GlobalId","Revit ID","Model","Storey","IFC Class","Floor Group","Zone ID","Note"]],N=[["GlobalId","Revit ID","Edit","From","To","Predefined Type","Note"]];for(let[X,G]of Object.entries(ht.fg))_.push([X,G.id,G.to,je(X,"Edited in lean viewer")]),N.push([X,G.id,"Floor group",G.from,G.to,"",je(X,"")]);for(let[X,G]of Object.entries(ht.cls))b.push([X,G.to,G.pt,"",je(X,"Edited in lean viewer")]),N.push([X,G.id,"IFC class",G.from,G.to,G.pt,je(X,"")]);for(let[X,G]of Object.entries(ht.note))C.push([X,G.id,G.model,G.storey,G.cls,G.fg,G.zid,G.text]);let O=[["GlobalId","Revit ID","WBS ID","WBS Name","Previous WBS ID","Model","Zone ID",...ot.slice(1).map(X=>X[0])]];for(let[X,G]of Object.entries(ht.wbs))O.push([X,G.id,G.code,G.code&&ft[G.code]||"",G.from,G.model,G.zid,...D(G.code).slice(1).map(Mt=>Mt[1])]),N.push([X,G.id,"WBS",G.from,G.code,"",""]);return{"floor_group.csv":Ae(_),"reclass.csv":Ae(b),"element_notes.csv":Ae(C),"wbs_assign.csv":Ae(O),"edits_log.csv":Ae(N)}}let qe=(_,b,C="text/csv")=>{let N=document.createElement("a");N.href=URL.createObjectURL(new Blob([b],{type:C})),N.download=_,N.click(),setTimeout(()=>URL.revokeObjectURL(N.href),2e3)};q("exFolder").onclick=async()=>{if(!le())return $e("No edits yet");if(!window.showDirectoryPicker)return $e("Folder save needs Chrome or Edge - use Download CSVs");try{let _=await window.showDirectoryPicker({mode:"readwrite"}),b=Gn();for(let[C,N]of Object.entries(b)){let O=await(await _.getFileHandle(C,{create:!0})).createWritable();await O.write(N),await O.close()}$e("Saved 5 CSV files to "+_.name)}catch(_){_.name!=="AbortError"&&$e("Save failed: "+_.message)}},q("exDown").onclick=()=>{if(!le())return $e("No edits yet");for(let[_,b]of Object.entries(Gn()))qe(_,b)},q("exSel").onclick=()=>{if(!vt.size)return $e("Select elements first");let _=[["Revit ID","GlobalId","IFC Class","Type","Floor Group","Zone ID","Block","Storey",...at?ot.map(b=>b[0]):[]]];for(let b of vt){let C=he[b];_.push([C.id,C.guid,ct(C),C.type,wt(C),wn(C.zid),C.blk,C.storey,...at?D(F(C)).map(N=>N[1]):[]])}qe("selection.csv",Ae(_))},q("exClear").onclick=()=>{confirm("Clear all edits in this browser?")&&(ht.fg={},ht.cls={},ht.note={},ht.wbs={},Z(),j(),We(),cn(),mi(),ni())};let Qe=()=>new Set([...vt].map(_=>ct(he[_]))),Tn=()=>vt.size?!0:($e("Select an element first"),!1),go=()=>{if(Tn()){for(let _ of vt)ue.add(_);de([],!1),We()}},kp=()=>{Tn()&&(_e=new Set(vt),de([],!1),We())},zp=()=>{if(!Tn())return;let _=Qe();for(let b of h)_.has(ct(b))&&ue.add(b.i);de([],!1),We()},Hp=()=>{if(!Tn())return;let _=Qe();_e=new Set(h.filter(b=>_.has(ct(b))).map(b=>b.i)),de([],!1),We()},Zc=()=>{ue.clear(),_e=null,We()};q("hEl").onclick=()=>{go(),gn()},q("iEl").onclick=()=>{kp(),gn()},q("hCat").onclick=()=>{zp(),gn()},q("iCat").onclick=()=>{Hp(),gn()},q("hReset").onclick=()=>{Zc(),gn()},q("bShowAll").onclick=Zc,q("bBg").onclick=()=>xt((tt+1)%H.length),q("bBg").textContent="Sky: "+H[tt].n,q("bReset").onclick=()=>{ue.clear(),_e=null;for(let _ of[me,be,V,Te])for(let b of Object.keys(_))delete _[b];Tt.x=[...J.x],Tt.y=[...J.y],Tt.z=[...J.z],At=!1,jt.mode=null,jt.set=new Set,q("bXray").classList.remove("on");for(let _ of Object.keys(Re))delete Re[_];qt.on&&Mo(),Rt==="measure"&&q("bMeasure").click(),de([],!1),dn.clear(),Ro=!1,q("wIso").checked=!1,Co(),j(),Zt(),We(),Jt(M,ce.iso),gn(),$e("View reset")};let _o=(_,b)=>{jt.mode=_,jt.set=b||new Set,q("bXray").classList.toggle("on",!!_),We()};q("gAll").onclick=()=>{_o("all"),gn()},q("gEl").onclick=()=>{Tn()&&(_o("set",new Set(vt)),de([],!1),gn())},q("gCat").onclick=()=>{if(!Tn())return;let _=Qe();_o("set",new Set(h.filter(b=>_.has(ct(b))).map(b=>b.i))),de([],!1),gn()},q("gOff").onclick=()=>{_o(null),gn()},q("bPersp").onclick=()=>{if(qt.on)return;let _=Q.target.clone(),b=dt.position.distanceTo(_),C=dt.position.clone().sub(_).normalize();dt===yt?(dt=It,It.userData.H=b*2*Lt,It.zoom=1):dt=yt,dt.position.copy(_).add(C.multiplyScalar(b)),Q.object=dt,Q.target.copy(_),Ot(),Q.update(),q("bPersp").classList.toggle("on",dt===It),q("bPersp").textContent=dt===It?"Orthographic":"Perspective",Nt()},document.querySelectorAll("[data-view]").forEach(_=>_.onclick=()=>{let b=_.dataset.view;if(b==="focus"){if(!vt.size)return $e("Select elements first");Jt(Kt(),ce.iso)}else b==="fit"?Jt(M,ce.iso):Jt(M,ce[b]);gn()}),q("bSave").onclick=()=>{U.render(k,dt),eh.composite(B).then(_=>_.toBlob(b=>{let C=document.createElement("a");C.href=URL.createObjectURL(b),C.download="viewer.png",C.click()}))},q("bCut").onclick=_=>{tr("pCut",_.currentTarget);let b=Ce();q("cutList").innerHTML=Object.keys(b).sort((C,N)=>ts(C)-ts(N)).map(C=>`<button data-cut="${Ee(C)}">${Ee(C)} <small>${b[C].toFixed(1)} m</small></button>`).join("")},q("cutList").onclick=_=>{let b=_.target.closest("[data-cut]");if(!b)return;let C=Ce()[b.dataset.cut];Tt.z=[J.z[0],C+.05],At=!0,Zt(),gn()};let n_=["pViews","pSection","pHide","pGhost","pMeasure","pCut","pExport"],gn=()=>n_.forEach(_=>q(_).style.display="none"),tr=(_,b)=>{let C=q(_).style.display==="block";if(gn(),!C){q(_).style.display="block";let N=b.getBoundingClientRect();q(_).style.left=Math.max(8,Math.min(innerWidth-q(_).offsetWidth-8,N.left+N.width/2-q(_).offsetWidth/2))+"px"}};q("bViews").onclick=_=>tr("pViews",_.currentTarget),q("bSection").onclick=_=>{tr("pSection",_.currentTarget),At||(At=!0,Zt())};let Vp=_=>_.forEach(b=>{q(b).disabled=!vt.size,q(b).style.opacity=vt.size?1:.4});q("bHide").onclick=_=>{Vp(["hEl","iEl","hCat","iCat"]),tr("pHide",_.currentTarget)},q("bXray").onclick=_=>{Vp(["gEl","gCat"]),tr("pGhost",_.currentTarget)},q("bExport").onclick=_=>tr("pExport",_.currentTarget),q("bEdit").onclick=()=>{pt=!pt,ni(),mi()},q("secOff").onclick=()=>{At=!1,Zt(),gn()};let Id={k:-1,real:null},xo=(_,b,C)=>Math.round(_*1e3)+","+Math.round(b*1e3)+","+Math.round(C*1e3);function i_(_){if(Id.k===_)return Id.real;let b=new Map,C=m[_],N=g[_],O=new I,X=new I,G=new I;for(let Et=C;Et<C+N;Et++){let Yt=Et*9;O.set(p[Yt],p[Yt+1],p[Yt+2]),X.set(p[Yt+3],p[Yt+4],p[Yt+5]),G.set(p[Yt+6],p[Yt+7],p[Yt+8]);let Ft=new I().crossVectors(X.clone().sub(O),G.clone().sub(O));if(Ft.lengthSq()<1e-12)continue;Ft.normalize();let kt=[xo(O.x,O.y,O.z),xo(X.x,X.y,X.z),xo(G.x,G.y,G.z)];for(let[zt,ae]of[[0,1],[1,2],[2,0]]){let oe=kt[zt]<kt[ae]?kt[zt]+"|"+kt[ae]:kt[ae]+"|"+kt[zt];(b.get(oe)||b.set(oe,[]).get(oe)).push(Ft)}}let Mt=new Set;for(let[Et,Yt]of b){let Ft=Yt.length===1;for(let kt=1;!Ft&&kt<Yt.length;kt++)Math.abs(Yt[0].dot(Yt[kt]))<.995&&(Ft=!0);Ft&&Mt.add(Et)}return Id={k:_,real:Mt},Mt}let s_=_=>{let b=_.clone().project(dt);return[(b.x*.5+.5)*innerWidth,(-b.y*.5+.5)*innerHeight]};function Gp(_,b){let C=Ue(_,b);if(!C)return null;let N=C.tri*9,O=[0,1,2].map(kt=>new I(p[N+kt*3],p[N+kt*3+1],p[N+kt*3+2])),X=i_(C.k),G=(kt,zt)=>{let ae=xo(O[kt].x,O[kt].y,O[kt].z),oe=xo(O[zt].x,O[zt].y,O[zt].z);return ae<oe?ae+"|"+oe:oe+"|"+ae},Mt=[[0,1],[1,2],[2,0]].filter(([kt,zt])=>X.has(G(kt,zt))),Et=O.map(s_),Yt=kt=>Math.hypot(kt[0]-_,kt[1]-b),Ft=null;for(let kt=0;kt<3;kt++)if(Mt.some(([zt,ae])=>zt===kt||ae===kt)){let zt=Yt(Et[kt]);zt<14&&(!Ft||zt<Ft.d)&&(Ft={d:zt,p:O[kt],kind:"corner"})}if(Ft)return Ft;for(let[kt,zt]of Mt){let ae=Et[kt][0],oe=Et[kt][1],ve=Et[zt][0]-ae,_n=Et[zt][1]-oe,An=ve*ve+_n*_n||1,Bi=di.clamp(((_-ae)*ve+(b-oe)*_n)/An,0,1),si=Math.hypot(ae+ve*Bi-_,oe+_n*Bi-b);si<10&&(!Ft||si<Ft.d)&&(Ft={d:si,p:O[kt].clone().lerp(O[zt],Bi),kind:"edge"})}return Ft||{d:0,p:C.p.clone(),kind:"face"}}let Ts=new Hs(new pe().setAttribute("position",new Xt([0,0,0],3)),new ms({color:"#4da6ff",size:12,sizeAttenuation:!1,depthTest:!1}));Ts.renderOrder=11,Ts.visible=!1,Ts.frustumCulled=!1,k.add(Ts);let r_={corner:"#ff5d5d",edge:"#4dff88",face:"#4da6ff"},Fi={pts:[],mode:"length",kind:""},yo=new ci(new pe,new ln({color:"#ffb000",depthTest:!1}));yo.renderOrder=9,yo.frustumCulled=!1,k.add(yo);let vo=new Hs(new pe,new ms({color:"#ffb000",size:7,sizeAttenuation:!1,depthTest:!1}));vo.renderOrder=10,vo.frustumCulled=!1,k.add(vo);function So(){let _=Fi.pts,b=[];for(let O of _)b.push(O.x,O.y,O.z);Fi.mode==="area"&&_.length>2&&b.push(_[0].x,_[0].y,_[0].z),yo.geometry.setAttribute("position",new Xt(b,3)),yo.geometry.setDrawRange(0,b.length/3),vo.geometry.setAttribute("position",new Xt(b.slice(0,_.length*3),3)),vo.geometry.setDrawRange(0,_.length);let C=0;for(let O=1;O<_.length;O++)C+=_[O].distanceTo(_[O-1]);let N=_.length?`Length ${C.toFixed(3)} m`:"Click points on the model";if(Fi.mode==="area"&&_.length>2){let O=new I;for(let X=0;X<_.length;X++)O.add(new I().crossVectors(_[X],_[(X+1)%_.length]));N=`Area ${(O.length()/2).toFixed(3)} m\xB2  \xB7  perimeter ${(C+_[_.length-1].distanceTo(_[0])).toFixed(3)} m`}q("measOut").innerHTML=`<b>${N}</b><br><small>snap: ${Fi.kind||"corner / edge / face"}</small>`,Nt()}let Jc=()=>{Fi.pts=[],Fi.kind="",So()};q("bMeasure").onclick=_=>{Rt==="measure"?(Rt="select",q("bMeasure").classList.remove("on"),gn(),Jc(),q("measOut").style.display="none",Ts.visible=!1):(qt.on&&Mo(),eh.isActive()&&q("bMark").click(),Rt="measure",q("bMeasure").classList.add("on"),tr("pMeasure",_.currentTarget),q("measOut").style.display="block",So())},document.querySelectorAll("[data-mm]").forEach(_=>_.onclick=()=>{Fi.mode=_.dataset.mm,document.querySelectorAll("[data-mm]").forEach(b=>b.classList.toggle("on",b===_)),Jc()}),q("measClear").onclick=Jc;let qt={on:!1,yaw:0,pitch:0,keys:new Set,drag:!1,saved:null,third:!0},a_=1.5,Kc=a_/1.75,Ld=1.7*Kc,Oi=new qn;Oi.visible=!1,Oi.scale.setScalar(Kc);let Pe={};{let _=new $i({color:"#cfd4dc",roughness:.6,metalness:.05}),b=new li({color:"#4a5260"}),C=(X,G=0,Mt=0,Et=0,Yt=_)=>{let Ft=new Xe(X,Yt);return Ft.position.set(Mt,G,Et),Ft},N=(X,G,Mt,Et)=>{let Yt=new qn;return Yt.position.set(G,Mt,Et),X.add(Yt),Yt},O=X=>X.add(C(new _s(.035,8,6),0,0,0,b));Pe.hips=N(Oi,0,.93,0),Pe.hips.add(C(new hi(.14,.1,4,10),.04)),Pe.chest=N(Pe.hips,0,.12,0),Pe.chest.add(C(new hi(.17,.3,4,12),.25)),O(Pe.chest),Pe.head=N(Pe.chest,0,.56,0),Pe.head.add(C(new hi(.07,.08,4,10),.11)),Pe.head.add(C(new Gs(.035,.04,.08,8),.01));for(let X of[-1,1]){let G=X<0?"L":"R";Pe["sh"+G]=N(Pe.chest,X*.23,.46,0),O(Pe["sh"+G]),Pe["sh"+G].add(C(new hi(.04,.22,4,8),-.14)),Pe["el"+G]=N(Pe["sh"+G],0,-.29,0),O(Pe["el"+G]),Pe["el"+G].add(C(new hi(.035,.22,4,8),-.14)),Pe["hp"+G]=N(Pe.hips,X*.09,-.04,0),O(Pe["hp"+G]),Pe["hp"+G].add(C(new hi(.06,.3,4,10),-.2)),Pe["kn"+G]=N(Pe["hp"+G],0,-.43,0),O(Pe["kn"+G]),Pe["kn"+G].add(C(new hi(.05,.3,4,10),-.2)),Pe["kn"+G].add(C(new Xi(.09,.05,.22),-.43,0,-.05))}Oi.add(Pe.hips)}let gi={ph:0,amp:0,run:0};function o_(_,b,C){let N=b?C?1:.65:0;gi.amp+=(N-gi.amp)*Math.min(1,_*10),gi.run+=((C?1:0)-gi.run)*Math.min(1,_*6),b&&(gi.ph+=_*(C?11:7));let O=gi.amp,X=Math.sin(gi.ph),G=Math.cos(gi.ph),Mt=.75*O,Et=(1+gi.run)*.5*O;return Pe.hpL.rotation.x=X*Mt,Pe.hpR.rotation.x=-X*Mt,Pe.knL.rotation.x=Math.max(0,-G)*Et*1.4,Pe.knR.rotation.x=Math.max(0,G)*Et*1.4,Pe.shL.rotation.x=-X*Mt*.8,Pe.shR.rotation.x=X*Mt*.8,Pe.elL.rotation.x=-(.15+.5*gi.run)*O-Math.max(0,X)*.2*O,Pe.elR.rotation.x=-(.15+.5*gi.run)*O-Math.max(0,-X)*.2*O,Pe.chest.rotation.x=.1*gi.run*O,Pe.hips.position.y=.93+Math.abs(G)*.025*O-.02*O,Pe.chest.rotation.y=X*.12*O,O>.01}k.add(Oi);function l_(){dt===It&&q("bPersp").click(),qt.saved={p:dt.position.clone(),t:Q.target.clone()};let _=new I;dt.getWorldDirection(_),qt.yaw=Math.atan2(-_.x,-_.z),qt.pitch=Math.asin(di.clamp(_.y,-1,1));let b=Q.target;Ye.set(new I(b.x,M.max.y+5,b.z),new I(0,-1,0));let C=Ye.intersectObjects([Bt,Me]).find(N=>xe(N.point));dt.position.set(b.x,(C?C.point.y:b.y)+Ld,b.z),dt.near=.1,dt.updateProjectionMatrix(),dt.rotation.order="YXZ",dt.rotation.set(qt.pitch,qt.yaw,0),Q.enabled=!1,qt.on=!0,Oi.visible=!0,q("bWalk").classList.add("on"),$e("Walk: arrows up/down move, left/right turn \xB7 A D sidestep \xB7 Q / E down / up \xB7 Shift run \xB7 drag to look \xB7 V first / third person \xB7 double-click to jump",8e3)}function Mo(){qt.on=!1,Oi.visible=!1,Q.enabled=!0,qt.saved&&(dt.position.copy(qt.saved.p),Q.target.copy(qt.saved.t),dt.rotation.order="XYZ"),dt.near=Ct/1e3,dt.updateProjectionMatrix(),Q.update(),q("bWalk").classList.remove("on")}q("bWalk").onclick=()=>{qt.on?Mo():(Rt==="measure"&&q("bMeasure").click(),eh.isActive()&&q("bMark").click(),l_())};let Dd={f:"fgSec",c:"clsSec",b:"blkSec",t:"wfSec",a:"advSec"};addEventListener("keydown",_=>{{let C=_.target;if(C.tagName==="TEXTAREA"||C.tagName==="SELECT"||C.tagName==="INPUT"&&!["checkbox","radio","range","button"].includes(C.type))return}let b=_.key.toLowerCase();if((_.ctrlKey||_.metaKey)&&b==="a"){_.preventDefault();let C=h.filter(hn).map(N=>N.i);de(C,!1),$e(`${C.length.toLocaleString()} visible element(s) selected (Ctrl+A)`);return}if(qt.on&&b==="v"&&(qt.third=!qt.third,$e(qt.third?"Third person":"First person"),Nt()),qt.on,qt.on&&"wasdqe".includes(b)&&qt.keys.add(b),!qt.on&&!_.ctrlKey&&!_.metaKey&&!_.altKey&&["+","=","-","_"].includes(b)&&(qt.keys.add(b==="="?"+":b==="_"?"-":b),_.preventDefault()),b.startsWith("arrow")&&!_.ctrlKey&&!_.metaKey&&!_.altKey&&(qt.keys.add(b),_.preventDefault()),b==="escape"){qt.on?Mo():Rt==="measure"?Jc():vt.size?de([],!1):(ue.size||_e||jt.mode||te.size)&&(Zc(),_o(null),dn.clear(),Ro=!1,q("wIso").checked=!1,Co(),$e("Hide / Isolate / Ghost / WBS highlight cleared")),gn(),Vr="";return}if(b==="enter"&&Rt==="measure"&&So(),!(_.ctrlKey||_.metaKey||_.altKey)){if(Vr){let C=Vr+b;Vr="",clearTimeout(Nd),C==="hh"?go():C==="hi"?kp():C==="hc"?zp():C==="ic"?Hp():C==="hr"&&Zc();return}if(!qt.on&&!_.shiftKey&&(b==="r"||b==="1"||b==="2"||b==="w"||b==="y"||Dd[b])){if(b==="r")q("bReset").click();else if(b==="1")document.querySelector('#pViews [data-view="iso"]').click();else if(b==="2")document.querySelector('#pViews [data-view="plan"]').click();else if(b==="y")q("openTypes").click();else if(Dd[b]){let C=q(Dd[b]);if(C.style.display==="none")return;C.open=!C.open,C.open&&(q("left").style.display="block",q("tabLeft").style.display="none",C.scrollIntoView({block:"nearest"}))}else q("bWbs").click();return}(b==="h"||b==="i")&&(Vr=b,clearTimeout(Nd),Nd=setTimeout(()=>Vr="",900))}}),addEventListener("keyup",_=>{let b=_.key.toLowerCase();qt.keys.delete(b),b==="="&&qt.keys.delete("+"),b==="_"&&qt.keys.delete("-")});let Vr="",Nd=0,er=q("marquee"),ii=null;B.addEventListener("pointerdown",_=>{gn(),Rt!=="markup"&&(ii={x:_.clientX,y:_.clientY,shift:_.shiftKey,moved:!1},qt.on&&(qt.drag=!0),_.shiftKey&&Rt==="select"&&!qt.on&&(Q.enabled=!1),B.setPointerCapture(_.pointerId))});let Wp=0;B.addEventListener("pointermove",_=>{if(Rt==="markup")return;if(Rt==="measure"&&!ii&&performance.now()-Wp>110){Wp=performance.now();let N=Gp(_.clientX,_.clientY);Ts.visible=!!N,N&&(Ts.geometry.setAttribute("position",new Xt([N.p.x,N.p.y,N.p.z],3)),Ts.material.color.set(r_[N.kind]),Fi.kind=N.kind,So())}if(!ii)return;let b=_.clientX-ii.x,C=_.clientY-ii.y;Math.abs(b)+Math.abs(C)>4&&(ii.moved=!0),qt.on&&qt.drag&&(qt.yaw-=(_.movementX||0)*.003,qt.pitch=di.clamp(qt.pitch-(_.movementY||0)*.003,-1.5,1.5),dt.rotation.set(qt.pitch,qt.yaw,0),Nt()),ii.shift&&ii.moved&&Rt==="select"&&!qt.on&&(er.style.display="block",er.className=b<0?"cross":"",er.style.left=Math.min(ii.x,_.clientX)+"px",er.style.top=Math.min(ii.y,_.clientY)+"px",er.style.width=Math.abs(b)+"px",er.style.height=Math.abs(C)+"px")}),B.addEventListener("pointerup",_=>{if(Rt==="markup"){ii=null;return}let b=ii;if(ii=null,qt.drag=!1,!b)return;if(Q.enabled=!qt.on,er.style.display="none",b.shift&&b.moved&&Rt==="select"&&!qt.on){let N=Math.min(b.x,_.clientX),O=Math.max(b.x,_.clientX),X=Math.min(b.y,_.clientY),G=Math.max(b.y,_.clientY),Mt=_.clientX<b.x,Et=[];dt.updateMatrixWorld();let Yt=new fe().multiplyMatrices(dt.projectionMatrix,dt.matrixWorldInverse),Ft=new I,kt=(zt,ae,oe)=>(Ft.set(zt,ae,oe).applyMatrix4(Yt),[(Ft.x*.5+.5)*innerWidth,(-Ft.y*.5+.5)*innerHeight,Ft.z]);for(let zt of h){if(!hn(zt))continue;let ae=zt.i*6,oe=1e9,ve=1e9,_n=-1e9,An=-1e9,Bi=!1;for(let si=0;si<8;si++){let[Od,Jp,g_]=kt(y[ae+(si&1?3:0)],y[ae+(si&2?4:1)],y[ae+(si&4?5:2)]);g_<1&&(Bi=!0),oe=Math.min(oe,Od),_n=Math.max(_n,Od),ve=Math.min(ve,Jp),An=Math.max(An,Jp)}Bi&&(Mt?!(_n<N||oe>O||An<X||ve>G):oe>=N&&_n<=O&&ve>=X&&An<=G)&&Et.push(zt.i)}de(Et,_.ctrlKey||_.metaKey),$e(`${Et.length} element(s) selected (${Mt?"crossing":"window"})`);return}if(b.moved||qt.on)return;let C=Ue(_.clientX,_.clientY);if(Rt==="measure"){let N=Gp(_.clientX,_.clientY);N&&(Fi.pts.push(N.p.clone()),Fi.kind=N.kind,So());return}C?de([C.k],_.ctrlKey||_.metaKey):_.ctrlKey||de([],!1)}),B.addEventListener("dblclick",_=>{if(qt.on){let b=Ue(_.clientX,_.clientY);b&&(dt.position.set(b.p.x,b.p.y+Ld,b.p.z),Nt())}}),q("search").addEventListener("keydown",_=>{if(_.key!=="Enter")return;let b=_.target.value.trim().toLowerCase();if(!b)return;let C=h.filter(N=>String(N.id)===b||N.guid.toLowerCase()===b||(N.pguid||"").toLowerCase()===b||(N.name||"").toLowerCase().includes(b)).map(N=>N.i);if(!C.length)return $e("Nothing found");de(C,!1),Jt(Kt(),ce.iso)});let jc={},c_=(_,b,C=1.6)=>{let N=document.createElement("canvas");N.width=256,N.height=64;let O=N.getContext("2d");O.font="bold 34px sans-serif",O.fillStyle="#e6eaf0",O.textBaseline="middle",O.fillText(_,6,32);let X=new zs(new fs({map:new Er(N),depthTest:!1,transparent:!0}));return X.scale.set(C*4,C,1),X.position.copy(b),X.center.set(0,.5),X.renderOrder=8,X},Ud=(_,b)=>{let C=new pe;C.setAttribute("position",new Xt(_,3));let N=new zn(C,new ln({color:b}));return N.frustumCulled=!1,N},h_={level(){let _=new qn,b=s.zoneLines;if(!b)return _;let C={};for(let N of b.zones){let O=C[N.set]||(C[N.set]=[1e9,1e9,-1e9,-1e9]);for(let[X,G]of N.pts)O[0]=Math.min(O[0],X),O[1]=Math.min(O[1],G),O[2]=Math.max(O[2],X),O[3]=Math.max(O[3],G)}for(let[N,O]of Object.entries(C)){let X=b.sets[N].level_m,G=[O[0],X,-O[1]],Mt=[O[2],X,-O[1]],Et=[O[2],X,-O[3]],Yt=[O[0],X,-O[3]];_.add(Ud([...G,...Mt,...Mt,...Et,...Et,...Yt,...Yt,...G],"#7bd88f")),_.add(c_(`${wn(N)}  ${X>=0?"+":""}${X.toFixed(2)}`,new I(O[0],X,-O[3]),1.6))}return _}},Qc={},u_=(_,b)=>{jc[_]||(jc[_]=h_[_](),k.add(jc[_])),jc[_].visible=b,Nt()};q("adv_level").addEventListener("change",_=>u_("level",_.target.checked));let d_=_=>/^AFX\.A-/i.test(_)?"Block A":/^AFR-B-/i.test(_)?"Block B":/^AFX\.C-/i.test(_)?"Block C":"OR7",th={};if(s.grid&&s.grid.lines&&s.grid.lines.length){let _={};s.grid.lines.forEach((C,N)=>{let O=d_((s.grid.names||[])[N]||"");(_[O]||(_[O]=[])).push(C[0],C[2],-C[1],C[3],C[5],-C[4])});let b=Object.keys(_).sort((C,N)=>ti.indexOf(C)-ti.indexOf(N));q("gridList").innerHTML=b.map(C=>`<label class="row sub"><input type="checkbox" data-gm="${Ee(C)}"><i class="sw" style="background:${es(C)}"></i><span class="n">${Ee(C)}</span><span class="c">${_[C].length/6}</span></label>`).join(""),q("gridList").addEventListener("change",C=>{let N=C.target.dataset.gm;th[N]||(th[N]=Ud(_[N],es(N)),k.add(th[N])),th[N].visible=C.target.checked,Nt()})}else q("gridList").innerHTML='<div class="muted2">No grid data</div>';let Fd=!1,Xp=()=>{if(!Fd)return;let _=dt===It?It.userData.H/It.zoom/innerHeight:2*dt.position.distanceTo(Q.target)*Lt/innerHeight,b=_*140,C=Math.pow(10,Math.floor(Math.log10(b))),N=b/C,O=(N>=5?5:N>=2?2:1)*C,X=O/_;q("scaleBar").style.width=X+"px",q("scaleTxt").textContent=`0  ${O>=1,""}${O/2%1?(O/2).toFixed(1):O/2}  ${O} m`};q("adv_bggrid").addEventListener("change",_=>{bt&&(bt.visible=_.target.checked),Nt()}),q("adv_scale").addEventListener("change",_=>{Fd=_.target.checked,q("scale").style.display=Fd?"block":"none",Xp()});let _i=q("axis").getContext("2d"),f_=[["X",new I(1,0,0),"#ff6b6b"],["Y",new I(0,0,-1),"#7bd88f"],["Z",new I(0,1,0),"#56a8ff"]],p_=()=>{_i.clearRect(0,0,96,96);let _=dt.quaternion.clone().invert(),b=f_.map(([C,N,O])=>({n:C,c:O,v:N.clone().applyQuaternion(_)})).sort((C,N)=>C.v.z-N.v.z);for(let C of b){let N=48+C.v.x*34,O=52-C.v.y*34;_i.strokeStyle=C.c,_i.lineWidth=2.5,_i.beginPath(),_i.moveTo(48,52),_i.lineTo(N,O),_i.stroke(),_i.fillStyle=C.c,_i.font="bold 12px sans-serif",_i.textAlign="center",_i.textBaseline="middle",_i.fillText(C.n==="Y"?"Y\xB7N":C.n,48+C.v.x*43,52-C.v.y*43)}};if(s.zoneLines){let _=[...new Set(Object.keys(s.zoneLines.sets).map(wn))].sort((Mt,Et)=>ts(Mt)-ts(Et));q("zsetList").innerHTML=_.map(Mt=>`<label class="row"><input type="checkbox" data-zs="${Ee(Mt)}"><span class="n">${Ee(Mt)}</span></label>`).join(""),q("zsetList").addEventListener("change",Mt=>{let Et=Mt.target.dataset.zs;if(!Qc[Et]){let Yt=[];for(let Ft of s.zoneLines.zones){if(wn(Ft.set)!==Et)continue;let kt=s.zoneLines.sets[Ft.set].level_m;for(let zt=0;zt<Ft.pts.length;zt++){let ae=Ft.pts[zt],oe=Ft.pts[(zt+1)%Ft.pts.length];Yt.push(ae[0],kt,-ae[1],oe[0],kt,-oe[1])}}Qc[Et]=Ud(Yt,es(Et)),k.add(Qc[Et])}Qc[Et].visible=Mt.target.checked,b[Et]=Mt.target.checked,b[Et]&&X(Et),G(),Nt()});let b={},C={},N=!1,O=(Mt,Et,Yt,Ft,kt)=>{let zt=document.createElement("canvas");zt.width=512,zt.height=64;let ae=zt.getContext("2d");ae.font="bold 34px sans-serif",ae.textAlign="center",ae.textBaseline="middle",ae.lineWidth=7,ae.strokeStyle="rgba(0,0,0,0.85)",ae.lineJoin="round",ae.strokeText(Mt,256,32),ae.fillStyle="#"+kt.getHexString(),ae.fillText(Mt,256,32);let oe=new zs(new fs({map:new Er(zt),depthTest:!1,transparent:!0})),ve=Ct*.02;return oe.scale.set(ve*8,ve,1),oe.position.set(Et,Yt,Ft),oe.renderOrder=9,oe},X=Mt=>{if(C[Mt])return;let Et=new qn,Yt=new Vt(es(Mt)).lerp(new Vt("#ffffff"),.45);for(let Ft of s.zoneLines.zones){if(wn(Ft.set)!==Mt||!Ft.pts.length)continue;let kt=s.zoneLines.sets[Ft.set].level_m,zt=Ft.pts.reduce((oe,ve)=>oe+ve[0],0)/Ft.pts.length,ae=Ft.pts.reduce((oe,ve)=>oe+ve[1],0)/Ft.pts.length;Et.add(O(wn(Ft.id),zt,kt+Ct*.004,-ae,Yt))}C[Mt]=Et,k.add(Et)},G=()=>{for(let Mt of Object.keys(b))b[Mt]&&N&&X(Mt),C[Mt]&&(C[Mt].visible=!!(b[Mt]&&N))};q("zsLab").onclick=()=>{N=!N,q("zsLab").classList.toggle("on",N),G(),Nt()}}else q("zsetList").textContent="No zone lines in this build";let eh=Q0({THREE:Up,canvas:B,controls:Q,$:q,toast:$e,title:s.title,viewOnly:!1,mouseButtons:{...Q.mouseButtons},cam:()=>dt,pickModel:(_,b)=>{let C=Ue(_,b);if(!C)return null;let N=he[C.k];return{p:C.p.clone(),el:N?{id:N.id,guid:N.guid,cls:ct(N),name:N.name||"",fg:wt(N),blk:N.blk||"",wbs:F(N)}:null}},enter:()=>{qt.on&&Mo(),Rt==="measure"&&q("bMeasure").click(),Rt="markup",gn()},exit:()=>{Rt="select"},walkOn:()=>qt.on,setView:_=>{if(!!dt.isOrthographicCamera!=!!_.o)return $e("That markup was drawn in the other camera mode (Perspective / Orthographic)");dt.position.fromArray(_.p),Q.target.fromArray(_.t),Q.update(),Nt()}}),$p=performance.now(),qp=_=>{requestAnimationFrame(qp);let b=Math.min((_-$p)/1e3,.1);$p=_;let C=!1;if(qt.on){let O=qt.keys,X=O.has("shift"),G=(X?12:4)*b,Mt=(X?2.4:1.4)*b;O.has("arrowleft")&&(qt.yaw+=Mt,dt.rotation.set(qt.pitch,qt.yaw,0),Pt=!0),O.has("arrowright")&&(qt.yaw-=Mt,dt.rotation.set(qt.pitch,qt.yaw,0),Pt=!0);let Et=new I(-Math.sin(qt.yaw),0,-Math.cos(qt.yaw)),Yt=new I(Math.cos(qt.yaw),0,-Math.sin(qt.yaw)),Ft=(O.has("w")?1:0)+(O.has("arrowup")?1:0)-(O.has("s")?1:0)-(O.has("arrowdown")?1:0),kt=(O.has("d")?1:0)-(O.has("a")?1:0);Ft&&dt.position.addScaledVector(Et,Math.sign(Ft)*G),kt&&dt.position.addScaledVector(Yt,kt*G),O.has("e")&&(dt.position.y+=G),O.has("q")&&(dt.position.y-=G),C=!!(Ft||kt),(C||O.has("e")||O.has("q"))&&(Pt=!0),o_(b,C,X)&&(Pt=!0)}if(!qt.on&&Q.enabled){let O=qt.keys,X=(O.has("arrowright")?1:0)-(O.has("arrowleft")?1:0),G=(O.has("arrowup")?1:0)-(O.has("arrowdown")?1:0);if(X||G)if(O.has("shift")){let Mt=dt.position.clone().sub(Q.target),Et=new vs().setFromVector3(Mt);Et.theta-=X*.9*b,Et.phi=di.clamp(Et.phi+G*.9*b,.02,Math.PI-.02),Mt.setFromSpherical(Et),dt.position.copy(Q.target).add(Mt),dt.lookAt(Q.target),Pt=!0}else{let Mt=dt===It?1/Math.max(dt.zoom,1e-6)*Ct:dt.position.distanceTo(Q.target),Et=Mt*.12*b,Yt=dt.matrixWorld.elements,Ft=new I(Yt[0],Yt[1],Yt[2]),kt=new I(Yt[4],Yt[5],Yt[6]),zt=Ft.multiplyScalar(X*Et).add(kt.multiplyScalar(G*Et));dt.position.add(zt),Q.target.add(zt),Pt=!0}}if(!qt.on&&Q.enabled){let O=(qt.keys.has("+")?1:0)-(qt.keys.has("-")?1:0);if(O){let X=Math.exp(O*(qt.keys.has("shift")?2.4:.8)*b);if(dt===It)dt.zoom=di.clamp(dt.zoom*X,.02,2e3),dt.updateProjectionMatrix();else{let G=dt.position.clone().sub(Q.target),Mt=di.clamp(G.length()/X,Math.max(Q.minDistance,.5),Q.maxDistance||1e9);dt.position.copy(Q.target).add(G.setLength(Mt))}Pt=!0}}let N=Q.enabled?Q.update():!1;if(Pt||N){if(Pt=!1,qt.on)if(Oi.position.set(dt.position.x,dt.position.y-Ld,dt.position.z),Oi.rotation.y=qt.yaw,Oi.visible=qt.third,qt.third){let O=dt.position.clone(),X=new I(Math.sin(qt.yaw),0,Math.cos(qt.yaw));dt.position.addScaledVector(X,3.2*Kc).y+=.7*Kc,U.render(k,dt),dt.position.copy(O)}else U.render(k,dt);else U.render(k,dt);p_(),Xp(),eh.draw()}};addEventListener("keydown",_=>{_.key==="Shift"&&qt.keys.add("shift")}),addEventListener("keyup",_=>{_.key==="Shift"&&qt.keys.delete("shift")});let bo=q("types"),Eo=[],wo=!1;function nh(){if(!wo)return;let _=q("typeFilter").value.toLowerCase(),b=q("typeOnly").checked,C={},N={},O={};for(let G of h){let Mt=E(G);C[Mt]=(C[Mt]||0)+1,O[Mt]=ct(G),!ue.has(G.i)&&(!_e||_e.has(G.i))&&me[wt(G)]!==!1&&be[ct(G)]!==!1&&V[G.zid||""]!==!1&&Te[F(G)]!==!1&&(N[Mt]=(N[Mt]||0)+1)}Eo=Object.keys(C).filter(G=>G.toLowerCase().includes(_)&&(!b||N[G])).sort((G,Mt)=>(N[Mt]||0)-(N[G]||0)||G.localeCompare(Mt)),q("typesTitle").textContent=`TYPES ${Eo.length} / ${Object.keys(C).length}`;let X=q("typeList").scrollTop;q("typeList").innerHTML=Eo.map(G=>{let Mt=G.indexOf(":"),Et=Mt<0?`<b>${Ee(G)}</b>`:`${Ee(G.slice(0,Mt+1))}<b>${Ee(G.slice(Mt+1))}</b>`,Yt=N[G]||0;return`<label class="trow"><input type="checkbox" data-t="${Ee(G)}" ${Re[G]!==!1?"checked":""}><i class="sw" style="background:${Bp(O[G])}"></i><span class="tn">${Et}</span><span class="c">${Yt}${Yt!==C[G]?`<small>/${C[G]}</small>`:""}</span><a class="only" data-tonly="${Ee(G)}">only</a></label>`}).join(""),q("typeList").scrollTop=X}q("typeList").addEventListener("click",_=>{let b=_.target.dataset&&_.target.dataset.tonly;if(b!=null){_.preventDefault(),_.stopPropagation();for(let C of h)Re[E(C)]=E(C)===b;We()}}),q("typeList").addEventListener("change",_=>{let b=_.target.dataset.t;b!=null&&(Re[b]=_.target.checked,We())}),q("typeFilter").addEventListener("input",nh),q("typeOnly").addEventListener("change",nh),q("tAll").onclick=()=>{for(let _ of Eo)Re[_]=!0;We()},q("tNone").onclick=()=>{for(let _ of Eo)Re[_]=!1;We()},q("tHide").onclick=()=>{wo=!1,bo.style.display="none"},q("openTypes").onclick=()=>{wo=!wo,bo.style.display=wo?"flex":"none",nh()};{let _=null;q("typesHead").addEventListener("pointerdown",b=>{if(b.target.tagName==="BUTTON")return;let C=bo.getBoundingClientRect();_={dx:b.clientX-C.left,dy:b.clientY-C.top},q("typesHead").setPointerCapture(b.pointerId)}),q("typesHead").addEventListener("pointermove",b=>{_&&(bo.style.left=Math.max(0,Math.min(innerWidth-80,b.clientX-_.dx))+"px",bo.style.top=Math.max(0,Math.min(innerHeight-40,b.clientY-_.dy))+"px")}),q("typesHead").addEventListener("pointerup",()=>{_=null})}let To=q("wbsPanel"),Ao=!1,Ro=!1,dn=new Set,As=new Set,ih=new Array(gt.length).fill(0),Yp=gt.map(()=>[]);gt.forEach((_,b)=>{_.parent>=0&&(ih[_.parent]++,Yp[_.parent].push(b))}),gt.forEach((_,b)=>{ih[b]&&_.level>=5&&As.add(b)});let m_=_=>{let b=[],C=[_];for(;C.length;){let N=C.pop();gt[N].code&&b.push(gt[N].code),C.push(...Yp[N])}return b};function Co(){let _=new Set;for(let C of dn)m_(C).forEach(N=>_.add(N));let b=[...te];if(te.clear(),_.size)for(let C of h)_.has(F(C))&&te.add(C.i);for(let C of new Set([...b,...te]))vt.has(C)||De(C,re(he[C]));P.attributes.color.needsUpdate=!0,Ro&&(_e=te.size?new Set(te):null,We()),Nt(),Rs(),mi()}function Rs(){if(!Ao)return;let _=q("wbsFilter").value.trim().toLowerCase(),b={};for(let N of h){let O=F(N);O&&(b[O]=(b[O]||0)+1)}let C=new Array(gt.length).fill(!1);_?gt.forEach((N,O)=>{if(N.code.toLowerCase().includes(_)||N.name.toLowerCase().includes(_)){let X=O;for(;X>=0&&!C[X];)C[X]=!0,X=gt[X].parent}}):gt.forEach((N,O)=>{let X=N.parent,G=!0;for(;X>=0;){if(As.has(X)){G=!1;break}X=gt[X].parent}C[O]=G}),q("wbsList").innerHTML=gt.map((N,O)=>C[O]?`<div class="wrow ${dn.has(O)?"pick":""} ${N.code?"":"nocode"}" data-i="${O}" style="padding-left:${(N.level-1)*12+6}px"><span class="car" data-car="${O}">${ih[O]?As.has(O)&&!_?"\u25B8":"\u25BE":""}</span><span class="wn">${N.code?`<b>${Ee(N.code)}</b> `:""}${Ee(N.name)}</span><span class="c">${b[N.code]||""}</span></div>`:"").join(""),q("wbsTitle").textContent=`WBS ${gt.length} nodes \xB7 ${at&&at.source==="xer"?"XER backup":"Excel"}`,q("wbsPick").innerHTML=dn.size?`<b>${dn.size} node(s) picked</b> \xB7 ${te.size.toLocaleString()} element(s) highlighted <span class="muted2">(details in the right panel)</span>`:"Click a WBS node (Ctrl+click to add more)",q("wAssign").textContent=`Assign to selection (${vt.size})`}un=()=>{let _=[...dn];if(!_.length)return"";let b='<div class="wnode">';if(_.length===1){let C=gt[_[0]];b+=C.code?`<h4>WBS node</h4><b>${Ee(C.name)}</b><table class="wf">${D(C.code).map(([N,O])=>`<tr><td>${Ee(N)}</td><td>${Ee(O===""?"\u2014":O)}</td></tr>`).join("")}</table>`:`<h4>WBS node</h4>${Ee(C.name)} <small>(no WBS code - cannot be assigned)</small>`}else b+=`<h4>WBS nodes</h4><b>${_.length} nodes picked</b><div class="muted2">${_.slice(0,6).map(C=>Ee(gt[C].code||gt[C].name)).join(" \xB7 ")}${_.length>6?" \u2026":""}</div>`;return b+`<div class="muted2">${te.size.toLocaleString()} element(s) highlighted (sub-nodes included)</div></div>`},q("wbsList").addEventListener("click",_=>{let b=_.target.dataset.car;if(b!=null&&b!==""){let O=+b;As.has(O)?As.delete(O):As.add(O),Rs();return}let C=_.target.closest("[data-i]");if(!C)return;let N=+C.dataset.i;_.ctrlKey||_.metaKey?dn.has(N)?dn.delete(N):dn.add(N):dn.size===1&&dn.has(N)?dn.clear():(dn.clear(),dn.add(N)),Co()}),q("wbsFilter").addEventListener("input",Rs),q("wExp").onclick=()=>{As.clear(),Rs()},q("wCol").onclick=()=>{gt.forEach((_,b)=>{ih[b]&&As.add(b)}),Rs()},q("wHide").onclick=()=>{Ao=!1,To.style.display="none"},q("openWbs").onclick=q("bWbs").onclick=()=>{if(!at)return $e("No WBS data - run build_wbs.py (run_lean_viewer.bat does it)");Ao=!Ao,To.style.display=Ao?"flex":"none",Rs()},q("wNone").onclick=()=>{dn.clear(),Co()},q("wIso").onchange=_=>{Ro=_.target.checked,_e=Ro&&te.size?new Set(te):null,We()};let Zp=_=>{if(!s.viewOnly){if(!pt)return $e("Switch Edit on first");if(!vt.size)return $e("Select elements first");if(_&&(dn.size!==1||!gt[[...dn][0]].code))return $e("Pick exactly one WBS node that has a code");for(let b of vt){let C=he[b],N=z[C.guid]||"";_===N?delete ht.wbs[C.guid]:ht.wbs[C.guid]={code:_,from:N,id:C.id,model:C.blk,zid:wn(C.zid)}}Z(),mi(),Co(),ni(),j(),We(),$e(`${_?"Assigned "+_:"Unassigned"} \xB7 ${vt.size} element(s)`)}};q("wAssign").onclick=()=>Zp(dn.size===1?gt[[...dn][0]].code:""),q("wClear").onclick=()=>Zp("");{let _=null;q("wbsHead").addEventListener("pointerdown",b=>{if(b.target.tagName==="BUTTON")return;let C=To.getBoundingClientRect();_={dx:b.clientX-C.left,dy:b.clientY-C.top},q("wbsHead").setPointerCapture(b.pointerId)}),q("wbsHead").addEventListener("pointermove",b=>{_&&(To.style.left=Math.max(0,Math.min(innerWidth-80,b.clientX-_.dx))+"px",To.style.top=Math.max(0,Math.min(innerHeight-40,b.clientY-_.dy))+"px")}),q("wbsHead").addEventListener("pointerup",()=>{_=null})}s.viewOnly&&(q("wAssign").style.display="none",q("wClear").style.display="none");{let _=q("left"),b={szM:268},C=()=>{try{localStorage.setItem("leanPanel",JSON.stringify({w:_.style.width,h:_.style.height}))}catch{}};for(let N in b)q(N).onclick=()=>{_.style.width=b[N]+"px",C()};q("szH").onclick=()=>{_.style.height=_.style.height?"":"calc(100% - 110px)",C()};try{let N=JSON.parse(localStorage.getItem("leanPanel")||"null");N&&(N.w&&(_.style.width=N.w),N.h&&(_.style.height=N.h))}catch{}_.addEventListener("mouseup",C)}{let _=q("hint"),b=()=>{q("hintTog").textContent=_.classList.contains("shut")?"\u25B8":"\u25BE";try{localStorage.setItem("leanHint",_.classList.contains("shut")?"0":"1")}catch{}};try{localStorage.getItem("leanHint")==="0"&&_.classList.add("shut")}catch{}q("hintTog").textContent=_.classList.contains("shut")?"\u25B8":"\u25BE",q("hintHead").onclick=()=>{_.classList.toggle("shut"),b()}}if(q("hideLeft").onclick=()=>{q("left").style.display="none",q("tabLeft").style.display="block"},q("tabLeft").onclick=()=>{q("left").style.display="block",q("tabLeft").style.display="none"},q("tabRight").onclick=()=>{Le=!1,q("tabRight").style.display="none",mi()},s.viewOnly){for(let _ of["bEdit","exFolder","exDown","exClear","exIfc1","exIfc2","exNote"])q(_).style.display="none";q("hintHead").firstChild.textContent="Shortcuts (view only) "}for(let _ of h)me[wt(_)]=!0,be[ct(_)]=!0;{let _=0;for(let b of d){let C=b.guid;ht.cls[C]&&ht.cls[C].to===b.cls&&(delete ht.cls[C],_++),ht.fg[C]&&ht.fg[C].to===b.fg&&(delete ht.fg[C],_++),ht.wbs[C]&&(ht.wbs[C].code||"")===(z[C]||"")&&(delete ht.wbs[C],_++)}_&&!s.viewOnly&&(Z(),setTimeout(()=>$e(_+" edit(s) are already in the model - removed from the edit list"),600))}j(),Zt(),cn(),We(),ni(),gn(),(window.__lean_tracker={els:d,visEls:h,selSet:vt,selectIdx:de,setColor:De,resetColors:cn,colorAttr:P.attributes.color,ghost:jt,rebuildDraw:We,dirty:Nt,fitBox:function(bx){Jt(bx,ce.iso)},selBox:Kt,wbsOf:F,wbsPickSet:dn,wbsHighlightSet:te,wbsNodes:gt,applyWbsPick:Co,hideSet:ue,isoSet:function(s){_e=s;We()},notifyParent:function(){try{if(window.__lean_suppress)return;var g=[],w=[];vt.forEach(function(idx){if(d[idx]){if(d[idx].guid)g.push(d[idx].guid);var wc=F(d[idx]);if(wc&&w.indexOf(wc)<0)w.push(wc)}});window.onViewerSelectionChanged&&window.onViewerSelectionChanged(g,w);if(g.length)window.parent.postMessage({type:"tracker:select",globalIds:g,wbsCodes:w},"*")}catch(e){}}},window.parent.postMessage({type:"tracker:ready",viewer:"lean",elements:h.length},"*")),requestAnimationFrame(qp),q("loading").style.display="none",document.body.classList.remove("loading")}mE().catch(s=>{q("loading").textContent="Error: "+s.message,console.error(s)});})();
+`,je=(_,b)=>ht.note[_]?ht.note[_].text:b;function Gn(){let _=[["GlobalId","Revit ID","Target Floor Group","Note"]],b=[["GlobalId","New IFC Class","New Predefined Type","New Type Name","Note"]],C=[["GlobalId","Revit ID","Model","Storey","IFC Class","Floor Group","Zone ID","Note"]],N=[["GlobalId","Revit ID","Edit","From","To","Predefined Type","Note"]];for(let[X,G]of Object.entries(ht.fg))_.push([X,G.id,G.to,je(X,"Edited in lean viewer")]),N.push([X,G.id,"Floor group",G.from,G.to,"",je(X,"")]);for(let[X,G]of Object.entries(ht.cls))b.push([X,G.to,G.pt,"",je(X,"Edited in lean viewer")]),N.push([X,G.id,"IFC class",G.from,G.to,G.pt,je(X,"")]);for(let[X,G]of Object.entries(ht.note))C.push([X,G.id,G.model,G.storey,G.cls,G.fg,G.zid,G.text]);let O=[["GlobalId","Revit ID","WBS ID","WBS Name","Previous WBS ID","Model","Zone ID",...ot.slice(1).map(X=>X[0])]];for(let[X,G]of Object.entries(ht.wbs))O.push([X,G.id,G.code,G.code&&ft[G.code]||"",G.from,G.model,G.zid,...D(G.code).slice(1).map(Mt=>Mt[1])]),N.push([X,G.id,"WBS",G.from,G.code,"",""]);return{"floor_group.csv":Ae(_),"reclass.csv":Ae(b),"element_notes.csv":Ae(C),"wbs_assign.csv":Ae(O),"edits_log.csv":Ae(N)}}let qe=(_,b,C="text/csv")=>{let N=document.createElement("a");N.href=URL.createObjectURL(new Blob([b],{type:C})),N.download=_,N.click(),setTimeout(()=>URL.revokeObjectURL(N.href),2e3)};q("exFolder").onclick=async()=>{if(!le())return $e("No edits yet");if(!window.showDirectoryPicker)return $e("Folder save needs Chrome or Edge - use Download CSVs");try{let _=await window.showDirectoryPicker({mode:"readwrite"}),b=Gn();for(let[C,N]of Object.entries(b)){let O=await(await _.getFileHandle(C,{create:!0})).createWritable();await O.write(N),await O.close()}$e("Saved 5 CSV files to "+_.name)}catch(_){_.name!=="AbortError"&&$e("Save failed: "+_.message)}},q("exDown").onclick=()=>{if(!le())return $e("No edits yet");for(let[_,b]of Object.entries(Gn()))qe(_,b)},q("exSel").onclick=()=>{if(!vt.size)return $e("Select elements first");let _=[["Revit ID","GlobalId","IFC Class","Type","Floor Group","Zone ID","Block","Storey",...at?ot.map(b=>b[0]):[]]];for(let b of vt){let C=he[b];_.push([C.id,C.guid,ct(C),C.type,wt(C),wn(C.zid),C.blk,C.storey,...at?D(F(C)).map(N=>N[1]):[]])}qe("selection.csv",Ae(_))},q("exClear").onclick=()=>{confirm("Clear all edits in this browser?")&&(ht.fg={},ht.cls={},ht.note={},ht.wbs={},Z(),j(),We(),cn(),mi(),ni())};let Qe=()=>new Set([...vt].map(_=>ct(he[_]))),Tn=()=>vt.size?!0:($e("Select an element first"),!1),go=()=>{if(Tn()){for(let _ of vt)ue.add(_);de([],!1),We()}},kp=()=>{Tn()&&(_e=new Set(vt),de([],!1),We())},zp=()=>{if(!Tn())return;let _=Qe();for(let b of h)_.has(ct(b))&&ue.add(b.i);de([],!1),We()},Hp=()=>{if(!Tn())return;let _=Qe();_e=new Set(h.filter(b=>_.has(ct(b))).map(b=>b.i)),de([],!1),We()},Zc=()=>{ue.clear(),_e=null,We()};q("hEl").onclick=()=>{go(),gn()},q("iEl").onclick=()=>{kp(),gn()},q("hCat").onclick=()=>{zp(),gn()},q("iCat").onclick=()=>{Hp(),gn()},q("hReset").onclick=()=>{Zc(),gn()},q("bShowAll").onclick=Zc,q("bBg").onclick=()=>xt((tt+1)%H.length),q("bBg").textContent="Sky: "+H[tt].n,q("bReset").onclick=()=>{ue.clear(),_e=null;for(let _ of[me,be,V,Te])for(let b of Object.keys(_))delete _[b];Tt.x=[...J.x],Tt.y=[...J.y],Tt.z=[...J.z],At=!1,jt.mode=null,jt.set=new Set,q("bXray").classList.remove("on");for(let _ of Object.keys(Re))delete Re[_];qt.on&&Mo(),Rt==="measure"&&q("bMeasure").click(),de([],!1),dn.clear(),Ro=!1,q("wIso").checked=!1,Co(),j(),Zt(),We(),Jt(M,ce.iso),gn(),$e("View reset")};let _o=(_,b)=>{jt.mode=_,jt.set=b||new Set,q("bXray").classList.toggle("on",!!_),We()};q("gAll").onclick=()=>{_o("all"),gn()},q("gEl").onclick=()=>{Tn()&&(_o("set",new Set(vt)),de([],!1),gn())},q("gCat").onclick=()=>{if(!Tn())return;let _=Qe();_o("set",new Set(h.filter(b=>_.has(ct(b))).map(b=>b.i))),de([],!1),gn()},q("gOff").onclick=()=>{_o(null),gn()},q("bPersp").onclick=()=>{if(qt.on)return;let _=Q.target.clone(),b=dt.position.distanceTo(_),C=dt.position.clone().sub(_).normalize();dt===yt?(dt=It,It.userData.H=b*2*Lt,It.zoom=1):dt=yt,dt.position.copy(_).add(C.multiplyScalar(b)),Q.object=dt,Q.target.copy(_),Ot(),Q.update(),q("bPersp").classList.toggle("on",dt===It),q("bPersp").textContent=dt===It?"Orthographic":"Perspective",Nt()},document.querySelectorAll("[data-view]").forEach(_=>_.onclick=()=>{let b=_.dataset.view;if(b==="focus"){if(!vt.size)return $e("Select elements first");Jt(Kt(),ce.iso)}else b==="fit"?Jt(M,ce.iso):Jt(M,ce[b]);gn()}),q("bSave").onclick=()=>{U.render(k,dt),eh.composite(B).then(_=>_.toBlob(b=>{let C=document.createElement("a");C.href=URL.createObjectURL(b),C.download="viewer.png",C.click()}))},q("bCut").onclick=_=>{tr("pCut",_.currentTarget);let b=Ce();q("cutList").innerHTML=Object.keys(b).sort((C,N)=>ts(C)-ts(N)).map(C=>`<button data-cut="${Ee(C)}">${Ee(C)} <small>${b[C].toFixed(1)} m</small></button>`).join("")},q("cutList").onclick=_=>{let b=_.target.closest("[data-cut]");if(!b)return;let C=Ce()[b.dataset.cut];Tt.z=[J.z[0],C+.05],At=!0,Zt(),gn()};let n_=["pViews","pSection","pHide","pGhost","pMeasure","pCut","pExport"],gn=()=>n_.forEach(_=>q(_).style.display="none"),tr=(_,b)=>{let C=q(_).style.display==="block";if(gn(),!C){q(_).style.display="block";let N=b.getBoundingClientRect();q(_).style.left=Math.max(8,Math.min(innerWidth-q(_).offsetWidth-8,N.left+N.width/2-q(_).offsetWidth/2))+"px"}};q("bViews").onclick=_=>tr("pViews",_.currentTarget),q("bSection").onclick=_=>{tr("pSection",_.currentTarget),At||(At=!0,Zt())};let Vp=_=>_.forEach(b=>{q(b).disabled=!vt.size,q(b).style.opacity=vt.size?1:.4});q("bHide").onclick=_=>{Vp(["hEl","iEl","hCat","iCat"]),tr("pHide",_.currentTarget)},q("bXray").onclick=_=>{Vp(["gEl","gCat"]),tr("pGhost",_.currentTarget)},q("bExport").onclick=_=>tr("pExport",_.currentTarget),q("bEdit").onclick=()=>{pt=!pt,ni(),mi()},q("secOff").onclick=()=>{At=!1,Zt(),gn()};let Id={k:-1,real:null},xo=(_,b,C)=>Math.round(_*1e3)+","+Math.round(b*1e3)+","+Math.round(C*1e3);function i_(_){if(Id.k===_)return Id.real;let b=new Map,C=m[_],N=g[_],O=new I,X=new I,G=new I;for(let Et=C;Et<C+N;Et++){let Yt=Et*9;O.set(p[Yt],p[Yt+1],p[Yt+2]),X.set(p[Yt+3],p[Yt+4],p[Yt+5]),G.set(p[Yt+6],p[Yt+7],p[Yt+8]);let Ft=new I().crossVectors(X.clone().sub(O),G.clone().sub(O));if(Ft.lengthSq()<1e-12)continue;Ft.normalize();let kt=[xo(O.x,O.y,O.z),xo(X.x,X.y,X.z),xo(G.x,G.y,G.z)];for(let[zt,ae]of[[0,1],[1,2],[2,0]]){let oe=kt[zt]<kt[ae]?kt[zt]+"|"+kt[ae]:kt[ae]+"|"+kt[zt];(b.get(oe)||b.set(oe,[]).get(oe)).push(Ft)}}let Mt=new Set;for(let[Et,Yt]of b){let Ft=Yt.length===1;for(let kt=1;!Ft&&kt<Yt.length;kt++)Math.abs(Yt[0].dot(Yt[kt]))<.995&&(Ft=!0);Ft&&Mt.add(Et)}return Id={k:_,real:Mt},Mt}let s_=_=>{let b=_.clone().project(dt);return[(b.x*.5+.5)*innerWidth,(-b.y*.5+.5)*innerHeight]};function Gp(_,b){let C=Ue(_,b);if(!C)return null;let N=C.tri*9,O=[0,1,2].map(kt=>new I(p[N+kt*3],p[N+kt*3+1],p[N+kt*3+2])),X=i_(C.k),G=(kt,zt)=>{let ae=xo(O[kt].x,O[kt].y,O[kt].z),oe=xo(O[zt].x,O[zt].y,O[zt].z);return ae<oe?ae+"|"+oe:oe+"|"+ae},Mt=[[0,1],[1,2],[2,0]].filter(([kt,zt])=>X.has(G(kt,zt))),Et=O.map(s_),Yt=kt=>Math.hypot(kt[0]-_,kt[1]-b),Ft=null;for(let kt=0;kt<3;kt++)if(Mt.some(([zt,ae])=>zt===kt||ae===kt)){let zt=Yt(Et[kt]);zt<14&&(!Ft||zt<Ft.d)&&(Ft={d:zt,p:O[kt],kind:"corner"})}if(Ft)return Ft;for(let[kt,zt]of Mt){let ae=Et[kt][0],oe=Et[kt][1],ve=Et[zt][0]-ae,_n=Et[zt][1]-oe,An=ve*ve+_n*_n||1,Bi=di.clamp(((_-ae)*ve+(b-oe)*_n)/An,0,1),si=Math.hypot(ae+ve*Bi-_,oe+_n*Bi-b);si<10&&(!Ft||si<Ft.d)&&(Ft={d:si,p:O[kt].clone().lerp(O[zt],Bi),kind:"edge"})}return Ft||{d:0,p:C.p.clone(),kind:"face"}}let Ts=new Hs(new pe().setAttribute("position",new Xt([0,0,0],3)),new ms({color:"#4da6ff",size:12,sizeAttenuation:!1,depthTest:!1}));Ts.renderOrder=11,Ts.visible=!1,Ts.frustumCulled=!1,k.add(Ts);let r_={corner:"#ff5d5d",edge:"#4dff88",face:"#4da6ff"},Fi={pts:[],mode:"length",kind:""},yo=new ci(new pe,new ln({color:"#ffb000",depthTest:!1}));yo.renderOrder=9,yo.frustumCulled=!1,k.add(yo);let vo=new Hs(new pe,new ms({color:"#ffb000",size:7,sizeAttenuation:!1,depthTest:!1}));vo.renderOrder=10,vo.frustumCulled=!1,k.add(vo);function So(){let _=Fi.pts,b=[];for(let O of _)b.push(O.x,O.y,O.z);Fi.mode==="area"&&_.length>2&&b.push(_[0].x,_[0].y,_[0].z),yo.geometry.setAttribute("position",new Xt(b,3)),yo.geometry.setDrawRange(0,b.length/3),vo.geometry.setAttribute("position",new Xt(b.slice(0,_.length*3),3)),vo.geometry.setDrawRange(0,_.length);let C=0;for(let O=1;O<_.length;O++)C+=_[O].distanceTo(_[O-1]);let N=_.length?`Length ${C.toFixed(3)} m`:"Click points on the model";if(Fi.mode==="area"&&_.length>2){let O=new I;for(let X=0;X<_.length;X++)O.add(new I().crossVectors(_[X],_[(X+1)%_.length]));N=`Area ${(O.length()/2).toFixed(3)} m\xB2  \xB7  perimeter ${(C+_[_.length-1].distanceTo(_[0])).toFixed(3)} m`}q("measOut").innerHTML=`<b>${N}</b><br><small>snap: ${Fi.kind||"corner / edge / face"}</small>`,Nt()}let Jc=()=>{Fi.pts=[],Fi.kind="",So()};q("bMeasure").onclick=_=>{Rt==="measure"?(Rt="select",q("bMeasure").classList.remove("on"),gn(),Jc(),q("measOut").style.display="none",Ts.visible=!1):(qt.on&&Mo(),eh.isActive()&&q("bMark").click(),Rt="measure",q("bMeasure").classList.add("on"),tr("pMeasure",_.currentTarget),q("measOut").style.display="block",So())},document.querySelectorAll("[data-mm]").forEach(_=>_.onclick=()=>{Fi.mode=_.dataset.mm,document.querySelectorAll("[data-mm]").forEach(b=>b.classList.toggle("on",b===_)),Jc()}),q("measClear").onclick=Jc;let qt={on:!1,yaw:0,pitch:0,keys:new Set,drag:!1,saved:null,third:!0},a_=1.5,Kc=a_/1.75,Ld=1.7*Kc,Oi=new qn;Oi.visible=!1,Oi.scale.setScalar(Kc);let Pe={};{let _=new $i({color:"#cfd4dc",roughness:.6,metalness:.05}),b=new li({color:"#4a5260"}),C=(X,G=0,Mt=0,Et=0,Yt=_)=>{let Ft=new Xe(X,Yt);return Ft.position.set(Mt,G,Et),Ft},N=(X,G,Mt,Et)=>{let Yt=new qn;return Yt.position.set(G,Mt,Et),X.add(Yt),Yt},O=X=>X.add(C(new _s(.035,8,6),0,0,0,b));Pe.hips=N(Oi,0,.93,0),Pe.hips.add(C(new hi(.14,.1,4,10),.04)),Pe.chest=N(Pe.hips,0,.12,0),Pe.chest.add(C(new hi(.17,.3,4,12),.25)),O(Pe.chest),Pe.head=N(Pe.chest,0,.56,0),Pe.head.add(C(new hi(.07,.08,4,10),.11)),Pe.head.add(C(new Gs(.035,.04,.08,8),.01));for(let X of[-1,1]){let G=X<0?"L":"R";Pe["sh"+G]=N(Pe.chest,X*.23,.46,0),O(Pe["sh"+G]),Pe["sh"+G].add(C(new hi(.04,.22,4,8),-.14)),Pe["el"+G]=N(Pe["sh"+G],0,-.29,0),O(Pe["el"+G]),Pe["el"+G].add(C(new hi(.035,.22,4,8),-.14)),Pe["hp"+G]=N(Pe.hips,X*.09,-.04,0),O(Pe["hp"+G]),Pe["hp"+G].add(C(new hi(.06,.3,4,10),-.2)),Pe["kn"+G]=N(Pe["hp"+G],0,-.43,0),O(Pe["kn"+G]),Pe["kn"+G].add(C(new hi(.05,.3,4,10),-.2)),Pe["kn"+G].add(C(new Xi(.09,.05,.22),-.43,0,-.05))}Oi.add(Pe.hips)}let gi={ph:0,amp:0,run:0};function o_(_,b,C){let N=b?C?1:.65:0;gi.amp+=(N-gi.amp)*Math.min(1,_*10),gi.run+=((C?1:0)-gi.run)*Math.min(1,_*6),b&&(gi.ph+=_*(C?11:7));let O=gi.amp,X=Math.sin(gi.ph),G=Math.cos(gi.ph),Mt=.75*O,Et=(1+gi.run)*.5*O;return Pe.hpL.rotation.x=X*Mt,Pe.hpR.rotation.x=-X*Mt,Pe.knL.rotation.x=Math.max(0,-G)*Et*1.4,Pe.knR.rotation.x=Math.max(0,G)*Et*1.4,Pe.shL.rotation.x=-X*Mt*.8,Pe.shR.rotation.x=X*Mt*.8,Pe.elL.rotation.x=-(.15+.5*gi.run)*O-Math.max(0,X)*.2*O,Pe.elR.rotation.x=-(.15+.5*gi.run)*O-Math.max(0,-X)*.2*O,Pe.chest.rotation.x=.1*gi.run*O,Pe.hips.position.y=.93+Math.abs(G)*.025*O-.02*O,Pe.chest.rotation.y=X*.12*O,O>.01}k.add(Oi);function l_(){dt===It&&q("bPersp").click(),qt.saved={p:dt.position.clone(),t:Q.target.clone()};let _=new I;dt.getWorldDirection(_),qt.yaw=Math.atan2(-_.x,-_.z),qt.pitch=Math.asin(di.clamp(_.y,-1,1));let b=Q.target;Ye.set(new I(b.x,M.max.y+5,b.z),new I(0,-1,0));let C=Ye.intersectObjects([Bt,Me]).find(N=>xe(N.point));dt.position.set(b.x,(C?C.point.y:b.y)+Ld,b.z),dt.near=.1,dt.updateProjectionMatrix(),dt.rotation.order="YXZ",dt.rotation.set(qt.pitch,qt.yaw,0),Q.enabled=!1,qt.on=!0,Oi.visible=!0,q("bWalk").classList.add("on"),$e("Walk: arrows up/down move, left/right turn \xB7 A D sidestep \xB7 Q / E down / up \xB7 Shift run \xB7 drag to look \xB7 V first / third person \xB7 double-click to jump",8e3)}function Mo(){qt.on=!1,Oi.visible=!1,Q.enabled=!0,qt.saved&&(dt.position.copy(qt.saved.p),Q.target.copy(qt.saved.t),dt.rotation.order="XYZ"),dt.near=Ct/1e3,dt.updateProjectionMatrix(),Q.update(),q("bWalk").classList.remove("on")}q("bWalk").onclick=()=>{qt.on?Mo():(Rt==="measure"&&q("bMeasure").click(),eh.isActive()&&q("bMark").click(),l_())};let Dd={f:"fgSec",c:"clsSec",b:"blkSec",t:"wfSec",a:"advSec"};addEventListener("keydown",_=>{{let C=_.target;if(C.tagName==="TEXTAREA"||C.tagName==="SELECT"||C.tagName==="INPUT"&&!["checkbox","radio","range","button"].includes(C.type))return}let b=_.key.toLowerCase();if((_.ctrlKey||_.metaKey)&&b==="a"){_.preventDefault();let C=h.filter(hn).map(N=>N.i);de(C,!1),$e(`${C.length.toLocaleString()} visible element(s) selected (Ctrl+A)`);return}if(qt.on&&b==="v"&&(qt.third=!qt.third,$e(qt.third?"Third person":"First person"),Nt()),qt.on,qt.on&&"wasdqe".includes(b)&&qt.keys.add(b),!qt.on&&!_.ctrlKey&&!_.metaKey&&!_.altKey&&["+","=","-","_"].includes(b)&&(qt.keys.add(b==="="?"+":b==="_"?"-":b),_.preventDefault()),b.startsWith("arrow")&&!_.ctrlKey&&!_.metaKey&&!_.altKey&&(qt.keys.add(b),_.preventDefault()),b==="escape"){qt.on?Mo():Rt==="measure"?Jc():vt.size?de([],!1):(ue.size||_e||jt.mode||te.size)&&(Zc(),_o(null),dn.clear(),Ro=!1,q("wIso").checked=!1,Co(),$e("Hide / Isolate / Ghost / WBS highlight cleared")),gn(),Vr="";return}if(b==="enter"&&Rt==="measure"&&So(),!(_.ctrlKey||_.metaKey||_.altKey)){if(Vr){let C=Vr+b;Vr="",clearTimeout(Nd),C==="hh"?go():C==="hi"?kp():C==="hc"?zp():C==="ic"?Hp():C==="hr"&&Zc();return}if(!qt.on&&!_.shiftKey&&(b==="r"||b==="1"||b==="2"||b==="w"||b==="y"||Dd[b])){if(b==="r")q("bReset").click();else if(b==="1")document.querySelector('#pViews [data-view="iso"]').click();else if(b==="2")document.querySelector('#pViews [data-view="plan"]').click();else if(b==="y")q("openTypes").click();else if(Dd[b]){let C=q(Dd[b]);if(C.style.display==="none")return;C.open=!C.open,C.open&&(q("left").style.display="block",q("tabLeft").style.display="none",C.scrollIntoView({block:"nearest"}))}else q("bWbs").click();return}(b==="h"||b==="i")&&(Vr=b,clearTimeout(Nd),Nd=setTimeout(()=>Vr="",900))}}),addEventListener("keyup",_=>{let b=_.key.toLowerCase();qt.keys.delete(b),b==="="&&qt.keys.delete("+"),b==="_"&&qt.keys.delete("-")});let Vr="",Nd=0,er=q("marquee"),ii=null;B.addEventListener("pointerdown",_=>{gn(),Rt!=="markup"&&(ii={x:_.clientX,y:_.clientY,shift:_.shiftKey,moved:!1},qt.on&&(qt.drag=!0),_.shiftKey&&Rt==="select"&&!qt.on&&(Q.enabled=!1),B.setPointerCapture(_.pointerId))});let Wp=0;B.addEventListener("pointermove",_=>{if(Rt==="markup")return;if(Rt==="measure"&&!ii&&performance.now()-Wp>110){Wp=performance.now();let N=Gp(_.clientX,_.clientY);Ts.visible=!!N,N&&(Ts.geometry.setAttribute("position",new Xt([N.p.x,N.p.y,N.p.z],3)),Ts.material.color.set(r_[N.kind]),Fi.kind=N.kind,So())}if(!ii)return;let b=_.clientX-ii.x,C=_.clientY-ii.y;Math.abs(b)+Math.abs(C)>4&&(ii.moved=!0),qt.on&&qt.drag&&(qt.yaw-=(_.movementX||0)*.003,qt.pitch=di.clamp(qt.pitch-(_.movementY||0)*.003,-1.5,1.5),dt.rotation.set(qt.pitch,qt.yaw,0),Nt()),ii.shift&&ii.moved&&Rt==="select"&&!qt.on&&(er.style.display="block",er.className=b<0?"cross":"",er.style.left=Math.min(ii.x,_.clientX)+"px",er.style.top=Math.min(ii.y,_.clientY)+"px",er.style.width=Math.abs(b)+"px",er.style.height=Math.abs(C)+"px")}),B.addEventListener("pointerup",_=>{if(Rt==="markup"){ii=null;return}let b=ii;if(ii=null,qt.drag=!1,!b)return;if(Q.enabled=!qt.on,er.style.display="none",b.shift&&b.moved&&Rt==="select"&&!qt.on){let N=Math.min(b.x,_.clientX),O=Math.max(b.x,_.clientX),X=Math.min(b.y,_.clientY),G=Math.max(b.y,_.clientY),Mt=_.clientX<b.x,Et=[];dt.updateMatrixWorld();let Yt=new fe().multiplyMatrices(dt.projectionMatrix,dt.matrixWorldInverse),Ft=new I,kt=(zt,ae,oe)=>(Ft.set(zt,ae,oe).applyMatrix4(Yt),[(Ft.x*.5+.5)*innerWidth,(-Ft.y*.5+.5)*innerHeight,Ft.z]);for(let zt of h){if(!hn(zt))continue;let ae=zt.i*6,oe=1e9,ve=1e9,_n=-1e9,An=-1e9,Bi=!1;for(let si=0;si<8;si++){let[Od,Jp,g_]=kt(y[ae+(si&1?3:0)],y[ae+(si&2?4:1)],y[ae+(si&4?5:2)]);g_<1&&(Bi=!0),oe=Math.min(oe,Od),_n=Math.max(_n,Od),ve=Math.min(ve,Jp),An=Math.max(An,Jp)}Bi&&(Mt?!(_n<N||oe>O||An<X||ve>G):oe>=N&&_n<=O&&ve>=X&&An<=G)&&Et.push(zt.i)}de(Et,_.ctrlKey||_.metaKey),$e(`${Et.length} element(s) selected (${Mt?"crossing":"window"})`);return}if(b.moved||qt.on)return;let C=Ue(_.clientX,_.clientY);if(Rt==="measure"){let N=Gp(_.clientX,_.clientY);N&&(Fi.pts.push(N.p.clone()),Fi.kind=N.kind,So());return}C?de([C.k],_.ctrlKey||_.metaKey):_.ctrlKey||de([],!1)}),B.addEventListener("dblclick",_=>{if(qt.on){let b=Ue(_.clientX,_.clientY);b&&(dt.position.set(b.p.x,b.p.y+Ld,b.p.z),Nt())}}),q("search").addEventListener("keydown",_=>{if(_.key!=="Enter")return;let b=_.target.value.trim().toLowerCase();if(!b)return;let C=h.filter(N=>String(N.id)===b||N.guid.toLowerCase()===b||(N.pguid||"").toLowerCase()===b||(N.name||"").toLowerCase().includes(b)).map(N=>N.i);if(!C.length)return $e("Nothing found");de(C,!1),Jt(Kt(),ce.iso)});let jc={},c_=(_,b,C=1.6)=>{let N=document.createElement("canvas");N.width=256,N.height=64;let O=N.getContext("2d");O.font="bold 34px sans-serif",O.fillStyle="#e6eaf0",O.textBaseline="middle",O.fillText(_,6,32);let X=new zs(new fs({map:new Er(N),depthTest:!1,transparent:!0}));return X.scale.set(C*4,C,1),X.position.copy(b),X.center.set(0,.5),X.renderOrder=8,X},Ud=(_,b)=>{let C=new pe;C.setAttribute("position",new Xt(_,3));let N=new zn(C,new ln({color:b}));return N.frustumCulled=!1,N},h_={level(){let _=new qn,b=s.zoneLines;if(!b)return _;let C={};for(let N of b.zones){let O=C[N.set]||(C[N.set]=[1e9,1e9,-1e9,-1e9]);for(let[X,G]of N.pts)O[0]=Math.min(O[0],X),O[1]=Math.min(O[1],G),O[2]=Math.max(O[2],X),O[3]=Math.max(O[3],G)}for(let[N,O]of Object.entries(C)){let X=b.sets[N].level_m,G=[O[0],X,-O[1]],Mt=[O[2],X,-O[1]],Et=[O[2],X,-O[3]],Yt=[O[0],X,-O[3]];_.add(Ud([...G,...Mt,...Mt,...Et,...Et,...Yt,...Yt,...G],"#7bd88f")),_.add(c_(`${wn(N)}  ${X>=0?"+":""}${X.toFixed(2)}`,new I(O[0],X,-O[3]),1.6))}return _}},Qc={},u_=(_,b)=>{jc[_]||(jc[_]=h_[_](),k.add(jc[_])),jc[_].visible=b,Nt()};q("adv_level").addEventListener("change",_=>u_("level",_.target.checked));let d_=_=>/^AFX\.A-/i.test(_)?"Block A":/^AFR-B-/i.test(_)?"Block B":/^AFX\.C-/i.test(_)?"Block C":"OR7",th={};if(s.grid&&s.grid.lines&&s.grid.lines.length){let _={};s.grid.lines.forEach((C,N)=>{let O=d_((s.grid.names||[])[N]||"");(_[O]||(_[O]=[])).push(C[0],C[2],-C[1],C[3],C[5],-C[4])});let b=Object.keys(_).sort((C,N)=>ti.indexOf(C)-ti.indexOf(N));q("gridList").innerHTML=b.map(C=>`<label class="row sub"><input type="checkbox" data-gm="${Ee(C)}"><i class="sw" style="background:${es(C)}"></i><span class="n">${Ee(C)}</span><span class="c">${_[C].length/6}</span></label>`).join(""),q("gridList").addEventListener("change",C=>{let N=C.target.dataset.gm;th[N]||(th[N]=Ud(_[N],es(N)),k.add(th[N])),th[N].visible=C.target.checked,Nt()})}else q("gridList").innerHTML='<div class="muted2">No grid data</div>';let Fd=!1,Xp=()=>{if(!Fd)return;let _=dt===It?It.userData.H/It.zoom/innerHeight:2*dt.position.distanceTo(Q.target)*Lt/innerHeight,b=_*140,C=Math.pow(10,Math.floor(Math.log10(b))),N=b/C,O=(N>=5?5:N>=2?2:1)*C,X=O/_;q("scaleBar").style.width=X+"px",q("scaleTxt").textContent=`0  ${O>=1,""}${O/2%1?(O/2).toFixed(1):O/2}  ${O} m`};q("adv_bggrid").addEventListener("change",_=>{bt&&(bt.visible=_.target.checked),Nt()}),q("adv_scale").addEventListener("change",_=>{Fd=_.target.checked,q("scale").style.display=Fd?"block":"none",Xp()});let _i=q("axis").getContext("2d"),f_=[["X",new I(1,0,0),"#ff6b6b"],["Y",new I(0,0,-1),"#7bd88f"],["Z",new I(0,1,0),"#56a8ff"]],p_=()=>{_i.clearRect(0,0,96,96);let _=dt.quaternion.clone().invert(),b=f_.map(([C,N,O])=>({n:C,c:O,v:N.clone().applyQuaternion(_)})).sort((C,N)=>C.v.z-N.v.z);for(let C of b){let N=48+C.v.x*34,O=52-C.v.y*34;_i.strokeStyle=C.c,_i.lineWidth=2.5,_i.beginPath(),_i.moveTo(48,52),_i.lineTo(N,O),_i.stroke(),_i.fillStyle=C.c,_i.font="bold 12px sans-serif",_i.textAlign="center",_i.textBaseline="middle",_i.fillText(C.n==="Y"?"Y\xB7N":C.n,48+C.v.x*43,52-C.v.y*43)}};if(s.zoneLines){let _=[...new Set(Object.keys(s.zoneLines.sets).map(wn))].sort((Mt,Et)=>ts(Mt)-ts(Et));q("zsetList").innerHTML=_.map(Mt=>`<label class="row"><input type="checkbox" data-zs="${Ee(Mt)}"><span class="n">${Ee(Mt)}</span></label>`).join(""),q("zsetList").addEventListener("change",Mt=>{let Et=Mt.target.dataset.zs;if(!Qc[Et]){let Yt=[];for(let Ft of s.zoneLines.zones){if(wn(Ft.set)!==Et)continue;let kt=s.zoneLines.sets[Ft.set].level_m;for(let zt=0;zt<Ft.pts.length;zt++){let ae=Ft.pts[zt],oe=Ft.pts[(zt+1)%Ft.pts.length];Yt.push(ae[0],kt,-ae[1],oe[0],kt,-oe[1])}}Qc[Et]=Ud(Yt,es(Et)),k.add(Qc[Et])}Qc[Et].visible=Mt.target.checked,b[Et]=Mt.target.checked,b[Et]&&X(Et),G(),Nt()});let b={},C={},N=!1,O=(Mt,Et,Yt,Ft,kt)=>{let zt=document.createElement("canvas");zt.width=512,zt.height=64;let ae=zt.getContext("2d");ae.font="bold 26px sans-serif",ae.textAlign="center",ae.textBaseline="middle",ae.lineWidth=5,ae.strokeStyle="rgba(0,0,0,0.85)",ae.lineJoin="round",ae.strokeText(Mt,256,32),ae.fillStyle="#"+kt.getHexString(),ae.fillText(Mt,256,32);let oe=new zs(new fs({map:new Er(zt),depthTest:!1,transparent:!0})),ve=Ct*.0085;return oe.scale.set(ve*8,ve,1),oe.position.set(Et,Yt,Ft),oe.renderOrder=9,oe},X=Mt=>{if(C[Mt])return;let Et=new qn,Yt=new Vt(es(Mt)).lerp(new Vt("#ffffff"),.45);for(let Ft of s.zoneLines.zones){if(wn(Ft.set)!==Mt||!Ft.pts.length)continue;let kt=s.zoneLines.sets[Ft.set].level_m,zt=Ft.pts.reduce((oe,ve)=>oe+ve[0],0)/Ft.pts.length,ae=Ft.pts.reduce((oe,ve)=>oe+ve[1],0)/Ft.pts.length;Et.add(O(wn(Ft.id),zt,kt+Ct*.004,-ae,Yt))}C[Mt]=Et,k.add(Et)},G=()=>{for(let Mt of Object.keys(b))b[Mt]&&N&&X(Mt),C[Mt]&&(C[Mt].visible=!!(b[Mt]&&N))};q("zsLab").onclick=()=>{N=!N,q("zsLab").classList.toggle("on",N),G(),Nt()}}else q("zsetList").textContent="No zone lines in this build";let eh=Q0({THREE:Up,canvas:B,controls:Q,$:q,toast:$e,title:s.title,viewOnly:!1,mouseButtons:{...Q.mouseButtons},cam:()=>dt,pickModel:(_,b)=>{let C=Ue(_,b);if(!C)return null;let N=he[C.k];return{p:C.p.clone(),el:N?{id:N.id,guid:N.guid,cls:ct(N),name:N.name||"",fg:wt(N),blk:N.blk||"",wbs:F(N)}:null}},enter:()=>{qt.on&&Mo(),Rt==="measure"&&q("bMeasure").click(),Rt="markup",gn()},exit:()=>{Rt="select"},walkOn:()=>qt.on,setView:_=>{if(!!dt.isOrthographicCamera!=!!_.o)return $e("That markup was drawn in the other camera mode (Perspective / Orthographic)");dt.position.fromArray(_.p),Q.target.fromArray(_.t),Q.update(),Nt()}}),$p=performance.now(),qp=_=>{requestAnimationFrame(qp);let b=Math.min((_-$p)/1e3,.1);$p=_;let C=!1;if(qt.on){let O=qt.keys,X=O.has("shift"),G=(X?12:4)*b,Mt=(X?2.4:1.4)*b;O.has("arrowleft")&&(qt.yaw+=Mt,dt.rotation.set(qt.pitch,qt.yaw,0),Pt=!0),O.has("arrowright")&&(qt.yaw-=Mt,dt.rotation.set(qt.pitch,qt.yaw,0),Pt=!0);let Et=new I(-Math.sin(qt.yaw),0,-Math.cos(qt.yaw)),Yt=new I(Math.cos(qt.yaw),0,-Math.sin(qt.yaw)),Ft=(O.has("w")?1:0)+(O.has("arrowup")?1:0)-(O.has("s")?1:0)-(O.has("arrowdown")?1:0),kt=(O.has("d")?1:0)-(O.has("a")?1:0);Ft&&dt.position.addScaledVector(Et,Math.sign(Ft)*G),kt&&dt.position.addScaledVector(Yt,kt*G),O.has("e")&&(dt.position.y+=G),O.has("q")&&(dt.position.y-=G),C=!!(Ft||kt),(C||O.has("e")||O.has("q"))&&(Pt=!0),o_(b,C,X)&&(Pt=!0)}if(!qt.on&&Q.enabled){let O=qt.keys,X=(O.has("arrowright")?1:0)-(O.has("arrowleft")?1:0),G=(O.has("arrowup")?1:0)-(O.has("arrowdown")?1:0);if(X||G)if(O.has("shift")){let Mt=dt.position.clone().sub(Q.target),Et=new vs().setFromVector3(Mt);Et.theta-=X*.9*b,Et.phi=di.clamp(Et.phi+G*.9*b,.02,Math.PI-.02),Mt.setFromSpherical(Et),dt.position.copy(Q.target).add(Mt),dt.lookAt(Q.target),Pt=!0}else{let Mt=dt===It?1/Math.max(dt.zoom,1e-6)*Ct:dt.position.distanceTo(Q.target),Et=Mt*.12*b,Yt=dt.matrixWorld.elements,Ft=new I(Yt[0],Yt[1],Yt[2]),kt=new I(Yt[4],Yt[5],Yt[6]),zt=Ft.multiplyScalar(X*Et).add(kt.multiplyScalar(G*Et));dt.position.add(zt),Q.target.add(zt),Pt=!0}}if(!qt.on&&Q.enabled){let O=(qt.keys.has("+")?1:0)-(qt.keys.has("-")?1:0);if(O){let X=Math.exp(O*(qt.keys.has("shift")?2.4:.8)*b);if(dt===It)dt.zoom=di.clamp(dt.zoom*X,.02,2e3),dt.updateProjectionMatrix();else{let G=dt.position.clone().sub(Q.target),Mt=di.clamp(G.length()/X,Math.max(Q.minDistance,.5),Q.maxDistance||1e9);dt.position.copy(Q.target).add(G.setLength(Mt))}Pt=!0}}let N=Q.enabled?Q.update():!1;if(Pt||N){if(Pt=!1,qt.on)if(Oi.position.set(dt.position.x,dt.position.y-Ld,dt.position.z),Oi.rotation.y=qt.yaw,Oi.visible=qt.third,qt.third){let O=dt.position.clone(),X=new I(Math.sin(qt.yaw),0,Math.cos(qt.yaw));dt.position.addScaledVector(X,3.2*Kc).y+=.7*Kc,U.render(k,dt),dt.position.copy(O)}else U.render(k,dt);else U.render(k,dt);p_(),Xp(),eh.draw()}};addEventListener("keydown",_=>{_.key==="Shift"&&qt.keys.add("shift")}),addEventListener("keyup",_=>{_.key==="Shift"&&qt.keys.delete("shift")});let bo=q("types"),Eo=[],wo=!1;function nh(){if(!wo)return;let _=q("typeFilter").value.toLowerCase(),b=q("typeOnly").checked,C={},N={},O={};for(let G of h){let Mt=E(G);C[Mt]=(C[Mt]||0)+1,O[Mt]=ct(G),!ue.has(G.i)&&(!_e||_e.has(G.i))&&me[wt(G)]!==!1&&be[ct(G)]!==!1&&V[G.zid||""]!==!1&&Te[F(G)]!==!1&&(N[Mt]=(N[Mt]||0)+1)}Eo=Object.keys(C).filter(G=>G.toLowerCase().includes(_)&&(!b||N[G])).sort((G,Mt)=>(N[Mt]||0)-(N[G]||0)||G.localeCompare(Mt)),q("typesTitle").textContent=`TYPES ${Eo.length} / ${Object.keys(C).length}`;let X=q("typeList").scrollTop;q("typeList").innerHTML=Eo.map(G=>{let Mt=G.indexOf(":"),Et=Mt<0?`<b>${Ee(G)}</b>`:`${Ee(G.slice(0,Mt+1))}<b>${Ee(G.slice(Mt+1))}</b>`,Yt=N[G]||0;return`<label class="trow"><input type="checkbox" data-t="${Ee(G)}" ${Re[G]!==!1?"checked":""}><i class="sw" style="background:${Bp(O[G])}"></i><span class="tn">${Et}</span><span class="c">${Yt}${Yt!==C[G]?`<small>/${C[G]}</small>`:""}</span><a class="only" data-tonly="${Ee(G)}">only</a></label>`}).join(""),q("typeList").scrollTop=X}q("typeList").addEventListener("click",_=>{let b=_.target.dataset&&_.target.dataset.tonly;if(b!=null){_.preventDefault(),_.stopPropagation();for(let C of h)Re[E(C)]=E(C)===b;We()}}),q("typeList").addEventListener("change",_=>{let b=_.target.dataset.t;b!=null&&(Re[b]=_.target.checked,We())}),q("typeFilter").addEventListener("input",nh),q("typeOnly").addEventListener("change",nh),q("tAll").onclick=()=>{for(let _ of Eo)Re[_]=!0;We()},q("tNone").onclick=()=>{for(let _ of Eo)Re[_]=!1;We()},q("tHide").onclick=()=>{wo=!1,bo.style.display="none"},q("openTypes").onclick=()=>{wo=!wo,bo.style.display=wo?"flex":"none",nh()};{let _=null;q("typesHead").addEventListener("pointerdown",b=>{if(b.target.tagName==="BUTTON")return;let C=bo.getBoundingClientRect();_={dx:b.clientX-C.left,dy:b.clientY-C.top},q("typesHead").setPointerCapture(b.pointerId)}),q("typesHead").addEventListener("pointermove",b=>{_&&(bo.style.left=Math.max(0,Math.min(innerWidth-80,b.clientX-_.dx))+"px",bo.style.top=Math.max(0,Math.min(innerHeight-40,b.clientY-_.dy))+"px")}),q("typesHead").addEventListener("pointerup",()=>{_=null})}let To=q("wbsPanel"),Ao=!1,Ro=!1,dn=new Set,As=new Set,ih=new Array(gt.length).fill(0),Yp=gt.map(()=>[]);gt.forEach((_,b)=>{_.parent>=0&&(ih[_.parent]++,Yp[_.parent].push(b))}),gt.forEach((_,b)=>{ih[b]&&_.level>=5&&As.add(b)});let m_=_=>{let b=[],C=[_];for(;C.length;){let N=C.pop();gt[N].code&&b.push(gt[N].code),C.push(...Yp[N])}return b};function Co(){let _=new Set;for(let C of dn)m_(C).forEach(N=>_.add(N));let b=[...te];if(te.clear(),_.size)for(let C of h)_.has(F(C))&&te.add(C.i);for(let C of new Set([...b,...te]))vt.has(C)||De(C,re(he[C]));P.attributes.color.needsUpdate=!0,Ro&&(_e=te.size?new Set(te):null,We()),Nt(),Rs(),mi()}function Rs(){if(!Ao)return;let _=q("wbsFilter").value.trim().toLowerCase(),b={};for(let N of h){let O=F(N);O&&(b[O]=(b[O]||0)+1)}let C=new Array(gt.length).fill(!1);_?gt.forEach((N,O)=>{if(N.code.toLowerCase().includes(_)||N.name.toLowerCase().includes(_)){let X=O;for(;X>=0&&!C[X];)C[X]=!0,X=gt[X].parent}}):gt.forEach((N,O)=>{let X=N.parent,G=!0;for(;X>=0;){if(As.has(X)){G=!1;break}X=gt[X].parent}C[O]=G}),q("wbsList").innerHTML=gt.map((N,O)=>C[O]?`<div class="wrow ${dn.has(O)?"pick":""} ${N.code?"":"nocode"}" data-i="${O}" style="padding-left:${(N.level-1)*12+6}px"><span class="car" data-car="${O}">${ih[O]?As.has(O)&&!_?"\u25B8":"\u25BE":""}</span><span class="wn">${N.code?`<b>${Ee(N.code)}</b> `:""}${Ee(N.name)}</span><span class="c">${b[N.code]||""}</span></div>`:"").join(""),q("wbsTitle").textContent=`WBS ${gt.length} nodes \xB7 ${at&&at.source==="xer"?"XER backup":"Excel"}`,q("wbsPick").innerHTML=dn.size?`<b>${dn.size} node(s) picked</b> \xB7 ${te.size.toLocaleString()} element(s) highlighted <span class="muted2">(details in the right panel)</span>`:"Click a WBS node (Ctrl+click to add more)",q("wAssign").textContent=`Assign to selection (${vt.size})`}un=()=>{let _=[...dn];if(!_.length)return"";let b='<div class="wnode">';if(_.length===1){let C=gt[_[0]];b+=C.code?`<h4>WBS node</h4><b>${Ee(C.name)}</b><table class="wf">${D(C.code).map(([N,O])=>`<tr><td>${Ee(N)}</td><td>${Ee(O===""?"\u2014":O)}</td></tr>`).join("")}</table>`:`<h4>WBS node</h4>${Ee(C.name)} <small>(no WBS code - cannot be assigned)</small>`}else b+=`<h4>WBS nodes</h4><b>${_.length} nodes picked</b><div class="muted2">${_.slice(0,6).map(C=>Ee(gt[C].code||gt[C].name)).join(" \xB7 ")}${_.length>6?" \u2026":""}</div>`;return b+`<div class="muted2">${te.size.toLocaleString()} element(s) highlighted (sub-nodes included)</div></div>`},q("wbsList").addEventListener("click",_=>{let b=_.target.dataset.car;if(b!=null&&b!==""){let O=+b;As.has(O)?As.delete(O):As.add(O),Rs();return}let C=_.target.closest("[data-i]");if(!C)return;let N=+C.dataset.i;_.ctrlKey||_.metaKey?dn.has(N)?dn.delete(N):dn.add(N):dn.size===1&&dn.has(N)?dn.clear():(dn.clear(),dn.add(N)),Co()}),q("wbsFilter").addEventListener("input",Rs),q("wExp").onclick=()=>{As.clear(),Rs()},q("wCol").onclick=()=>{gt.forEach((_,b)=>{ih[b]&&As.add(b)}),Rs()},q("wHide").onclick=()=>{Ao=!1,To.style.display="none"},q("openWbs").onclick=q("bWbs").onclick=()=>{if(!at)return $e("No WBS data - run build_wbs.py (run_lean_viewer.bat does it)");Ao=!Ao,To.style.display=Ao?"flex":"none",Rs()},q("wNone").onclick=()=>{dn.clear(),Co()},q("wIso").onchange=_=>{Ro=_.target.checked,_e=Ro&&te.size?new Set(te):null,We()};let Zp=_=>{if(!s.viewOnly){if(!pt)return $e("Switch Edit on first");if(!vt.size)return $e("Select elements first");if(_&&(dn.size!==1||!gt[[...dn][0]].code))return $e("Pick exactly one WBS node that has a code");for(let b of vt){let C=he[b],N=z[C.guid]||"";_===N?delete ht.wbs[C.guid]:ht.wbs[C.guid]={code:_,from:N,id:C.id,model:C.blk,zid:wn(C.zid)}}Z(),mi(),Co(),ni(),j(),We(),$e(`${_?"Assigned "+_:"Unassigned"} \xB7 ${vt.size} element(s)`)}};q("wAssign").onclick=()=>Zp(dn.size===1?gt[[...dn][0]].code:""),q("wClear").onclick=()=>Zp("");{let _=null;q("wbsHead").addEventListener("pointerdown",b=>{if(b.target.tagName==="BUTTON")return;let C=To.getBoundingClientRect();_={dx:b.clientX-C.left,dy:b.clientY-C.top},q("wbsHead").setPointerCapture(b.pointerId)}),q("wbsHead").addEventListener("pointermove",b=>{_&&(To.style.left=Math.max(0,Math.min(innerWidth-80,b.clientX-_.dx))+"px",To.style.top=Math.max(0,Math.min(innerHeight-40,b.clientY-_.dy))+"px")}),q("wbsHead").addEventListener("pointerup",()=>{_=null})}s.viewOnly&&(q("wAssign").style.display="none",q("wClear").style.display="none");{let _=q("left"),b={szM:268},C=()=>{try{localStorage.setItem("leanPanel",JSON.stringify({w:_.style.width,h:_.style.height}))}catch{}};for(let N in b)q(N).onclick=()=>{_.style.width=b[N]+"px",C()};q("szH").onclick=()=>{_.style.height=_.style.height?"":"calc(100% - 110px)",C()};try{let N=JSON.parse(localStorage.getItem("leanPanel")||"null");N&&(N.w&&(_.style.width=N.w),N.h&&(_.style.height=N.h))}catch{}_.addEventListener("mouseup",C)}{let _=q("hint"),b=()=>{q("hintTog").textContent=_.classList.contains("shut")?"\u25B8":"\u25BE";try{localStorage.setItem("leanHint",_.classList.contains("shut")?"0":"1")}catch{}};try{localStorage.getItem("leanHint")==="0"&&_.classList.add("shut")}catch{}q("hintTog").textContent=_.classList.contains("shut")?"\u25B8":"\u25BE",q("hintHead").onclick=()=>{_.classList.toggle("shut"),b()}}if(q("hideLeft").onclick=()=>{q("left").style.display="none",q("tabLeft").style.display="block"},q("tabLeft").onclick=()=>{q("left").style.display="block",q("tabLeft").style.display="none"},q("tabRight").onclick=()=>{Le=!1,q("tabRight").style.display="none",mi()},s.viewOnly){for(let _ of["bEdit","exFolder","exDown","exClear","exIfc1","exIfc2","exNote"])q(_).style.display="none";q("hintHead").firstChild.textContent="Shortcuts (view only) "}for(let _ of h)me[wt(_)]=!0,be[ct(_)]=!0;{let _=0;for(let b of d){let C=b.guid;ht.cls[C]&&ht.cls[C].to===b.cls&&(delete ht.cls[C],_++),ht.fg[C]&&ht.fg[C].to===b.fg&&(delete ht.fg[C],_++),ht.wbs[C]&&(ht.wbs[C].code||"")===(z[C]||"")&&(delete ht.wbs[C],_++)}_&&!s.viewOnly&&(Z(),setTimeout(()=>$e(_+" edit(s) are already in the model - removed from the edit list"),600))}j(),Zt(),cn(),We(),ni(),gn(),(window.__lean_tracker={els:d,visEls:h,selSet:vt,selectIdx:de,setColor:De,resetColors:cn,colorAttr:P.attributes.color,ghost:jt,rebuildDraw:We,dirty:Nt,fitBox:function(bx){Jt(bx,ce.iso)},selBox:Kt,wbsOf:F,wbsPickSet:dn,wbsHighlightSet:te,wbsNodes:gt,wbsMap:T,applyWbsPick:Co,hideSet:ue,isoSet:function(s){_e=s;We()},getCam:function(){return {p:dt.position.toArray(),t:Q.target.toArray()}},setCam:function(p,t){try{dt.position.fromArray(p);Q.target.fromArray(t);Q.update();Nt()}catch(e){}},controls:Q,setTheme:function(mode){try{var idx=H.findIndex(function(x){return mode==="light"?/light|day|white|bright/i.test(x.n):/dark|night/i.test(x.n)});if(idx<0)idx=(mode==="light"&&H.length>1)?1:0;xt(idx)}catch(e){}},notifyParent:function(){try{if(window.__lean_suppress)return;var g=[],w=[];vt.forEach(function(idx){if(d[idx]){if(d[idx].guid)g.push(d[idx].guid);var wc=F(d[idx]);if(wc&&w.indexOf(wc)<0)w.push(wc)}});window.onViewerSelectionChanged&&window.onViewerSelectionChanged(g,w);if(g.length)window.parent.postMessage({type:"tracker:select",globalIds:g,wbsCodes:w},"*")}catch(e){}}},window.parent.postMessage({type:"tracker:ready",viewer:"lean",elements:h.length},"*")),requestAnimationFrame(qp),q("loading").style.display="none",document.body.classList.remove("loading")}mE().catch(s=>{q("loading").textContent="Error: "+s.message,console.error(s)});})();
 /*! Bundled license information:
 
 three/build/three.core.js:
@@ -4458,9 +4615,28 @@ three/build/three.module.js:
 */
 </script>
 
+<div id="cmpRoleBadge"></div>
+<button id="cmpLegendReopen" type="button" title="Show Traffic Signal Color Legend">🚦 Legend</button>
+<div id="cmpLegendBox">
+  <div class="cmp-leg-hdr">
+    <span id="cmpLegTitle">🚦 Traffic Signal Status</span>
+    <span style="display:inline-flex;gap:4px;align-items:center">
+      <button id="cmpLegCloseBtn" type="button" class="cmp-leg-close" title="Hide Legend">✕</button>
+    </span>
+  </div>
+  <div class="cmp-leg-row"><span class="cmp-dot" style="background:#22c55e"></span><span>Completed</span><em id="tsCntDone">0</em></div>
+  <div class="cmp-leg-row"><span class="cmp-dot" style="background:#f59e0b"></span><span>In Progress / Active</span><em id="tsCntActive">0</em></div>
+  <div class="cmp-leg-row"><span class="cmp-dot" style="background:#ef4444"></span><span>Not Started</span><em id="tsCntNone">0</em></div>
+</div>
 <script>
 (function(){
   var params = new URLSearchParams(window.location.search);
+  var compareRole = params.get('compare') || ''; // 'baseline' | 'actual' | 'schedule' | ''
+  var isDockMode = params.get('dock') === '1';
+  var compareSlot = params.get('slot') || (compareRole === 'baseline' ? 'baseline' : 'active');
+  var compareDate = params.get('date') || '2026-11-30';
+  var compareHideUnstarted = params.get('hide_unstarted') !== '0';
+  var viewerActiveSlot = 'active';
 
   var guidIndexMap = null;
   function getGuidMap(L){
@@ -4479,13 +4655,141 @@ three/build/three.module.js:
     return guidIndexMap;
   }
 
-  var cachedWbsActs = {};
+  /* ---------- 1. Clean WBS Section in #right (ONLY WBS ID, WBS Name, WBS Path) ---------- */
+  var STRIP_LABELS = new Set([
+    'trade', 'plot', 'block/villa', 'block/villa name', 'floor', 'part',
+    'work package', 'row type', 'structural element', 'sequence no',
+    'block', 'storey', 'z min / max (m)'
+  ]);
+  var wbsInfoCache = {};
+  var lastSelectedGuids = [];
+  var lastSelectedWbs = '';
   var currentActiveActId = params.get('act') || '';
 
+  async function fetchWbsInfo(wcode, forceRefresh, slotOverride){
+    if(!wcode) return null;
+    var sl = slotOverride || viewerActiveSlot || 'active';
+    var cacheKey = wcode + '::' + sl;
+    if(!forceRefresh && wbsInfoCache[cacheKey]) return wbsInfoCache[cacheKey];
+    try{
+      var r = await fetch('/api/wbs/info?wbs_code=' + encodeURIComponent(wcode) + '&slot=' + encodeURIComponent(sl) + '&_ts=' + Date.now());
+      var d = await r.json();
+      if(d && d.ok){
+        wbsInfoCache[cacheKey] = d;
+        return d;
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function cleanRightWbsTable(wbsMeta){
+    var rightEl = document.getElementById('right');
+    if(!rightEl) return;
+    var tbl = rightEl.querySelector('table');
+    if(!tbl) return;
+
+    if(wbsMeta && wbsMeta.wbs_code && window.__lean_tracker && window.__lean_tracker.wbsMap){
+      var rec = window.__lean_tracker.wbsMap[wbsMeta.wbs_code];
+      if(rec){
+        if(wbsMeta.wbs_name) rec.name = wbsMeta.wbs_name;
+        if(wbsMeta.wbs_path) rec.path = wbsMeta.wbs_path;
+      }
+    }
+
+    var wbsIdRow = null, wbsNameRow = null, wbsPathRow = null;
+    var rows = Array.prototype.slice.call(tbl.querySelectorAll('tr'));
+    rows.forEach(function(tr){
+      var tds = tr.querySelectorAll('td, th');
+      if(!tds.length) return;
+      var lbl = (tds[0].textContent || '').trim().toLowerCase();
+      if(STRIP_LABELS.has(lbl)){
+        tr.remove();
+        return;
+      }
+      if(lbl === 'wbs id') wbsIdRow = tr;
+      else if(lbl === 'wbs name') wbsNameRow = tr;
+      else if(lbl === 'wbs path') wbsPathRow = tr;
+    });
+
+    if(wbsMeta){
+      var nm = wbsMeta.wbs_name || '\u2014';
+      var pt = wbsMeta.wbs_path || wbsMeta.wbs_code || '\u2014';
+      if(wbsNameRow && wbsNameRow.cells[1]){
+        wbsNameRow.cells[1].className = 'wbs-clean-val';
+        wbsNameRow.cells[1].textContent = nm;
+      } else if(wbsIdRow){
+        var nameTr = document.createElement('tr');
+        nameTr.innerHTML = '<td>WBS Name</td><td class="wbs-clean-val">' + escHtml(nm) + '</td>';
+        wbsIdRow.insertAdjacentElement('afterend', nameTr);
+        wbsNameRow = nameTr;
+      }
+      if(wbsPathRow && wbsPathRow.cells[1]){
+        wbsPathRow.cells[1].className = 'wbs-clean-val';
+        wbsPathRow.cells[1].style.fontSize = '10.5px';
+        wbsPathRow.cells[1].textContent = pt;
+      } else if(wbsNameRow || wbsIdRow){
+        var pathTr = document.createElement('tr');
+        pathTr.innerHTML = '<td>WBS Path</td><td class="wbs-clean-val" style="font-size:10.5px;opacity:.92">' + escHtml(pt) + '</td>';
+        (wbsNameRow || wbsIdRow).insertAdjacentElement('afterend', pathTr);
+      }
+    }
+  }
+
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  // Observe #right mutations (subtree:true) so every element click immediately populates WBS Name & WBS Path
+  var rightObserver = null;
+  var rightObsBusy = false;
+  function installRightObserver(){
+    var rightEl = document.getElementById('right');
+    if(!rightEl || rightObserver) return;
+    rightObserver = new MutationObserver(function(){
+      if(rightObsBusy) return;
+      var tbl = rightEl.querySelector('table');
+      if(!tbl) return;
+      var rows = Array.prototype.slice.call(tbl.querySelectorAll('tr'));
+      var foundWbsCode = '';
+      var needsPath = false;
+      rightObsBusy = true;
+      try{
+        rows.forEach(function(tr){
+          var tds = tr.querySelectorAll('td, th');
+          if(!tds.length) return;
+          var lbl = (tds[0].textContent || '').trim().toLowerCase();
+          if(STRIP_LABELS.has(lbl)) tr.remove();
+          else if(lbl === 'wbs id' && tds[1]) foundWbsCode = (tds[1].textContent || '').trim();
+          else if(lbl === 'wbs path' && tds[1]){
+            var curP = (tds[1].textContent || '').trim();
+            if(!curP || curP === '\u2014') needsPath = true;
+          }
+        });
+      }finally{
+        rightObsBusy = false;
+      }
+      if(foundWbsCode && foundWbsCode !== '\u2014' && needsPath){
+        fetchWbsInfo(foundWbsCode, false).then(function(info){
+          if(info && info.wbs){
+            rightObsBusy = true;
+            try{ cleanRightWbsTable(info.wbs); }finally{ rightObsBusy = false; }
+          }
+        });
+      }
+    });
+    rightObserver.observe(rightEl, {childList: true, subtree: true});
+  }
+  installRightObserver();
+
+  /* ---------- 2. Upgraded P6 Activity Progress Editor + Actual Qty + Excel Export/Import ---------- */
   window.onViewerSelectionChanged = async function(guids, wbsCodes){
     var rightEl = document.getElementById('right');
     if(!rightEl || rightEl.style.display === 'none') return;
+    lastSelectedGuids = guids || [];
     var wcode = (wbsCodes && wbsCodes[0]) || '';
+    lastSelectedWbs = wcode;
     if(!wcode) return;
 
     var existingBox = document.getElementById('p6DynBox');
@@ -4495,73 +4799,156 @@ three/build/three.module.js:
       existingBox.className = 'p6-dyn-box';
       rightEl.appendChild(existingBox);
     }
-    existingBox.innerHTML = '<h4><span>📋 P6 Schedule Progress</span><small>' + wcode.split('.').slice(-2).join('.') + '</small></h4><div style="color:#93a0b2">Loading linked P6 activities…</div>';
+    existingBox.innerHTML = '<h4><span>📋 P6 Activity Progress</span><small>' + escHtml(wcode.split('.').slice(-2).join('.')) + '</small></h4><div style="color:#93a0b2">Loading WBS &amp; P6 activities…</div>';
 
-    try{
-      if(!cachedWbsActs[wcode]){
-        var r = await fetch('/api/elements?wbs_code=' + encodeURIComponent(wcode) + '&limit=50');
-        var data = await r.json();
-        var byAct = {};
-        (data.rows || []).forEach(function(row){
-          if(!byAct[row.activity_id]){
-            byAct[row.activity_id] = {
-              activity_id: row.activity_id,
-              activity_name: row.activity_name,
-              stage_code: row.stage_code,
-              bl_start: row.bl_start,
-              bl_finish: row.bl_finish,
-              duration_d: row.duration_d,
-              actual_start: row.actual_start || row.bl_start || '',
-              actual_finish: row.actual_finish || '',
-              pct_physical: row.pct_physical || 0,
-              remaining_d: row.remaining_d != null ? row.remaining_d : row.duration_d
-            };
-          }
-        });
-        cachedWbsActs[wcode] = Object.values(byAct);
-      }
-      var acts = cachedWbsActs[wcode] || [];
-      if(!acts.length){
-        existingBox.innerHTML = '<h4>📋 P6 Schedule Progress</h4><div style="color:#93a0b2">No linked P6 stage activities for this WBS.</div>';
-        return;
-      }
-      var selAct = acts.find(function(a){ return a.activity_id === currentActiveActId; }) || acts[0];
-      renderDynEditor(existingBox, wcode, acts, selAct);
-    }catch(err){
-      existingBox.innerHTML = '<h4>📋 P6 Schedule Progress</h4><div style="color:#f87171">Could not load P6 activities.</div>';
+    var info = await fetchWbsInfo(wcode, true);
+    if(info && info.wbs){
+      cleanRightWbsTable(info.wbs);
     }
+    var acts = (info && info.activities) || [];
+    if(!acts.length){
+      existingBox.innerHTML = '<h4>📋 P6 Activity Progress</h4><div style="color:#93a0b2">No linked P6 stage activities for this WBS.</div>';
+      return;
+    }
+    var selAct = acts.find(function(a){ return a.activity_id === currentActiveActId; }) || acts[0];
+    renderDynEditor(existingBox, wcode, acts, selAct, info);
   };
 
-  function renderDynEditor(container, wcode, acts, selAct){
+  function fmtPct2(v){
+    var n = Number(v || 0);
+    return (isFinite(n) ? n : 0).toFixed(2);
+  }
+
+  function actTrafficBadge(a, ddStr){
+    var pct = Number(a.pct_physical || 0);
+    var st = a.status_code || '';
+    if(st === 'TK_Complete' || pct >= 100 || a.actual_finish){
+      return '<span class="ts-pill done">Completed</span>';
+    }
+    if(st === 'TK_Active' || pct > 0 || a.actual_start){
+      return '<span class="ts-pill active">In Progress</span>';
+    }
+    return '<span class="ts-pill none">Not Started</span>';
+  }
+
+  function renderDynEditor(container, wcode, acts, selAct, info){
+    var ddStr = (info && info.data_date) || '2026-11-30';
+    var snaps = (info && info.snapshots) || [];
+    var slotOpts = '<option value="active"' + (viewerActiveSlot === 'active' ? ' selected' : '') + '>Live Active (' + escHtml((info && info.slot_name) || 'Updated XER') + ')</option>' +
+      '<option value="baseline"' + (viewerActiveSlot === 'baseline' ? ' selected' : '') + '>Baseline R.03 (Original)</option>' +
+      snaps.map(function(s){
+        var v = String(s.slot);
+        return '<option value="' + v + '"' + (viewerActiveSlot === v ? ' selected' : '') + '>' + escHtml(s.name) + '</option>';
+      }).join('');
+
     var opts = acts.map(function(a){
       var s = a.activity_id === selAct.activity_id ? 'selected' : '';
-      return '<option value="' + a.activity_id + '" ' + s + '>[' + a.stage_code + '] ' + a.activity_id + ' — ' + a.activity_name + ' (' + Math.round(a.pct_physical||0) + '%)</option>';
+      return '<option value="' + escHtml(a.activity_id) + '" ' + s + '>[' + escHtml(a.stage_code) + '] ' + escHtml(a.activity_id) + ' — ' + escHtml(a.activity_name) + ' (' + fmtPct2(a.pct_physical) + '%)</option>';
     }).join('');
 
+    var unit = selAct.qty_unit || 'm3';
+    var pQty = Number(selAct.planned_qty || 0);
+    var aQty = Number(selAct.actual_qty || 0);
+    var origDur = Number(selAct.original_duration || selAct.duration_d || 0);
+    var remDur = selAct.remaining_d != null ? Number(selAct.remaining_d) : origDur;
+
     container.innerHTML =
-      '<h4><span>📋 P6 Activity Progress</span><small style="color:#93c5fd">' + acts.length + ' stages</small></h4>' +
+      '<h4><span>📋 P6 Activity Progress</span>' + actTrafficBadge(selAct, ddStr) + '</h4>' +
+      '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">' +
+        '<select id="p6DynSlotSel" style="flex:1;font-size:10.5px" title="Read P6 Activity Progress from Updated P6 XER Schedule">' + slotOpts + '</select>' +
+        '<button type="button" id="p6DynXerBtn" class="cmp-leg-btn" style="padding:4px 7px;white-space:nowrap" title="Upload an Updated P6 .xer file to read &amp; sync progress">📥 XER</button>' +
+        '<input type="file" id="p6DynXerFile" accept=".xer" style="display:none">' +
+      '</div>' +
+      '<div style="font-size:10px;color:#93a0b2;margin-bottom:4px;display:flex;justify-content:space-between">' +
+        '<span>Data Date: <b>' + escHtml(ddStr) + '</b></span>' +
+        '<span>Sched %: <b>' + fmtPct2(selAct.schedule_pct) + '%</b></span>' +
+      '</div>' +
       '<select id="p6DynActSel">' + opts + '</select>' +
       '<div class="p6-dyn-grid">' +
-        '<label>Actual Start<input type="date" id="p6DynActS" value="' + (selAct.actual_start || selAct.bl_start || '') + '"></label>' +
-        '<label>Actual Finish<input type="date" id="p6DynActF" value="' + (selAct.actual_finish || '') + '"></label>' +
-        '<label>Physical % Complete<input type="number" id="p6DynPct" min="0" max="100" step="5" value="' + Math.round(selAct.pct_physical || 0) + '"></label>' +
-        '<label>Remaining Dur (d)<input type="number" id="p6DynRem" min="0" step="0.5" value="' + (selAct.remaining_d != null ? selAct.remaining_d : selAct.duration_d) + '"></label>' +
+        '<label>Actual Start<input type="date" id="p6DynActS" value="' + escHtml(selAct.actual_start || selAct.bl_start || '') + '"></label>' +
+        '<label>Actual Finish<input type="date" id="p6DynActF" value="' + escHtml(selAct.actual_finish || '') + '"></label>' +
+        '<label>Physical % Complete<input type="number" id="p6DynPct" min="0" max="100" step="0.01" value="' + fmtPct2(selAct.pct_physical) + '"></label>' +
+        '<label>Remaining Dur (d)<input type="number" id="p6DynRem" min="0" step="0.5" value="' + remDur + '"></label>' +
+        '<label>Planned Qty (' + escHtml(unit) + ')<input type="number" id="p6DynPQty" readonly value="' + pQty.toFixed(1) + '"></label>' +
+        '<label style="color:#60a5fa;font-weight:700">Actual Qty (' + escHtml(unit) + ')<input type="number" id="p6DynAQty" min="0" step="0.5" value="' + aQty.toFixed(1) + '" style="border-color:#3b82f6"></label>' +
       '</div>' +
       '<button class="p6-save-btn" id="p6DynSaveBtn">💾 Save Update to P6 Tracker &amp; 4D DB</button>' +
+      '<div class="p6-xl-row">' +
+        '<button type="button" class="p6-xl-btn" id="p6DynXlExport" title="Extract selected element data &amp; P6 activity progress to Excel">⬇ Export Elements &amp; Progress (.xlsx)</button>' +
+        '<button type="button" class="p6-xl-btn imp" id="p6DynXlImportBtn" title="Import updated Activity Progress &amp; Actual Qty from Excel">⬆ Import Excel (.xlsx)</button>' +
+      '</div>' +
+      '<input type="file" id="p6DynXlFile" accept=".xlsx" style="display:none">' +
       '<div class="p6-jump-row">' +
-        '<a href="/?act=' + encodeURIComponent(selAct.activity_id) + '" target="_top">Open in P6 Tracker</a>' +
-        '<a href="/4d-timeline/?wbs=' + encodeURIComponent(wcode) + '" target="_top">Open in 4D Timeline</a>' +
+        '<a href="/?act=' + encodeURIComponent(selAct.activity_id) + '&wbs=' + encodeURIComponent(wcode) + '" target="_top">📋 Open in P6 Tracker</a>' +
+        '<a href="/4d-timeline/?wbs=' + encodeURIComponent(wcode) + '" target="_top">🎬 Open in 4D Timeline</a>' +
       '</div>';
+
+    var slotSelEl = document.getElementById('p6DynSlotSel');
+    if(slotSelEl){
+      slotSelEl.onchange = async function(ev){
+        viewerActiveSlot = ev.target.value || 'active';
+        var fresh = await fetchWbsInfo(wcode, true, viewerActiveSlot);
+        if(fresh && fresh.activities && fresh.activities.length){
+          var nextA = fresh.activities.find(function(a){ return a.activity_id === selAct.activity_id; }) || fresh.activities[0];
+          renderDynEditor(container, wcode, fresh.activities, nextA, fresh);
+        }
+      };
+    }
+
+    var xerBtn = document.getElementById('p6DynXerBtn');
+    var xerInp = document.getElementById('p6DynXerFile');
+    if(xerBtn && xerInp){
+      xerBtn.onclick = function(){ xerInp.click(); };
+      xerInp.onchange = async function(){
+        if(!xerInp.files || !xerInp.files[0]) return;
+        xerBtn.textContent = 'Syncing…';
+        var fd = new FormData();
+        fd.append('file', xerInp.files[0]);
+        fd.append('slot', (viewerActiveSlot === '2' || viewerActiveSlot === '3') ? viewerActiveSlot : '1');
+        try{
+          var resp = await fetch('/api/p6/import-xer', {method:'POST', body:fd});
+          var res = await resp.json();
+          xerInp.value = '';
+          if(res.ok){
+            xerBtn.textContent = '✓ ' + (res.data_date || 'OK');
+            wbsInfoCache = {};
+            viewerActiveSlot = 'active';
+            var fresh = await fetchWbsInfo(wcode, true, 'active');
+            if(fresh && fresh.activities && fresh.activities.length){
+              var nextA = fresh.activities.find(function(a){ return a.activity_id === selAct.activity_id; }) || fresh.activities[0];
+              renderDynEditor(container, wcode, fresh.activities, nextA, fresh);
+            }
+            try{ window.parent.postMessage({type:'viewer:xer_imported', slot:res.slot, data_date:res.data_date}, '*'); }catch(e){}
+          } else {
+            xerBtn.textContent = 'Error';
+          }
+        }catch(e){
+          xerBtn.textContent = 'Failed';
+        }
+      };
+    }
 
     document.getElementById('p6DynActSel').onchange = function(ev){
       var nextAct = acts.find(function(a){ return a.activity_id === ev.target.value; }) || acts[0];
       currentActiveActId = nextAct.activity_id;
-      renderDynEditor(container, wcode, acts, nextAct);
+      renderDynEditor(container, wcode, acts, nextAct, info);
     };
 
     document.getElementById('p6DynPct').oninput = function(ev){
       var p = Math.max(0, Math.min(100, parseFloat(ev.target.value || '0')));
-      document.getElementById('p6DynRem').value = Math.max(0, Math.round(selAct.duration_d * (1 - p / 100) * 10) / 10);
+      document.getElementById('p6DynRem').value = Math.max(0, Math.round(origDur * (1 - p / 100) * 10) / 10);
+      if(pQty > 0){
+        document.getElementById('p6DynAQty').value = (pQty * p / 100).toFixed(1);
+      }
+    };
+
+    document.getElementById('p6DynAQty').oninput = function(ev){
+      var aq = Math.max(0, parseFloat(ev.target.value || '0'));
+      if(pQty > 0){
+        var p = Math.max(0, Math.min(100, Math.round((aq / pQty) * 10000) / 100));
+        document.getElementById('p6DynPct').value = p.toFixed(2);
+        document.getElementById('p6DynRem').value = Math.max(0, Math.round(origDur * (1 - p / 100) * 10) / 10);
+      }
     };
 
     document.getElementById('p6DynSaveBtn').onclick = async function(){
@@ -4572,6 +4959,7 @@ three/build/three.module.js:
         actual_start: document.getElementById('p6DynActS').value || null,
         actual_finish: document.getElementById('p6DynActF').value || null,
         pct_physical: parseFloat(document.getElementById('p6DynPct').value || '0'),
+        actual_qty: parseFloat(document.getElementById('p6DynAQty').value || '0'),
         remaining_d: parseFloat(document.getElementById('p6DynRem').value || '0'),
         updated_by: '3d_viewer'
       };
@@ -4586,8 +4974,9 @@ three/build/three.module.js:
           selAct.actual_start = payload.actual_start;
           selAct.actual_finish = payload.actual_finish;
           selAct.pct_physical = payload.pct_physical;
+          selAct.actual_qty = payload.actual_qty;
           selAct.remaining_d = payload.remaining_d;
-          btn.textContent = '✓ Saved (' + res.updated_elements + ' BIM elements updated)';
+          btn.textContent = '✓ Saved (' + res.updated_elements + ' BIM elements synced)';
           try{
             window.parent.postMessage({
               type: 'tracker:activity_updated',
@@ -4596,22 +4985,57 @@ three/build/three.module.js:
               payload: payload
             }, '*');
           }catch(e){}
-          setTimeout(function(){ btn.textContent = '💾 Save Update to P6 Tracker & 4D DB'; }, 2000);
+          setTimeout(function(){ btn.textContent = '💾 Save Update to P6 Tracker & 4D DB'; }, 2200);
         }
       }catch(e){
         btn.textContent = 'Save failed';
       }
     };
+
+    document.getElementById('p6DynXlExport').onclick = function(){
+      var q = 'include_elements=1&scope=all&wbs=' + encodeURIComponent(wcode);
+      if(lastSelectedGuids && lastSelectedGuids.length && lastSelectedGuids.length <= 200){
+        q += '&globalIds=' + encodeURIComponent(lastSelectedGuids.join(','));
+      }
+      window.location.href = '/api/progress/export-excel?' + q;
+    };
+
+    var xlFile = document.getElementById('p6DynXlFile');
+    document.getElementById('p6DynXlImportBtn').onclick = function(){ xlFile.click(); };
+    xlFile.onchange = async function(){
+      if(!xlFile.files || !xlFile.files[0]) return;
+      var impBtn = document.getElementById('p6DynXlImportBtn');
+      impBtn.textContent = 'Importing…';
+      var fd = new FormData();
+      fd.append('file', xlFile.files[0]);
+      try{
+        var resp = await fetch('/api/progress/import-excel', {method: 'POST', body: fd});
+        var res = await resp.json();
+        if(res.ok){
+          impBtn.textContent = '✓ Synced ' + res.updated_activities + ' acts';
+          delete wbsInfoCache[wcode + '::' + viewerActiveSlot];
+          var fresh = await fetchWbsInfo(wcode, true);
+          if(fresh && fresh.activities && fresh.activities.length){
+            var nextSel = fresh.activities.find(function(a){ return a.activity_id === selAct.activity_id; }) || fresh.activities[0];
+            setTimeout(function(){ renderDynEditor(container, wcode, fresh.activities, nextSel, fresh); }, 1200);
+          }
+          try{ window.parent.postMessage({type:'tracker:excel_imported', updated:res.updated_activities}, '*'); }catch(e){}
+        } else {
+          impBtn.textContent = 'Import error';
+        }
+      }catch(e){
+        impBtn.textContent = 'Import failed';
+      }
+    };
   }
 
+  /* ---------- 3. Canvas & WBS List Selection Listeners ---------- */
   var canvasEl = document.getElementById('c');
   if(canvasEl){
     canvasEl.addEventListener('pointerup', function(){
       setTimeout(function(){
         var L = window.__lean_tracker;
-        if(L && L.selSet && L.selSet.size > 0){
-          L.notifyParent();
-        }
+        if(L && L.selSet && L.selSet.size > 0) L.notifyParent();
       }, 25);
     });
   }
@@ -4638,6 +5062,233 @@ three/build/three.module.js:
     });
   }
 
+  /* ---------- 4. Dual-Camera Split Compare Mode (Left=Viewer, Right=Baseline or Updated Schedule 1/2/3) ---------- */
+  var camSyncing = false;
+  var camBroadcastWired = false;
+  var lastCamSentAt = 0;
+
+  function wireCameraBroadcast(L){
+    if(camBroadcastWired || !L || !L.controls || !L.controls.addEventListener) return;
+    camBroadcastWired = true;
+    L.controls.addEventListener('change', function(){
+      if(camSyncing) return;
+      var now = performance.now();
+      if(now - lastCamSentAt < 25) return;
+      lastCamSentAt = now;
+      var cam = L.getCam();
+      try{ window.parent.postMessage({type:'viewer:cam', role:compareRole || 'viewer', p:cam.p, t:cam.t}, '*'); }catch(e){}
+    });
+  }
+
+  // Always wire camera broadcast on boot so Left Viewer syncs seamlessly with Right Schedule Camera!
+  var camBootWait = setInterval(function(){
+    var L = window.__lean_tracker;
+    if(!L) return;
+    clearInterval(camBootWait);
+    wireCameraBroadcast(L);
+  }, 150);
+
+  async function refreshTrafficLegendAndColors(slotVal, dateStr, hideUnstarted, apply3dPaint){
+    var L = window.__lean_tracker;
+    if(!L) return;
+    var effectiveSlot = slotVal || 'active';
+    var res = null;
+    try{
+      var r = await fetch('/api/4d/actuals?slot=' + encodeURIComponent(effectiveSlot) + '&_ts=' + Date.now());
+      res = await r.json();
+    }catch(e){ return; }
+    if(!res || !res.ok || !res.acts) return;
+
+    var isBaseline = (effectiveSlot === 'baseline');
+    var ddStr = res.data_date || dateStr || '2026-11-30';
+    var evalDate = dateStr || ddStr;
+
+    var badge = document.getElementById('cmpRoleBadge');
+    if(badge && compareRole){
+      badge.style.display = 'block';
+      badge.className = isBaseline ? 'bl' : 'act';
+      var lbl = isBaseline ? 'BASELINE R.03' : (res.slot_name || ('UPDATED SCHEDULE ' + effectiveSlot)).toUpperCase();
+      badge.textContent = 'RIGHT · ' + lbl + ' @ ' + evalDate;
+    }
+    var legTitle = document.getElementById('cmpLegTitle');
+    if(legTitle){
+      legTitle.textContent = isBaseline
+        ? ('🚦 Baseline R.03 @ ' + evalDate)
+        : (evalDate !== ddStr ? ('🚦 Traffic Signal (DD: ' + ddStr + ' → ' + evalDate + ')') : ('🚦 Traffic Signal (DD: ' + ddStr + ')'));
+    }
+
+    var wbsStatus = {}; // wbs_code -> 'done' | 'active' | 'none'
+    var actsByWbs = {};
+    Object.keys(res.acts).forEach(function(aid){
+      var a = res.acts[aid];
+      if(!a || !a.wbs) return;
+      (actsByWbs[a.wbs] = actsByWbs[a.wbs] || []).push(a);
+    });
+
+    Object.keys(actsByWbs).forEach(function(wc){
+      var list = actsByWbs[wc];
+      if(isBaseline){
+        var allDone = true, anyStarted = false, anyActive = false;
+        list.forEach(function(a){
+          var bs = a.bl_s || '9999-12-31';
+          var bf = a.bl_f || bs;
+          if(bf < evalDate){
+            anyStarted = true;
+          } else if(bs <= evalDate && evalDate <= bf){
+            anyActive = true;
+            anyStarted = true;
+            allDone = false;
+          } else {
+            allDone = false;
+          }
+        });
+        if(allDone) wbsStatus[wc] = 'done';
+        else if(anyActive || anyStarted) wbsStatus[wc] = 'active';
+        else wbsStatus[wc] = 'none';
+      } else {
+        // 3-Color Traffic Signal Status from Selected Schedule evaluated at evalDate:
+        // Completed (Green) | In Progress/Active (Amber) | Not Started (Red / hidden)
+        var allDone = true, anyActualDone = false, anyActualActive = false;
+        list.forEach(function(a){
+          var pct = Number(a.pct || 0);
+          var isComp = (a.status === 'TK_Complete') || pct >= 100 || !!a.act_f;
+          var isAct = !isComp && ((a.status === 'TK_Active') || pct > 0 || !!a.act_s);
+          var s = (isComp || isAct) ? (a.act_s || a.fc_s || a.bl_s || '9999-12-31') : (a.fc_s || a.bl_s || '9999-12-31');
+          var f = isComp ? (a.act_f || a.fc_f || a.bl_f || s) : (a.fc_f || a.bl_f || s || '9999-12-31');
+
+          if(isComp){
+            if(f <= evalDate){ anyActualDone = true; }
+            else if(s <= evalDate){ anyActualActive = true; allDone = false; }
+            else { allDone = false; }
+          } else if(isAct){
+            if(evalDate > ddStr){
+              if(f <= evalDate){ anyActualDone = true; }
+              else if(s <= evalDate){ anyActualActive = true; allDone = false; }
+              else { allDone = false; }
+            } else {
+              allDone = false;
+              if(s <= evalDate){ anyActualActive = true; }
+            }
+          } else {
+            if(evalDate > ddStr){
+              if(f <= evalDate){ anyActualDone = true; }
+              else if(s <= evalDate){ anyActualActive = true; allDone = false; }
+              else { allDone = false; }
+            } else {
+              allDone = false;
+            }
+          }
+        });
+        if(allDone && anyActualDone) wbsStatus[wc] = 'done';
+        else if(anyActualActive || anyActualDone) wbsStatus[wc] = 'active';
+        else wbsStatus[wc] = 'none';
+      }
+    });
+
+    var cntDone = 0, cntActive = 0, cntNone = 0;
+    var COL_DONE   = [34, 197, 94];   // Green (#22c55e)
+    var COL_ACTIVE = [245, 158, 11];  // Amber (#f59e0b)
+    var COL_NONE   = [239, 68, 68];   // Red (#ef4444)
+
+    if(apply3dPaint) L.hideSet.clear();
+    for(var i=0; i<L.visEls.length; i++){
+      var e = L.visEls[i];
+      var wc = L.wbsOf(e);
+      var st = wbsStatus[wc] || 'none';
+      if(st === 'done'){ cntDone++; if(apply3dPaint) L.setColor(e.i, COL_DONE); }
+      else if(st === 'active'){ cntActive++; if(apply3dPaint) L.setColor(e.i, COL_ACTIVE); }
+      else {
+        cntNone++;
+        if(apply3dPaint){
+          L.setColor(e.i, COL_NONE);
+          if(hideUnstarted) L.hideSet.add(e.i);
+        }
+      }
+    }
+
+    var elD = document.getElementById('tsCntDone'); if(elD) elD.textContent = cntDone.toLocaleString();
+    var elA = document.getElementById('tsCntActive'); if(elA) elA.textContent = cntActive.toLocaleString();
+    var elN = document.getElementById('tsCntNone'); if(elN) elN.textContent = cntNone.toLocaleString();
+
+    if(apply3dPaint){
+      L.ghost.mode = null;
+      L.ghost.set.clear();
+      L.colorAttr.needsUpdate = true;
+      L.rebuildDraw();
+      L.dirty();
+    }
+  }
+
+  function paintCompareColors(slotVal, dateStr, hideUnstarted){
+    return refreshTrafficLegendAndColors(slotVal, dateStr, hideUnstarted, true);
+  }
+
+  function setupTrafficLegendUI(){
+    var leg = document.getElementById('cmpLegendBox');
+    var reopen = document.getElementById('cmpLegendReopen');
+    var closeBtn = document.getElementById('cmpLegCloseBtn');
+    if(!leg) return;
+
+    if(!compareRole){
+      leg.style.display = 'none';
+      if(reopen) reopen.style.display = 'none';
+      return;
+    }
+
+    if(closeBtn){
+      closeBtn.onclick = function(){
+        leg.style.display = 'none';
+        if(reopen) reopen.style.display = 'block';
+      };
+    }
+    if(reopen){
+      reopen.onclick = function(){
+        leg.style.display = 'block';
+        reopen.style.display = 'none';
+      };
+    }
+  }
+  setupTrafficLegendUI();
+
+  function initCompareModeIfRequested(){
+    var leg = document.getElementById('cmpLegendBox');
+    var waitT = setInterval(function(){
+      var L = window.__lean_tracker;
+      if(!L) return;
+      clearInterval(waitT);
+      wireCameraBroadcast(L);
+
+      if(compareRole){
+        // Auto-collapse #left sidebar in Split Compare Right Camera so legend & 3D model are 100% visible!
+        var hideLeftBtn = document.getElementById('hideLeft');
+        if(hideLeftBtn) hideLeftBtn.click();
+        if(leg) leg.style.display = 'block';
+        paintCompareColors(compareSlot, compareDate, compareHideUnstarted);
+      }
+    }, 120);
+  }
+  initCompareModeIfRequested();
+
+  /* ---------- 5. Suite Theme Sync ---------- */
+  function applyViewerTheme(theme){
+    if(theme !== 'light' && theme !== 'dark') return;
+    document.documentElement.dataset.theme = theme;
+    var L = window.__lean_tracker;
+    if(L && L.setTheme) L.setTheme(theme);
+  }
+  try{
+    var initTheme = localStorage.getItem('hac_suite_theme');
+    if(initTheme === 'light' || initTheme === 'dark'){
+      document.documentElement.dataset.theme = initTheme;
+      var tWait = setInterval(function(){
+        if(!window.__lean_tracker) return;
+        clearInterval(tWait);
+        applyViewerTheme(initTheme);
+      }, 120);
+    }
+  }catch(e){}
+
+  /* ---------- 6. Highlight & Message Bridge ---------- */
   function highlightByWbsOrGuids(wbsCode, guids, isolateMode, flyMode){
     var L = window.__lean_tracker;
     if(!L) return;
@@ -4673,7 +5324,7 @@ three/build/three.module.js:
       if(flyMode !== false && matched.length > 0){
         L.fitBox(L.selBox());
       }
-      if(wbsCode) window.onViewerSelectionChanged([], [wbsCode]);
+      if(wbsCode) window.onViewerSelectionChanged(guids || [], [wbsCode]);
     }finally{
       window.__lean_suppress = false;
     }
@@ -4682,14 +5333,25 @@ three/build/three.module.js:
   window.addEventListener('message', function(ev){
     var d = ev.data;
     if(!d || !d.type) return;
+    if(d.type === 'suite:theme'){
+      applyViewerTheme(d.theme);
+      return;
+    }
     var L = window.__lean_tracker;
     if(!L) return;
 
-    if(d.type === 'tracker:highlight'){
+    if(d.type === 'viewer:sync_cam' && d.p && d.t){
+      camSyncing = true;
+      try{ L.setCam(d.p, d.t); }finally{ camSyncing = false; }
+    } else if(d.type === 'viewer:compare_update'){
+      if(d.slot) compareSlot = d.slot;
+      compareDate = d.date || compareDate;
+      compareHideUnstarted = !!d.hideUnstarted;
+      paintCompareColors(compareSlot, compareDate, compareHideUnstarted);
+    } else if(d.type === 'tracker:highlight'){
       if(d.activityId) currentActiveActId = d.activityId;
       highlightByWbsOrGuids(d.wbsCode || '', d.globalIds || [], !!d.isolate, d.fly !== false);
-    }
-    else if(d.type === 'tracker:clear_4d'){
+    } else if(d.type === 'tracker:clear_4d'){
       L.isoSet(null);
       L.ghost.mode = null;
       L.ghost.set.clear();
